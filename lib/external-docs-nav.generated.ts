@@ -334,6 +334,10 @@ export const externalDocsNav = [
         "url": "/docs/xstate/v6/persist-and-restore-actors"
       },
       {
+        "title": "Expose actors to browser agents",
+        "url": "/docs/xstate/v6/webmcp"
+      },
+      {
         "title": "Test XState logic",
         "url": "/docs/xstate/v6/testing"
       },
@@ -344,6 +348,10 @@ export const externalDocsNav = [
       {
         "title": "Inspect actor systems",
         "url": "/docs/xstate/v6/inspect-actor-systems"
+      },
+      {
+        "title": "Migrate to SDK inspection",
+        "url": "/docs/xstate/v6/migrate-inspector"
       },
       {
         "title": "Troubleshooting",
@@ -372,6 +380,10 @@ export const externalDocsNav = [
       {
         "title": "Transitions",
         "url": "/docs/xstate/v6/transitions"
+      },
+      {
+        "title": "Rejections",
+        "url": "/docs/xstate/v6/rejections"
       },
       {
         "title": "Transition functions and graph analysis",
