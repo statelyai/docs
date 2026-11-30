@@ -1,8 +1,4 @@
-export function inlineEmbedURL(
-  machine: unknown,
-  theme: 'light' | 'dark',
-  mode?: string,
-): string | null {
+function inlineMachineParams(machine: unknown): URLSearchParams | null {
   if (!machine || typeof machine !== 'object' || Array.isArray(machine))
     return null;
   const wrapper = machine as Record<string, unknown>;
@@ -26,7 +22,17 @@ export function inlineEmbedURL(
     .replaceAll('+', '-')
     .replaceAll('/', '_')
     .replace(/=+$/, '');
-  const params = new URLSearchParams({ machine: encoded, format, theme });
+  return new URLSearchParams({ machine: encoded, format });
+}
+
+export function inlineEmbedURL(
+  machine: unknown,
+  theme: 'light' | 'dark',
+  mode?: string,
+): string | null {
+  const params = inlineMachineParams(machine);
+  if (!params) return null;
+  params.set('theme', theme);
   if (mode) params.set('mode', mode);
   const normalizedMode = mode?.toLowerCase();
   if (normalizedMode === 'simulate' || normalizedMode === 'simulating') {
@@ -37,4 +43,15 @@ export function inlineEmbedURL(
     );
   }
   return `https://editor.stately.ai/viz#${params.toString()}`;
+}
+
+export function inlineEmbedEditURL(
+  machine: unknown,
+  source: string,
+): string | null {
+  const params = inlineMachineParams(machine);
+  if (!params) return null;
+  params.set('mode', 'editing');
+  params.set('source', source);
+  return `https://editor.stately.ai/embed?${params.toString()}`;
 }
