@@ -132,7 +132,9 @@ const parallelEdit = new URL(parallelEditHref.replaceAll('&amp;', '&'));
 assert.equal(parallelEdit.searchParams.get('source'), 'docs-parallel-states');
 assert.equal(parallelEdit.searchParams.get('mode'), 'editing');
 assert.deepEqual(
-  JSON.parse(Buffer.from(parallelEdit.searchParams.get('machine'), 'base64url')),
+  JSON.parse(
+    Buffer.from(parallelEdit.searchParams.get('machine'), 'base64url'),
+  ),
   sourceModels['coffee-donut-parallel'],
   'The parallel guide edits the downloadable parallel model',
 );
@@ -189,7 +191,10 @@ for (const [, label, content] of overviewHandoffs) {
   assert.equal(edit.searchParams.get('source'), 'docs-xstate-overview');
   const snapshot = JSON.parse(
     await readFile(
-      new URL(`../public/viz-snapshots/${overviewSnapshots[label]}.json`, import.meta.url),
+      new URL(
+        `../public/viz-snapshots/${overviewSnapshots[label]}.json`,
+        import.meta.url,
+      ),
       'utf8',
     ),
   );
