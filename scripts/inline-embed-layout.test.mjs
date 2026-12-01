@@ -14,11 +14,13 @@ function decode(url, edit = false) {
   return JSON.parse(Buffer.from(params.get('machine'), 'base64url').toString());
 }
 
-test('viewing and simulation embeds initially expand child states', () => {
-  const machine = { format: 'xstate', definition: 'createMachine({})' };
-  for (const mode of [undefined, 'simulate']) {
-    const url = new URL(inlineEmbedURL(machine, 'light', mode));
-    assert.equal(new URLSearchParams(url.hash.slice(1)).get('expanded'), '1');
+test('viewing and simulation embeds initially expand authored machines', () => {
+  for (const format of ['xstate', 'xstate-json']) {
+    const definition = format === 'xstate' ? 'createMachine({})' : {};
+    for (const mode of [undefined, 'simulate']) {
+      const url = new URL(inlineEmbedURL({ format, definition }, 'light', mode));
+      assert.equal(new URLSearchParams(url.hash.slice(1)).get('expanded'), '1');
+    }
   }
 });
 
@@ -33,7 +35,9 @@ for (const path of [
       readFileSync(new URL(`../${path}`, import.meta.url)),
     );
     const before = structuredClone(snapshot);
-    const view = decode(inlineEmbedURL(snapshot, 'dark'));
+    const url = new URL(inlineEmbedURL(snapshot, 'dark'));
+    assert.equal(new URLSearchParams(url.hash.slice(1)).has('expanded'), false);
+    const view = decode(url);
     const edit = decode(
       inlineEmbedEditURL(snapshot, 'docs-xstate-overview'),
       true,
