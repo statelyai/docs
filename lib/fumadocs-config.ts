@@ -13,6 +13,7 @@ import {
 } from 'fumadocs-core/mdx-plugins';
 import rehypeRaw from 'rehype-raw';
 import z from 'zod';
+import { remarkMachinePreviews } from './remark-machine-previews.mjs';
 import { deriveMarkdownTitle } from '@/lib/markdown-title.mjs';
 
 function remarkPrepareWorkspaceMarkdown() {
@@ -108,6 +109,7 @@ const workspaceMdxOptions: MDXPresetOptions = {
       },
     ],
     remarkPrepareWorkspaceMarkdown,
+    remarkMachinePreviews,
   ],
 };
 

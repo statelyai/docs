@@ -17,6 +17,13 @@ export function getMDXComponents(components?: MDXComponents): MDXComponents {
     ...TabsComponents,
     ...components,
     Embed,
+    MachinePreview: ({ source, title }: { source: string; title: string }) => (
+      <Embed
+        title={title}
+        machine={{ format: 'xstate', definition: source }}
+        mode="simulate"
+      />
+    ),
     StatechartExample,
     StatechartActions,
     YouTube,
