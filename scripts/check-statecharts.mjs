@@ -199,10 +199,21 @@ for (const [, label, content] of overviewHandoffs) {
     ),
   );
   assert.equal(edit.searchParams.get('format'), snapshot.format);
-  assert.equal(
+  const definition = JSON.parse(
     Buffer.from(edit.searchParams.get('machine'), 'base64url').toString('utf8'),
-    JSON.stringify(snapshot.definition),
-    `${label} edits its checked-in Digraph snapshot`,
+  );
+  const expected = structuredClone(snapshot.definition);
+  function clearMeasurements(node) {
+    if (node.data?.type === 'annotation') return;
+    delete node.size;
+    node.nodes?.forEach(clearMeasurements);
+  }
+  clearMeasurements(expected.rootNode);
+  expected.edges.forEach(clearMeasurements);
+  assert.deepEqual(
+    definition,
+    expected,
+    `${label} retains its machine without saved state measurements`,
   );
 }
 const overview = await (

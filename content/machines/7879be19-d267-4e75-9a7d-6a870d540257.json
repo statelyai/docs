@@ -177,9 +177,17 @@
             "exit": [],
             "tags": [],
             "entry": [],
-            "assets": [],
+            "assets": [
+              {
+                "template": "@stately.image",
+                "name": "puppy patiently waiting",
+                "properties": {
+                  "url": "https://raw.githubusercontent.com/statelyai/assets/main/example-images/dogs/waiting.svg",
+                  "size": "sm"
+                }
+              }
+            ],
             "invoke": [],
-            "description": "![puppy patiently waiting](https://raw.githubusercontent.com/statelyai/assets/main/example-images/dogs/waiting.svg)",
             "metaEntries": []
           },
           "size": {
@@ -228,9 +236,17 @@
                 "exit": [],
                 "tags": [],
                 "entry": [],
-                "assets": [],
-                "invoke": [],
-                "description": "![happy walking puppy](https://raw.githubusercontent.com/statelyai/assets/main/example-images/dogs/walking.svg)"
+                "assets": [
+                  {
+                    "template": "@stately.image",
+                    "name": "happy walking puppy",
+                    "properties": {
+                      "url": "https://raw.githubusercontent.com/statelyai/assets/main/example-images/dogs/walking.svg",
+                      "size": "sm"
+                    }
+                  }
+                ],
+                "invoke": []
               },
               "size": {
                 "x": -19.53907140000915,
@@ -256,9 +272,17 @@
                 "exit": [],
                 "tags": [],
                 "entry": [],
-                "assets": [],
-                "invoke": [],
-                "description": "![puppy running bouncily](https://raw.githubusercontent.com/statelyai/assets/main/example-images/dogs/running.svg)"
+                "assets": [
+                  {
+                    "template": "@stately.image",
+                    "name": "puppy running bouncily",
+                    "properties": {
+                      "url": "https://raw.githubusercontent.com/statelyai/assets/main/example-images/dogs/running.svg",
+                      "size": "sm"
+                    }
+                  }
+                ],
+                "invoke": []
               },
               "size": {
                 "x": 354.2499548696052,
@@ -287,7 +311,11 @@
                 "entry": [],
                 "assets": [],
                 "invoke": [],
-                "description": "the on a walk state is a parent state for the walking and running child states"
+                "description": "the on a walk state is a parent state for the walking and running child states",
+                "data": {
+                  "referenceIds": ["mcmxhpbu25c"],
+                  "placement": "left"
+                }
               },
               "size": {
                 "x": 290.5468939275042,
@@ -301,8 +329,8 @@
               },
               "nodes": [],
               "position": {
-                "x": 290.5478758950796,
-                "y": -454.2470702771788
+                "x": 0,
+                "y": 0
               },
               "uniqueId": "ynj30xmx39c"
             },
@@ -316,7 +344,11 @@
                 "entry": [],
                 "assets": [],
                 "invoke": [],
-                "description": "this is **a note**!"
+                "description": "this is **a note**!",
+                "data": {
+                  "referenceIds": ["mcmxhpbu25c"],
+                  "placement": "top"
+                }
               },
               "size": {
                 "x": -20.50780037066615,
@@ -330,8 +362,8 @@
               },
               "nodes": [],
               "position": {
-                "x": -20.51244321638945,
-                "y": -447.7822265271788
+                "x": 0,
+                "y": 0
               },
               "uniqueId": "imk77q2npzq"
             }
@@ -350,9 +382,17 @@
             "tags": [],
             "type": "final",
             "entry": [],
-            "assets": [],
+            "assets": [
+              {
+                "template": "@stately.image",
+                "name": "sleeping puppy",
+                "properties": {
+                  "url": "https://raw.githubusercontent.com/statelyai/assets/main/example-images/dogs/asleep.svg",
+                  "size": "sm"
+                }
+              }
+            ],
             "invoke": [],
-            "description": "![sleeping puppy](https://raw.githubusercontent.com/statelyai/assets/main/example-images/dogs/asleep.svg)",
             "metaEntries": []
           },
           "size": {
@@ -382,6 +422,10 @@
             "entry": [],
             "assets": [],
             "invoke": [],
+            "data": {
+              "referenceIds": ["tlrq800f91l"],
+              "placement": "left"
+            },
             "description": "this is the initial state -&gt;\\\n\\\nRead more about states at <https://stately.ai/docs/states>"
           },
           "size": {
@@ -396,8 +440,8 @@
           },
           "nodes": [],
           "position": {
-            "x": -61.58201614922935,
-            "y": -725.6654597237634
+            "x": 0,
+            "y": 0
           },
           "uniqueId": "v8v6s8tsjm"
         },
@@ -411,6 +455,10 @@
             "entry": [],
             "assets": [],
             "invoke": [],
+            "data": {
+              "referenceIds": ["7kofh26jd7k"],
+              "placement": "bottom"
+            },
             "description": "↑ the walk complete state is the machine’s final state"
           },
           "size": {
@@ -425,8 +473,8 @@
           },
           "nodes": [],
           "position": {
-            "x": 684.9555362494499,
-            "y": -234.9779219594212
+            "x": 0,
+            "y": 0
           },
           "uniqueId": "6f69pxqz17j"
         }

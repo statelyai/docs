@@ -356,8 +356,12 @@ handoffs, discovery links, redirect, sitemap, and Markdown responses.
 Docs MDX imports a checked-in Digraph, XGraph, or XState source and renders it
 with `<Embed machine={machine} />`. The component passes the definition in Viz's
 URL fragment, so Docs has no machine-read token, publication setup, or
-server-side conversion step. The fragment is a snapshot; update the JSON file
-when the example changes. Use `mode="Simulate"` to start in simulation.
+server-side conversion step. Links discard saved Digraph state and transition
+measurements and mark XGraph layouts pending, so the viewer lays out current
+content sizes. Digraph positions remain available as annotation placement hints;
+notes retain their measurements. The checked-in machine data stays unchanged.
+Update the JSON file when the example changes. Use `mode="Simulate"` to start in
+simulation.
 `createStatelyInteractionGate` from `@statelyai/sdk/embed` controls iframe activation
 without changing the `/viz` URL. The same gate wraps inline and on-demand
 `StatechartExample` frames.
@@ -371,3 +375,18 @@ payloads in the initial page HTML.
 Run `node scripts/check-viz-embeds.mjs` to validate inline sources and reject
 legacy embeds. Four unlisted case-study machine definitions were recovered from
 the Registry database after the normal read API returned 403.
+
+Run `pnpm exec playwright install chromium` once, then `pnpm test:viz-layout`
+to check diagram geometry in the public editor. The headless browser loads the
+Text, nested Video player and annotated dog-walk fixtures through the same URL
+builder as Docs. It checks stale-coordinate recovery, state/label overlap, nested child bounds and directional
+note placement after DOM measurement and layout settle. It blocks analytics
+requests and does not create accounts or save models. Set
+`VIZ_LAYOUT_ARTIFACT_DIR=/tmp/docs-viz-layout` to retain screenshots.
+
+The annotated dog-walk example uses image attachments with retained size hints
+and explicit note targets. Its note positions are layout inputs, so they start
+at the origin instead of relying on old coordinates to infer their targets.
+
+The `Docs diagram layout` workflow runs these checks for relevant pull requests
+when GitHub Actions is enabled for the repository.

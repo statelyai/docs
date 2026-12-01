@@ -14,6 +14,7 @@
     "docs:watch": "node scripts/docs-watch.mjs",
     "search-index": "node scripts/build-search-index.mjs",
     "seo:check": "node scripts/check-seo.mjs",
+    "test:viz-layout": "node --test scripts/viz-layout.browser.test.mjs",
     "start": "next start",
     "postinstall": "node scripts/docs-sync.mjs && fumadocs-mdx && node scripts/build-search-index.mjs",
     "lint": "node scripts/docs-sync.mjs && eslint"
@@ -57,6 +58,7 @@
     "eslint": "^9.39.2",
     "eslint-config-next": "16.1.0",
     "next-validate-link": "^1.6.3",
+    "playwright": "1.58.2",
     "postcss": "^8.5.6",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.9.3"
