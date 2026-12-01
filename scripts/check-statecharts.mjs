@@ -124,6 +124,7 @@ const parallelHTML = await parallelResponse.text();
 assert.match(parallelHTML, /id="try-a-parallel-state"/);
 assert.match(parallelHTML, /COFFEE_READY/);
 assert.match(parallelHTML, /DONUT_READY/);
+assert.doesNotMatch(parallelHTML, /data-embed-handoff/);
 const parallelEditHref = parallelHTML.match(
   /href="(https:\/\/editor\.stately\.ai\/embed[^"]+)"/,
 )[1];
@@ -131,7 +132,9 @@ const parallelEdit = new URL(parallelEditHref.replaceAll('&amp;', '&'));
 assert.equal(parallelEdit.searchParams.get('source'), 'docs-parallel-states');
 assert.equal(parallelEdit.searchParams.get('mode'), 'editing');
 assert.deepEqual(
-  JSON.parse(Buffer.from(parallelEdit.searchParams.get('machine'), 'base64url')),
+  JSON.parse(
+    Buffer.from(parallelEdit.searchParams.get('machine'), 'base64url'),
+  ),
   sourceModels['coffee-donut-parallel'],
   'The parallel guide edits the downloadable parallel model',
 );
@@ -145,6 +148,63 @@ assert.equal(
   parallelEdit.searchParams.get('machine'),
   'The parallel guide views and edits the same model',
 );
+const xstateOverviewResponse = await get('/docs/xstate/v5');
+assert.equal(xstateOverviewResponse.status, 200);
+const xstateOverview = await xstateOverviewResponse.text();
+assert.match(xstateOverview, /href="\/docs\/statecharts"/);
+assert.equal(
+  (xstateOverview.match(/<div data-embed="waiting"/g) ?? []).length,
+  2,
+);
+assert.doesNotMatch(xstateOverview, /<iframe\b/);
+const overviewHandoffs = [
+  ...xstateOverview.matchAll(
+    /<div data-embed-handoff="([^"]+)"[^>]*>(.*?)<\/div>/gs,
+  ),
+];
+const overviewSnapshots = {
+  'Count machine': '89e9d8f1-73d6-4dee-92bc-1796270e2f50',
+  'Text machine': 'fa84c2d4-7c42-4f67-8bde-66f972133703',
+};
+assert.deepEqual(
+  overviewHandoffs.map(([, label]) => label),
+  Object.keys(overviewSnapshots),
+  'Both overview examples have an edit link in the initial HTML',
+);
+for (const [, label, content] of overviewHandoffs) {
+  const href = content.match(/href="([^"]+)"/)?.[1];
+  assert(href, `Edit URL for ${label}`);
+  assert.match(content, /target="_blank" rel="noopener noreferrer"/);
+  assert.match(content, /plausible-event-name=Editor\+CTA/);
+  assert.match(
+    content.replaceAll('<!-- -->', ''),
+    new RegExp(`Edit ${label} in Stately`),
+  );
+  assert.match(
+    content,
+    /Sign in to edit\. Export your changes before leaving\./,
+  );
+  const edit = new URL(href.replaceAll('&amp;', '&'));
+  assert.equal(edit.origin, 'https://editor.stately.ai');
+  assert.equal(edit.pathname, '/embed');
+  assert.equal(edit.searchParams.get('mode'), 'editing');
+  assert.equal(edit.searchParams.get('source'), 'docs-xstate-overview');
+  const snapshot = JSON.parse(
+    await readFile(
+      new URL(
+        `../public/viz-snapshots/${overviewSnapshots[label]}.json`,
+        import.meta.url,
+      ),
+      'utf8',
+    ),
+  );
+  assert.equal(edit.searchParams.get('format'), snapshot.format);
+  assert.equal(
+    Buffer.from(edit.searchParams.get('machine'), 'base64url').toString('utf8'),
+    JSON.stringify(snapshot.definition),
+    `${label} edits its checked-in Digraph snapshot`,
+  );
+}
 const overview = await (
   await get('/docs/state-machines-and-statecharts')
 ).text();
@@ -160,6 +220,7 @@ assert.match(
   overview,
   /rel="canonical" href="https:\/\/stately.ai\/docs\/state-machines-and-statecharts"/,
 );
+assert.doesNotMatch(overview, /data-embed-handoff/);
 const harel = await (await get('/docs/harel-statecharts')).text();
 assert.match(
   harel,
@@ -180,7 +241,6 @@ for (const path of [
   '/docs',
   '/docs/state-machines-and-statecharts',
   '/docs/glossary',
-  '/docs/xstate/v5',
   '/',
 ]) {
   const page = await get(path);
@@ -222,5 +282,5 @@ assert.match(
   'The coding invitation still links to XState documentation',
 );
 console.log(
-  'Statecharts guide, page roles, exact-model edit/download handoffs, static diagrams, deferred embeds, discovery links, 308 redirect, sitemap, and Markdown: PASS',
+  'Statecharts guide, XState overview, exact-model handoffs, static diagrams, deferred embeds, page roles, discovery links, 308 redirect, sitemap, and Markdown: PASS',
 );

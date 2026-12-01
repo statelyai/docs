@@ -86,14 +86,14 @@ canonical URL. The check rejects duplicate sources, redirect chains, and alias
 URLs in the sitemap. Preview deployments that send `noindex` require a local
 production build to verify article indexability.
 
-<!-- website analytics matching app/layout.tsx and app/(home)/page.tsx -->
+<!-- website analytics matching app/layout.tsx, app/(home)/_landing/shared.tsx, content/components/Embed.tsx, and content/docs/xstate.mdx -->
 
 Production Vercel builds restore the existing `stately.ai` Plausible tracker,
 including automatic pageviews and tagged click events. Preview and local builds
-omit the script. The landing page editor button sends the `Editor CTA` event;
-add that exact custom event goal in Plausible to report conversions. This event
-counts editor CTA clicks, not completed signups or activation. No prompt text or
-user identifiers are added to analytics.
+omit the script. The landing page editor button and XState overview edit links
+use the `Editor CTA` event. Add that exact custom event goal in Plausible to
+report these clicks. Signup and activation are separate measures. No prompt
+text or user identifiers are added to analytics.
 
 ## Multi-Repo Docs Sync
 
@@ -351,6 +351,8 @@ handoffs, discovery links, redirect, sitemap, and Markdown responses.
 
 ## Docs machine embeds
 
+<!-- machine embeds matching content/components/Embed.tsx, content/components/inlineEmbedURL.ts, and content/docs/xstate.mdx -->
+
 Docs MDX imports a checked-in Digraph, XGraph, or XState source and renders it
 with `<Embed machine={machine} />`. The component passes the definition in Viz's
 URL fragment, so Docs has no machine-read token, publication setup, or
@@ -360,4 +362,12 @@ when the example changes. Use `mode="Simulate"` to start in simulation.
 without changing the `/viz` URL. The same gate wraps inline and on-demand
 `StatechartExample` frames.
 
-Run `node scripts/check-viz-embeds.mjs` to validate inline sources and reject legacy embeds. The 60 examples include four unlisted case-study machines whose definitions were recovered from the Registry database after the normal read API returned 403.
+The two XState overview embeds set `editSource="docs-xstate-overview"` to show an
+edit link alongside each preview. The `/embed` link uses the same definition
+and format as `/viz` and sets `mode=editing`. After a production build, run
+`node scripts/check-statecharts.mjs <base-url>` to check both links and their
+payloads in the initial page HTML.
+
+Run `node scripts/check-viz-embeds.mjs` to validate inline sources and reject
+legacy embeds. Four unlisted case-study machine definitions were recovered from
+the Registry database after the normal read API returned 403.

@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { useTheme } from 'next-themes';
-import { inlineEmbedURL } from './inlineEmbedURL';
+import { inlineEmbedEditURL, inlineEmbedURL } from './inlineEmbedURL';
 import { useStatelyVizIframe } from './useStatelyVizIframe';
 
 type Embed = {
@@ -10,9 +10,16 @@ type Embed = {
   title?: string;
   machine: unknown;
   mode?: string;
+  editSource?: string;
 };
 
-export function Embed({ name = 'State', title, machine, mode }: Embed) {
+export function Embed({
+  name = 'State',
+  title,
+  machine,
+  mode,
+  editSource,
+}: Embed) {
   const [mounted, setMounted] = useState(false);
   const [status, setStatus] = useState<
     'waiting' | 'loading' | 'ready' | 'error'
@@ -23,6 +30,7 @@ export function Embed({ name = 'State', title, machine, mode }: Embed) {
   const { resolvedTheme } = useTheme();
   const theme = resolvedTheme === 'dark' ? 'dark' : 'light';
   const src = inlineEmbedURL(machine, theme, mode);
+  const editHref = editSource ? inlineEmbedEditURL(machine, editSource) : null;
   const label = title ?? `${name} machine`;
   const handleFrameError = useCallback(() => setStatus('error'), []);
 
@@ -79,48 +87,68 @@ export function Embed({ name = 'State', title, machine, mode }: Embed) {
     onError: handleFrameError,
   });
   return (
-    <div
-      ref={containerRef}
-      data-embed={status}
-      className="relative my-4 aspect-video overflow-hidden rounded-lg border bg-fd-card"
-    >
+    <>
       <div
-        ref={frameHost}
-        aria-hidden={status !== 'ready'}
-        inert={status !== 'ready'}
-        className={`absolute inset-0 h-full w-full ${status === 'ready' ? '' : 'pointer-events-none opacity-0'}`}
-      />
-      {status !== 'ready' && (
+        ref={containerRef}
+        data-embed={status}
+        className="relative my-4 aspect-video overflow-hidden rounded-lg border bg-fd-card"
+      >
         <div
-          role="status"
-          className="absolute inset-0 flex items-center justify-center p-4 text-center text-sm text-fd-muted-foreground"
-        >
-          {!src ? (
-            'Machine preview unavailable'
-          ) : status === 'error' ? (
-            <span>
-              The editor could not load here.{' '}
-              <a href={src} target="_blank" rel="noopener noreferrer">
-                Open {label} in Stately
-              </a>{' '}
-              or{' '}
-              <button
-                type="button"
-                className="cursor-pointer underline"
-                onClick={() => {
-                  setAttempt((value) => value + 1);
-                  setStatus('loading');
-                }}
-              >
-                retry
-              </button>
-              .
-            </span>
-          ) : (
-            'Loading machine preview…'
-          )}
+          ref={frameHost}
+          aria-hidden={status !== 'ready'}
+          inert={status !== 'ready'}
+          className={`absolute inset-0 h-full w-full ${status === 'ready' ? '' : 'pointer-events-none opacity-0'}`}
+        />
+        {status !== 'ready' && (
+          <div
+            role="status"
+            className="absolute inset-0 flex items-center justify-center p-4 text-center text-sm text-fd-muted-foreground"
+          >
+            {!src ? (
+              'Machine preview unavailable'
+            ) : status === 'error' ? (
+              <span>
+                The editor could not load here.{' '}
+                <a href={src} target="_blank" rel="noopener noreferrer">
+                  Open {label} in Stately
+                </a>{' '}
+                or{' '}
+                <button
+                  type="button"
+                  className="cursor-pointer underline"
+                  onClick={() => {
+                    setAttempt((value) => value + 1);
+                    setStatus('loading');
+                  }}
+                >
+                  retry
+                </button>
+                .
+              </span>
+            ) : (
+              'Loading machine preview…'
+            )}
+          </div>
+        )}
+      </div>
+      {editHref && (
+        <div data-embed-handoff={label} className="text-sm">
+          <p>
+            <a
+              href={editHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="plausible-event-name=Editor+CTA"
+            >
+              Edit {label} in Stately
+            </a>
+          </p>
+          <p className="text-fd-muted-foreground">
+            Sign in to edit. Export your changes before leaving. To save them in
+            Stately, import the exported machine into a project.
+          </p>
         </div>
       )}
-    </div>
+    </>
   );
 }
