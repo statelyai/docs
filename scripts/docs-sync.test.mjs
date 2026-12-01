@@ -7,18 +7,16 @@ import test from 'node:test';
 const rootDir = process.cwd();
 
 test('docs watcher includes workspace mounts and source subpaths', async () => {
-  const { isDocsSourceWatchPath } = await import(
-    '../lib/docs-watch-path.mjs'
-  );
+  const { isDocsSourceWatchPath } = await import('../lib/docs-watch-path.mjs');
   const xstate = {
     source: 'xstate',
-    mounts: [
-      { source: 'docs' },
-      { source: 'packages/xstate-react/docs' },
-    ],
+    mounts: [{ source: 'docs' }, { source: 'packages/xstate-react/docs' }],
   };
 
-  assert.equal(isDocsSourceWatchPath(xstate, 'docs/start/quick-start.md'), true);
+  assert.equal(
+    isDocsSourceWatchPath(xstate, 'docs/start/quick-start.md'),
+    true,
+  );
   assert.equal(
     isDocsSourceWatchPath(
       xstate,
@@ -26,7 +24,10 @@ test('docs watcher includes workspace mounts and source subpaths', async () => {
     ),
     true,
   );
-  assert.equal(isDocsSourceWatchPath(xstate, 'packages/core/src/index.ts'), false);
+  assert.equal(
+    isDocsSourceWatchPath(xstate, 'packages/core/src/index.ts'),
+    false,
+  );
   assert.equal(
     isDocsSourceWatchPath(
       { source: 'viz/packages/sdk' },
@@ -37,9 +38,7 @@ test('docs watcher includes workspace mounts and source subpaths', async () => {
 });
 
 test('mounted navigation fallback includes nested pages', async () => {
-  const { getWorkspaceDescendantEntries } = await import(
-    '../lib/docs-nav.mjs'
-  );
+  const { getWorkspaceDescendantEntries } = await import('../lib/docs-nav.mjs');
   const entries = [
     { workspacePath: 'packages/store/docs/index.md' },
     { workspacePath: 'packages/store/docs/extensions/undo-redo.md' },
@@ -71,10 +70,7 @@ test('workspace route mapping collapses mounted README pages', async () => {
   };
 
   assert.equal(
-    resolveDocsSourceRoutePath(
-      source,
-      'packages/xstate-react/docs/README.md',
-    ),
+    resolveDocsSourceRoutePath(source, 'packages/xstate-react/docs/README.md'),
     'react/index.md',
   );
   assert.equal(
@@ -98,7 +94,9 @@ test('workspace title fallback only reads a leading heading', async () => {
   );
 
   assert.equal(
-    extractLeadingMarkdownTitle('---\ndescription: Test\n---\n# Actual title\n'),
+    extractLeadingMarkdownTitle(
+      '---\ndescription: Test\n---\n# Actual title\n',
+    ),
     'Actual title',
   );
   assert.equal(
@@ -155,7 +153,10 @@ test('workspace links include bare relative targets', async () => {
   assert.equal(parseWorkspaceRelativeHref('#usage'), undefined);
   assert.equal(parseWorkspaceRelativeHref('?raw=1'), undefined);
   assert.equal(parseWorkspaceRelativeHref('https://example.com'), undefined);
-  assert.equal(parseWorkspaceRelativeHref('mailto:docs@example.com'), undefined);
+  assert.equal(
+    parseWorkspaceRelativeHref('mailto:docs@example.com'),
+    undefined,
+  );
 });
 
 test('workspace docs use locked checkouts and available source-owned navigation', async () => {
@@ -206,7 +207,10 @@ test('workspace docs use locked checkouts and available source-owned navigation'
     'docs',
     'quick-start.md',
   );
-  assert.match(await readFile(xstateQuickStart, 'utf8'), /^title: Quick start$/mu);
+  assert.match(
+    await readFile(xstateQuickStart, 'utf8'),
+    /^title: Quick start$/mu,
+  );
 
   const generatedNav = await readFile(
     path.join(rootDir, 'lib', 'external-docs-nav.generated.ts'),
@@ -217,7 +221,9 @@ test('workspace docs use locked checkouts and available source-owned navigation'
   assert.match(generatedNav, /\/docs\/xstate\/v6\/react\/use-machine/u);
   const quickStart = generatedNav.indexOf('/docs/xstate/v6/quick-start');
   assert.ok(quickStart >= 0);
-  assert.ok(quickStart < generatedNav.indexOf('/docs/xstate/v6/why-state-machines'));
+  assert.ok(
+    quickStart < generatedNav.indexOf('/docs/xstate/v6/why-state-machines'),
+  );
 });
 
 test('XState Effect docs appear in the mounted workspace navigation', async (t) => {
@@ -305,10 +311,14 @@ test('an unchanged sync preserves locked workspaces', async () => {
 });
 
 test('search indexing reads public workspaces once', async () => {
-  const output = execFileSync(process.execPath, ['scripts/build-search-index.mjs'], {
-    cwd: rootDir,
-    encoding: 'utf8',
-  });
+  const output = execFileSync(
+    process.execPath,
+    ['scripts/build-search-index.mjs'],
+    {
+      cwd: rootDir,
+      encoding: 'utf8',
+    },
+  );
   assert.doesNotMatch(output, /duplicate URL \/docs\/packages\/agent/u);
   assert.doesNotMatch(output, /duplicate URL \/docs\/packages\/graph/u);
   assert.doesNotMatch(output, /duplicate URL \/docs\/xstate\/v6/u);
@@ -316,10 +326,7 @@ test('search indexing reads public workspaces once', async () => {
   const searchIndex = JSON.parse(
     await readFile(path.join(rootDir, 'lib', 'search-index.json'), 'utf8'),
   );
-  assert.equal(
-    searchIndex.filter((page) => page.title === '').length,
-    0,
-  );
+  assert.equal(searchIndex.filter((page) => page.title === '').length, 0);
   const agentIndexes = searchIndex.filter(
     (page) => page.url === '/docs/packages/agent',
   );
@@ -339,9 +346,8 @@ test('search indexing reads public workspaces once', async () => {
   assert.equal(xstateQuickStarts[0].title, 'Quick start');
 
   assert.equal(
-    searchIndex.filter(
-      (page) => page.url === '/docs/xstate/v6/async-requests',
-    ).length,
+    searchIndex.filter((page) => page.url === '/docs/xstate/v6/async-requests')
+      .length,
     1,
   );
 });
