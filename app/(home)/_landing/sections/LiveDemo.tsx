@@ -39,7 +39,8 @@ export function LiveDemo({ comparison }: { comparison: ReactNode }) {
               Try the simulator
             </h3>
             <p className="mt-1 text-sm leading-relaxed text-[var(--sp-muted)]">
-              Start simulation in the editor and send <code className="sp-mono">ADD_ITEM</code>,{' '}
+              Start simulation in the editor and send{' '}
+              <code className="sp-mono">ADD_ITEM</code>,{' '}
               <code className="sp-mono">CHECKOUT</code>,{' '}
               <code className="sp-mono">SUBMIT</code>, and{' '}
               <code className="sp-mono">FAIL</code> one at a time. Then try{' '}
@@ -57,8 +58,14 @@ export function LiveDemo({ comparison }: { comparison: ReactNode }) {
           </button>
         </div>
         {live && (
-          <div className="h-[640px] border-t border-[var(--sp-border)] sp-grid" style={{ colorScheme: theme }}>
-            <EmbedFrame src={vizUrl(checkoutSource, theme)} title="Stately editor, viewing the checkout machine" />
+          <div
+            className="h-[640px] border-t border-[var(--sp-border)] sp-grid"
+            style={{ colorScheme: theme }}
+          >
+            <EmbedFrame
+              src={vizUrl(checkoutSource, theme)}
+              title="Stately editor, viewing the checkout machine"
+            />
           </div>
         )}
       </div>

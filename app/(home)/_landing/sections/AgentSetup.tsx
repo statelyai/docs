@@ -43,15 +43,20 @@ export function AgentSetup() {
         title="Map a flow from your code"
         lede={
           <>
-            Import a machine in a <TextLink href="/docs/packages/mcp#convert_machine">supported format</TextLink>{' '}
+            Import a machine in a{' '}
+            <TextLink href="/docs/packages/mcp#convert_machine">
+              supported format
+            </TextLink>{' '}
             to see its possible paths. For flows spread across application code,
-            ask your agent to draft a model and link its transitions to the relevant source.
+            ask your agent to draft a model and link its transitions to the
+            relevant source.
           </>
         }
       />
       <div className="mt-6 max-w-[29rem]">
         <p className="mb-2 text-sm text-[var(--sp-muted)]">
-          Use the <TextLink href="/docs/packages/cli">Stately CLI</TextLink> to find XState machines in your repo.
+          Use the <TextLink href="/docs/packages/cli">Stately CLI</TextLink> to
+          find XState machines in your repo.
         </p>
         <CopyLine text={SCAN_CMD} />
       </div>

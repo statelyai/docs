@@ -17,7 +17,7 @@ export function Hero() {
         <div className="max-w-[40rem] lg:max-w-[36rem] xl:max-w-[40rem]">
           <h1 className="relative text-[2.75rem] sm:text-[3.5rem] lg:text-[3.25rem] xl:text-[3.5rem] leading-[1.04] font-semibold tracking-tight text-[var(--sp-fg)]">
             <InitialMarker className="absolute right-[calc(100%+4px)] top-0 hidden sm:block" />
-            Understand how your app behaves.
+            Understand how your app behaves
           </h1>
           <p className="mt-7 text-lg leading-relaxed text-[var(--sp-muted)] max-w-[32rem]">
             Stately turns app behavior into diagrams you can explore and share.
@@ -25,7 +25,10 @@ export function Hero() {
             changed in a pull request.
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-3">
-            <Link href="https://editor.stately.ai/?source=landing-page" className="plausible-event-name=Editor+CTA sp-btn sp-btn-primary">
+            <Link
+              href="https://editor.stately.ai/?source=landing-page"
+              className="plausible-event-name=Editor+CTA sp-btn sp-btn-primary"
+            >
               Open the editor
             </Link>
             <a href="#live" className="sp-btn sp-btn-outline">

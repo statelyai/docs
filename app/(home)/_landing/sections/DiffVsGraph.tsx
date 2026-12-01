@@ -31,18 +31,18 @@ export function DiffVsGraph() {
               From <code className="sp-mono">declined</code>, the new{' '}
               <code className="sp-mono">RETRY</code> event leads back to{' '}
               <code className="sp-mono">payment</code>. The{' '}
-              <code className="sp-mono">refund</code> state has no incoming transition.
+              <code className="sp-mono">refund</code> state has no incoming
+              transition.
             </dd>
           </div>
         </dl>
       </div>
 
-      <Pane
-        title="After the change"
-        grid
-        className="min-w-0 flex flex-col"
-      >
-        <div data-machine-slot="diff-graph" className="flex flex-1 items-center justify-center p-4">
+      <Pane title="After the change" grid className="min-w-0 flex flex-col">
+        <div
+          data-machine-slot="diff-graph"
+          className="flex flex-1 items-center justify-center p-4"
+        >
           <Statechart
             machine={checkoutAfterMachine.wide}
             label={diffTitle}
@@ -56,6 +56,11 @@ export function DiffVsGraph() {
             className="sm:hidden w-full h-auto max-w-[22rem]"
           />
         </div>
+        <p className="border-t border-[var(--sp-border)] bg-[var(--sp-canvas)] px-4 py-3 text-sm text-[var(--sp-muted)]">
+          The dashed <code className="sp-mono">REFUND</code> arrow marks the
+          removed transition. The <code className="sp-mono">refund</code> state
+          is unreachable.
+        </p>
       </Pane>
     </div>
   );
