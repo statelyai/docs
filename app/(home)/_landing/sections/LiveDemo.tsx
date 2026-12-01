@@ -1,8 +1,5 @@
 'use client';
-// Live demo: the full editor in viewing mode on the checkout machine, with
-// its toolbar, command palette, and simulation. Nothing loads from
-// editor.stately.ai until the visitor asks for it.
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { EmbedFrame, useSiteTheme } from '../EmbedFrame';
 import { vizUrl } from '../lib';
 import { Section, SectionHeading } from '../shared';
@@ -25,28 +22,43 @@ export const machine = createMachine({
 });
 `;
 
-export function LiveDemo() {
+export function LiveDemo({ comparison }: { comparison: ReactNode }) {
   const theme = useSiteTheme();
   const [live, setLive] = useState(false);
   return (
     <Section id="live" event="OPEN_EDITOR" color="green">
       <SectionHeading
-        title="Try it live."
-        lede="The editor in viewing mode, on the checkout machine. Run a simulation, step through events, open the command palette, and find the unreachable state."
+        title="Can a customer still get a refund?"
+        lede="This pull request removes the last route to a refund. Compare the two versions, then step through the checkout model after the change."
       />
-      <div className="mt-12 h-[640px] rounded-[var(--sp-radius)] border border-[var(--sp-border)] overflow-hidden sp-grid">
-        {live ? (
-          <div className="h-full" style={{ colorScheme: theme }}>
-            <EmbedFrame src={vizUrl(checkoutSource, theme)} title="Stately editor, viewing the checkout machine" />
+      {comparison}
+      <div className="mt-4 overflow-hidden rounded-[var(--sp-radius)] border border-[var(--sp-border)] bg-[var(--sp-surface)]">
+        <div className="flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
+          <div className="max-w-[38rem]">
+            <h3 className="text-lg font-semibold text-[var(--sp-fg)]">
+              Simulate a failed payment
+            </h3>
+            <p className="mt-1 text-sm leading-relaxed text-[var(--sp-muted)]">
+              In the editor, send <code className="sp-mono">ADD_ITEM</code>,{' '}
+              <code className="sp-mono">CHECKOUT</code>,{' '}
+              <code className="sp-mono">SUBMIT</code>, and{' '}
+              <code className="sp-mono">FAIL</code> one at a time. Then try{' '}
+              <code className="sp-mono">RETRY</code> or{' '}
+              <code className="sp-mono">CANCEL</code>.
+            </p>
           </div>
-        ) : (
-          <div className="h-full grid place-items-center px-6">
-            <div className="flex flex-col items-center gap-3 text-center">
-              <button type="button" onClick={() => setLive(true)} className="sp-btn sp-btn-primary">
-                Load the editor
-              </button>
-              <p className="text-[12px] text-[var(--sp-muted)]">Loads editor.stately.ai in a frame</p>
-            </div>
+          <button
+            type="button"
+            onClick={() => setLive(true)}
+            disabled={live}
+            className="sp-btn sp-btn-primary disabled:opacity-50"
+          >
+            {live ? 'Checkout editor opened' : 'Open checkout simulator'}
+          </button>
+        </div>
+        {live && (
+          <div className="h-[640px] border-t border-[var(--sp-border)] sp-grid" style={{ colorScheme: theme }}>
+            <EmbedFrame src={vizUrl(checkoutSource, theme)} title="Stately editor, viewing the checkout machine" />
           </div>
         )}
       </div>

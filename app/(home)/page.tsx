@@ -4,9 +4,9 @@ import { pageMetadata, SITE_URL } from '@/lib/seo';
 import { Landing } from './_landing/Landing';
 import { faqItems } from './_landing/sections/Faq';
 
-const title = 'Visual state machine editor and software modeling';
+const title = 'Understand how your app behaves';
 const description =
-  "Design state machines, statecharts, and workflows in Stately's visual editor. Use MCP tools to help coding agents model and reason about your software.";
+  'Map a user flow from your code. Explore retries and edge cases, inspect a connected app, and see how a pull request changes behavior.';
 
 export const metadata = pageMetadata({ title, description, path: '/' });
 

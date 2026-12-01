@@ -1,8 +1,7 @@
 'use client';
-// §2 Set up your agent: per-client install line + the MCP tools as four capability cards.
 import { EdgeLayer } from '../EdgeLayer';
 import { Pane, Section, SectionHeading, Stability, tabCls, useTabs } from '../shared';
-import { MCP_URL, clients } from '../lib';
+import { MCP_URL, SCAN_CMD, clients } from '../lib';
 import { CopyLine, TextLink } from './CopyLine';
 
 const clientIds = clients.map((c) => c.id);
@@ -41,9 +40,21 @@ export function AgentSetup() {
   return (
     <Section id="agent-setup" event="CONNECT_AGENT" color="blue">
       <SectionHeading
-        title="Connect once. Your agent maps the rest."
-        lede="The hosted MCP server covers graphs, projects, proposals, comments, and editor work. These graph tools map source, compare behavior, and list paths."
+        title="Map a flow from your code"
+        lede={
+          <>
+            Import a machine in a <TextLink href="/docs/packages/mcp#convert_machine">supported format</TextLink>{' '}
+            to see its possible paths. For flows spread across application code,
+            ask your agent to draft a model and link its transitions to the relevant source.
+          </>
+        }
       />
+      <div className="mt-6 max-w-[29rem]">
+        <p className="mb-2 text-sm text-[var(--sp-muted)]">
+          Use the <TextLink href="/docs/packages/cli">Stately CLI</TextLink> to find XState machines in your repo.
+        </p>
+        <CopyLine text={SCAN_CMD} />
+      </div>
       {/* CONNECT is routed between the real boxes by EdgeLayer (right→left on lg, down below). */}
       <div className="relative mt-12 grid lg:grid-cols-[minmax(0,5fr)_auto_minmax(0,7fr)] items-start">
         <div className="min-w-0 flex flex-col">
