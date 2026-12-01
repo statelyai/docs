@@ -387,3 +387,6 @@ requests and does not create accounts or save models. Set
 The annotated dog-walk example uses image attachments with retained size hints
 and explicit note targets. Its note positions are layout inputs, so they start
 at the origin instead of relying on old coordinates to infer their targets.
+
+The `Docs diagram layout` workflow runs these checks for relevant pull requests
+when GitHub Actions is enabled for the repository.
