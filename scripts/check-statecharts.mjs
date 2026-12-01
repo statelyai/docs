@@ -199,10 +199,21 @@ for (const [, label, content] of overviewHandoffs) {
     ),
   );
   assert.equal(edit.searchParams.get('format'), snapshot.format);
-  assert.equal(
+  const definition = JSON.parse(
     Buffer.from(edit.searchParams.get('machine'), 'base64url').toString('utf8'),
-    JSON.stringify(snapshot.definition),
-    `${label} edits its checked-in Digraph snapshot`,
+  );
+  const expected = structuredClone(snapshot.definition);
+  function clearGeometry(node) {
+    delete node.position;
+    delete node.size;
+    node.nodes?.forEach(clearGeometry);
+  }
+  clearGeometry(expected.rootNode);
+  expected.edges.forEach(clearGeometry);
+  assert.deepEqual(
+    definition,
+    expected,
+    `${label} retains its machine without saved geometry`,
   );
 }
 const overview = await (

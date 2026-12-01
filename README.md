@@ -356,8 +356,10 @@ handoffs, discovery links, redirect, sitemap, and Markdown responses.
 Docs MDX imports a checked-in Digraph, XGraph, or XState source and renders it
 with `<Embed machine={machine} />`. The component passes the definition in Viz's
 URL fragment, so Docs has no machine-read token, publication setup, or
-server-side conversion step. The fragment is a snapshot; update the JSON file
-when the example changes. Use `mode="Simulate"` to start in simulation.
+server-side conversion step. Links discard saved Digraph geometry and mark
+XGraph layouts pending, so the viewer lays out current state and transition
+sizes. The checked-in machine data stays unchanged. Update the JSON file when
+the example changes. Use `mode="Simulate"` to start in simulation.
 `createStatelyInteractionGate` from `@statelyai/sdk/embed` controls iframe activation
 without changing the `/viz` URL. The same gate wraps inline and on-demand
 `StatechartExample` frames.

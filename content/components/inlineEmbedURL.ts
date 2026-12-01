@@ -1,3 +1,52 @@
+type DigraphNode = Record<string, unknown> & { nodes: DigraphNode[] };
+
+function withoutSavedGeometry<T extends Record<string, unknown>>(entity: T) {
+  const { position, size, ...rest } = entity;
+  return rest;
+}
+
+function autoLayoutNode(node: DigraphNode): DigraphNode {
+  return {
+    ...withoutSavedGeometry(node),
+    nodes: node.nodes.map(autoLayoutNode),
+  };
+}
+
+function autoLayoutDefinition(definition: unknown, format: string): unknown {
+  if (typeof definition !== 'object' || definition === null) return definition;
+  const graph = definition as Record<string, unknown>;
+  if (format === 'digraph') {
+    return {
+      ...graph,
+      rootNode: autoLayoutNode(graph.rootNode as DigraphNode),
+      edges: (graph.edges as Record<string, unknown>[]).map(
+        withoutSavedGeometry,
+      ),
+    };
+  }
+  if (format === 'xgraph') {
+    return {
+      ...graph,
+      layout: {
+        ...(graph.layout as object),
+        status: 'pending',
+        mode: 'automatic',
+      },
+      nodes: (graph.nodes as Record<string, unknown>[]).map((node) => {
+        const data = node.data as Record<string, unknown>;
+        return {
+          ...node,
+          data: {
+            ...data,
+            layout: { ...(data.layout as object), status: 'pending' },
+          },
+        };
+      }),
+    };
+  }
+  return definition;
+}
+
 function inlineMachineParams(machine: unknown): URLSearchParams | null {
   if (!machine || typeof machine !== 'object' || Array.isArray(machine))
     return null;
@@ -14,7 +63,9 @@ function inlineMachineParams(machine: unknown): URLSearchParams | null {
   )
     return null;
   const source =
-    typeof definition === 'string' ? definition : JSON.stringify(definition);
+    typeof definition === 'string'
+      ? definition
+      : JSON.stringify(autoLayoutDefinition(definition, format));
   const bytes = new TextEncoder().encode(source);
   let binary = '';
   for (const byte of bytes) binary += String.fromCharCode(byte);
