@@ -165,9 +165,10 @@ for (const path of paths) {
     );
   }
   if (path === '/') {
-    assert(
-      /state machine editor/i.test(title),
-      'Homepage title identifies the product category',
+    assert.equal(
+      title,
+      'Understand how your app behaves | Stately',
+      'Homepage title matches the app behavior headline',
     );
     assert(
       !links.some(

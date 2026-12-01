@@ -1,9 +1,9 @@
 import { Footer } from '@/components/Footer';
 import { Hero } from './sections/Hero';
 import { AgentSetup } from './sections/AgentSetup';
-import { DiffVsGraph } from './sections/DiffVsGraph';
 import { Loop } from './sections/Loop';
 import { LiveDemo } from './sections/LiveDemo';
+import { DiffVsGraph } from './sections/DiffVsGraph';
 import { Compat } from './sections/Compat';
 import { System } from './sections/System';
 import { OpenSource } from './sections/OpenSource';
@@ -18,10 +18,9 @@ export function Landing() {
     <>
     <main className="sp min-h-screen">
       <Hero />
+      <LiveDemo comparison={<DiffVsGraph />} />
       <AgentSetup />
-      <DiffVsGraph />
       <Loop />
-      <LiveDemo />
       <CtaBand text="Try it on your own code." />
       <System />
       <Compat />

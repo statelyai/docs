@@ -1,8 +1,9 @@
 // Hero: copy on the editor's dot grid; the example checkout machine, drawn in
 // the editor's styling and simulated on a loop, to the right; an editor-style
 // status bar closes it.
+import Link from 'next/link';
 import { HeroMachine } from '../HeroMachine';
-import { CtaRow, InitialMarker, InstallPill } from '../shared';
+import { InitialMarker } from '../shared';
 
 const heroTitle = 'Statechart of an example checkout flow';
 const heroDescription =
@@ -16,20 +17,23 @@ export function Hero() {
         <div className="max-w-[40rem] lg:max-w-[36rem] xl:max-w-[40rem]">
           <h1 className="relative text-[2.75rem] sm:text-[3.5rem] lg:text-[3.25rem] xl:text-[3.5rem] leading-[1.04] font-semibold tracking-tight text-[var(--sp-fg)]">
             <InitialMarker className="absolute right-[calc(100%+4px)] top-0 hidden sm:block" />
-            See what your software <br className="hidden xl:inline" />
-            actually does.
+            Understand how your app behaves
           </h1>
           <p className="mt-7 text-lg leading-relaxed text-[var(--sp-muted)] max-w-[32rem]">
-            Stately is a visual state machine editor and software modeling tool.
-            Map your code into statecharts that humans can see and coding agents
-            can reason about.
+            Stately turns app behavior into diagrams you can explore and share.
+            Map flows from your code, simulate what can happen, and review what
+            changed in a pull request.
           </p>
-          <CtaRow className="mt-9" />
-          <div className="mt-6 max-w-[29rem]">
-            <InstallPill />
-            <p className="mt-2 text-[12px] text-[var(--sp-muted)]">
-              Hosted setup for Claude Code, Codex, Cursor, and VS Code below
-            </p>
+          <div className="mt-9 flex flex-wrap items-center gap-3">
+            <Link
+              href="https://editor.stately.ai/?source=landing-page"
+              className="plausible-event-name=Editor+CTA sp-btn sp-btn-primary"
+            >
+              Open the editor
+            </Link>
+            <a href="#live" className="sp-btn sp-btn-outline">
+              See how it works
+            </a>
           </div>
         </div>
       </div>
