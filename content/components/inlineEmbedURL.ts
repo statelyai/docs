@@ -92,6 +92,7 @@ export function inlineEmbedURL(
   const params = inlineMachineParams(machine);
   if (!params) return null;
   params.set('theme', theme);
+  params.set('expanded', '1');
   if (mode) params.set('mode', mode);
   const normalizedMode = mode?.toLowerCase();
   if (normalizedMode === 'simulate' || normalizedMode === 'simulating') {

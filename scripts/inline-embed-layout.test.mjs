@@ -14,6 +14,14 @@ function decode(url, edit = false) {
   return JSON.parse(Buffer.from(params.get('machine'), 'base64url').toString());
 }
 
+test('viewing and simulation embeds initially expand child states', () => {
+  const machine = { format: 'xstate', definition: 'createMachine({})' };
+  for (const mode of [undefined, 'simulate']) {
+    const url = new URL(inlineEmbedURL(machine, 'light', mode));
+    assert.equal(new URLSearchParams(url.hash.slice(1)).get('expanded'), '1');
+  }
+});
+
 for (const path of [
   'public/viz-snapshots/89e9d8f1-73d6-4dee-92bc-1796270e2f50.json',
   'public/viz-snapshots/fa84c2d4-7c42-4f67-8bde-66f972133703.json',

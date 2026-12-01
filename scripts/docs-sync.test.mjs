@@ -185,7 +185,7 @@ test('workspace docs use locked checkouts and available source-owned navigation'
     'docs',
     'index.md',
   );
-  assert.match(await readFile(workspaceIndex, 'utf8'), /^title: Agents$/mu);
+  assert.match(await readFile(workspaceIndex, 'utf8'), /^# Stately Agent$/mu);
 
   const graphIndex = path.join(
     rootDir,
@@ -204,7 +204,6 @@ test('workspace docs use locked checkouts and available source-owned navigation'
     'xstate',
     locks['xstate-v6'].commit,
     'docs',
-    'start',
     'quick-start.md',
   );
   assert.match(await readFile(xstateQuickStart, 'utf8'), /^title: Quick start$/mu);
@@ -213,15 +212,12 @@ test('workspace docs use locked checkouts and available source-owned navigation'
     path.join(rootDir, 'lib', 'external-docs-nav.generated.ts'),
     'utf8',
   );
-  assert.match(generatedNav, /"separator": true/u);
-  assert.match(generatedNav, /"title": "Get started"/u);
   assert.match(generatedNav, /"route": "xstate\/v6"/u);
-  assert.match(generatedNav, /\/docs\/xstate\/v6\/build\/async-requests/u);
+  assert.match(generatedNav, /\/docs\/xstate\/v6\/async-requests/u);
   assert.match(generatedNav, /\/docs\/xstate\/v6\/react\/use-machine/u);
-  assert.ok(
-    generatedNav.indexOf('/docs/xstate/v6/start/quick-start') <
-      generatedNav.indexOf('/docs/xstate/v6/learn/why-state-machines'),
-  );
+  const quickStart = generatedNav.indexOf('/docs/xstate/v6/quick-start');
+  assert.ok(quickStart >= 0);
+  assert.ok(quickStart < generatedNav.indexOf('/docs/xstate/v6/why-state-machines'));
 });
 
 test('XState Effect docs appear in the mounted workspace navigation', async (t) => {
@@ -284,7 +280,6 @@ test('an unchanged sync preserves locked workspaces', async () => {
       'xstate',
       locks['xstate-v6'].commit,
       'docs',
-      'start',
       'quick-start.md',
     ),
   ];
@@ -329,7 +324,7 @@ test('search indexing reads public workspaces once', async () => {
     (page) => page.url === '/docs/packages/agent',
   );
   assert.equal(agentIndexes.length, 1);
-  assert.equal(agentIndexes[0].title, 'Agents');
+  assert.equal(agentIndexes[0].title, 'Stately Agent');
 
   const graphIndexes = searchIndex.filter(
     (page) => page.url === '/docs/packages/graph',
@@ -338,14 +333,14 @@ test('search indexing reads public workspaces once', async () => {
   assert.equal(graphIndexes[0].title, '@statelyai/graph');
 
   const xstateQuickStarts = searchIndex.filter(
-    (page) => page.url === '/docs/xstate/v6/start/quick-start',
+    (page) => page.url === '/docs/xstate/v6/quick-start',
   );
   assert.equal(xstateQuickStarts.length, 1);
   assert.equal(xstateQuickStarts[0].title, 'Quick start');
 
   assert.equal(
     searchIndex.filter(
-      (page) => page.url === '/docs/xstate/v6/build/async-requests',
+      (page) => page.url === '/docs/xstate/v6/async-requests',
     ).length,
     1,
   );

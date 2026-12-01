@@ -232,6 +232,12 @@ checkout already at the locked commit is reused without contacting GitHub.
 `pnpm docs:watch` explicitly uses available sibling clones instead, so local
 workspace documentation edits appear immediately during development.
 
+To embed a simulation below a workspace Markdown example, add
+`stately="Media player"` after `ts` on the opening code fence. Use a title
+that identifies the machine. Include its complete definition and import
+only from `xstate`. The site opens the simulation with child states expanded.
+The installed package shows the same TypeScript example.
+
 Other sources use the compatibility pipeline: resolve `../<repo>` locally,
 scan the configured allowlist, flatten pages into a generated workspace, add
 missing frontmatter, rewrite links/assets, and derive navigation. The app never

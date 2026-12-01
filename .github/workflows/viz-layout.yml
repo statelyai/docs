@@ -6,6 +6,10 @@ on:
       - 'content/components/inlineEmbedURL.ts'
       - 'content/machines/**'
       - 'public/viz-snapshots/**'
+      - 'lib/remark-machine-previews.mjs'
+      - 'lib/fumadocs-config.ts'
+      - 'mdx-components.tsx'
+      - 'scripts/workspace-machine-previews.test.mjs'
       - 'scripts/*embed*'
       - 'scripts/viz-layout.browser.test.mjs'
       - 'package.json'
@@ -27,7 +31,7 @@ jobs:
       - uses: pnpm/action-setup@v4
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm exec playwright install --with-deps chromium
-      - run: node --test scripts/inline-embed-layout.test.mjs
+      - run: node --test scripts/inline-embed-layout.test.mjs scripts/workspace-machine-previews.test.mjs
       - run: pnpm test:viz-layout
         env:
           VIZ_LAYOUT_ARTIFACT_DIR: ${{ runner.temp }}/docs-viz-layout
