@@ -93,3 +93,36 @@ test('XGraph nodes without optional data still serialize for viewer normalizatio
   assert.deepEqual(decoded.nodes, graph.nodes);
   assert.equal(decoded.layout.status, 'pending');
 });
+
+test('Dog walk notes use explicit sibling anchors and images use attachment sizing', () => {
+  const snapshot = JSON.parse(
+    readFileSync(
+      new URL(
+        '../content/machines/7879be19-d267-4e75-9a7d-6a870d540257.json',
+        import.meta.url,
+      ),
+    ),
+  );
+  let annotations = 0;
+  let images = 0;
+  function visit(parent) {
+    for (const child of parent.nodes) {
+      if (child.data.type === 'annotation') {
+        annotations++;
+        const [target] = child.data.data.referenceIds;
+        assert.ok(parent.nodes.some((node) => node.uniqueId === target));
+        assert.ok(
+          ['left', 'top', 'bottom'].includes(child.data.data.placement),
+        );
+        assert.deepEqual(child.position, { x: 0, y: 0 });
+      }
+      images += child.data.assets.filter(
+        (asset) => asset.template === '@stately.image',
+      ).length;
+      visit(child);
+    }
+  }
+  visit(snapshot.definition.rootNode);
+  assert.equal(annotations, 4);
+  assert.equal(images, 4);
+});

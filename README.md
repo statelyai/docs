@@ -375,3 +375,15 @@ payloads in the initial page HTML.
 Run `node scripts/check-viz-embeds.mjs` to validate inline sources and reject
 legacy embeds. Four unlisted case-study machine definitions were recovered from
 the Registry database after the normal read API returned 403.
+
+Run `pnpm exec playwright install chromium` once, then `pnpm test:viz-layout`
+to check diagram geometry in the public editor. The headless browser loads the
+Text, nested Video player and annotated dog-walk fixtures through the same URL
+builder as Docs. It checks stale-coordinate recovery, state/label overlap, nested child bounds and directional
+note placement after DOM measurement and layout settle. It blocks analytics
+requests and does not create accounts or save models. Set
+`VIZ_LAYOUT_ARTIFACT_DIR=/tmp/docs-viz-layout` to retain screenshots.
+
+The annotated dog-walk example uses image attachments with retained size hints
+and explicit note targets. Its note positions are layout inputs, so they start
+at the origin instead of relying on old coordinates to infer their targets.

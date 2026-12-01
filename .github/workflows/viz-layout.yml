@@ -1,0 +1,40 @@
+name: Docs diagram layout
+
+on:
+  pull_request:
+    paths:
+      - 'content/components/inlineEmbedURL.ts'
+      - 'content/machines/**'
+      - 'public/viz-snapshots/**'
+      - 'scripts/*embed*'
+      - 'scripts/viz-layout.browser.test.mjs'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/viz-layout.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  diagram-layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node --test scripts/inline-embed-layout.test.mjs
+      - run: pnpm test:viz-layout
+        env:
+          VIZ_LAYOUT_ARTIFACT_DIR: ${{ runner.temp }}/docs-viz-layout
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: docs-diagram-layout
+          path: ${{ runner.temp }}/docs-viz-layout
+          if-no-files-found: ignore
