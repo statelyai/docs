@@ -203,17 +203,17 @@ for (const [, label, content] of overviewHandoffs) {
     Buffer.from(edit.searchParams.get('machine'), 'base64url').toString('utf8'),
   );
   const expected = structuredClone(snapshot.definition);
-  function clearGeometry(node) {
-    delete node.position;
+  function clearMeasurements(node) {
+    if (node.data?.type === 'annotation') return;
     delete node.size;
-    node.nodes?.forEach(clearGeometry);
+    node.nodes?.forEach(clearMeasurements);
   }
-  clearGeometry(expected.rootNode);
-  expected.edges.forEach(clearGeometry);
+  clearMeasurements(expected.rootNode);
+  expected.edges.forEach(clearMeasurements);
   assert.deepEqual(
     definition,
     expected,
-    `${label} retains its machine without saved geometry`,
+    `${label} retains its machine without saved state measurements`,
   );
 }
 const overview = await (

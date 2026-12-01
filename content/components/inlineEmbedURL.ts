@@ -1,13 +1,20 @@
-type DigraphNode = Record<string, unknown> & { nodes: DigraphNode[] };
+type DigraphNode = Record<string, unknown> & {
+  data: { type?: string };
+  nodes: DigraphNode[];
+};
 
-function withoutSavedGeometry<T extends Record<string, unknown>>(entity: T) {
-  const { position, size, ...rest } = entity;
-  return rest;
+function withoutSavedMeasurements<T extends Record<string, unknown>>(
+  entity: T,
+) {
+  const result = { ...entity };
+  delete result.size;
+  return result;
 }
 
 function autoLayoutNode(node: DigraphNode): DigraphNode {
+  if (node.data.type === 'annotation') return node;
   return {
-    ...withoutSavedGeometry(node),
+    ...withoutSavedMeasurements(node),
     nodes: node.nodes.map(autoLayoutNode),
   };
 }
@@ -20,7 +27,7 @@ function autoLayoutDefinition(definition: unknown, format: string): unknown {
       ...graph,
       rootNode: autoLayoutNode(graph.rootNode as DigraphNode),
       edges: (graph.edges as Record<string, unknown>[]).map(
-        withoutSavedGeometry,
+        withoutSavedMeasurements,
       ),
     };
   }

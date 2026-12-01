@@ -14,15 +14,15 @@ function decode(url, edit = false) {
   return JSON.parse(Buffer.from(params.get('machine'), 'base64url').toString());
 }
 
-for (const id of [
-  '89e9d8f1-73d6-4dee-92bc-1796270e2f50',
-  'fa84c2d4-7c42-4f67-8bde-66f972133703',
+for (const path of [
+  'public/viz-snapshots/89e9d8f1-73d6-4dee-92bc-1796270e2f50.json',
+  'public/viz-snapshots/fa84c2d4-7c42-4f67-8bde-66f972133703.json',
+  'content/machines/7879be19-d267-4e75-9a7d-6a870d540257.json',
+  'content/machines/9ba5377c-aab3-4465-8909-4eea499622fa.json',
 ]) {
-  test(`${id}: discard saved geometry without changing machine behavior`, () => {
+  test(`${path}: refresh measurements without changing behavior or note placement`, () => {
     const snapshot = JSON.parse(
-      readFileSync(
-        new URL(`../public/viz-snapshots/${id}.json`, import.meta.url),
-      ),
+      readFileSync(new URL(`../${path}`, import.meta.url)),
     );
     const before = structuredClone(snapshot);
     const view = decode(inlineEmbedURL(snapshot, 'dark'));
@@ -34,10 +34,13 @@ for (const id of [
     assert.deepEqual(snapshot, before);
 
     function restoreGeometry(actual, original) {
-      for (const key of ['position', 'size']) {
-        assert.equal(Object.hasOwn(actual, key), false);
-        if (Object.hasOwn(original, key)) actual[key] = original[key];
+      if (original.data?.type === 'annotation') {
+        assert.deepEqual(actual, original);
+        return;
       }
+      assert.deepEqual(actual.position, original.position);
+      assert.equal(Object.hasOwn(actual, 'size'), false);
+      if (Object.hasOwn(original, 'size')) actual.size = original.size;
       actual.nodes?.forEach((node, i) =>
         restoreGeometry(node, original.nodes[i]),
       );
