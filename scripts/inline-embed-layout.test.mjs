@@ -86,3 +86,10 @@ test('XGraph requests fresh layout at every level and retains presentation prefe
   assert.deepEqual(decoded.data, graph.data);
   assert.deepEqual(graph, before);
 });
+
+test('XGraph nodes without optional data still serialize for viewer normalization', () => {
+  const graph = { nodes: [{ id: 'state' }], edges: [] };
+  const decoded = decode(inlineEmbedURL(graph, 'light'));
+  assert.deepEqual(decoded.nodes, graph.nodes);
+  assert.equal(decoded.layout.status, 'pending');
+});

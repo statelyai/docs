@@ -40,6 +40,7 @@ function autoLayoutDefinition(definition: unknown, format: string): unknown {
         mode: 'automatic',
       },
       nodes: (graph.nodes as Record<string, unknown>[]).map((node) => {
+        if (!node.data) return node;
         const data = node.data as Record<string, unknown>;
         return {
           ...node,
