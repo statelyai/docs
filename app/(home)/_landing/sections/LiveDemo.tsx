@@ -28,18 +28,18 @@ export function LiveDemo({ comparison }: { comparison: ReactNode }) {
   return (
     <Section id="live" event="OPEN_EDITOR" color="green">
       <SectionHeading
-        title="Can a customer still get a refund?"
-        lede="This pull request removes the last route to a refund. Compare the two versions, then step through the checkout model after the change."
+        title="See how it works"
+        lede="In this checkout example, a pull request adds a payment retry and removes the only path to a refund."
       />
       {comparison}
       <div className="mt-4 overflow-hidden rounded-[var(--sp-radius)] border border-[var(--sp-border)] bg-[var(--sp-surface)]">
         <div className="flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
           <div className="max-w-[38rem]">
             <h3 className="text-lg font-semibold text-[var(--sp-fg)]">
-              Simulate a failed payment
+              Try the simulator
             </h3>
             <p className="mt-1 text-sm leading-relaxed text-[var(--sp-muted)]">
-              In the editor, send <code className="sp-mono">ADD_ITEM</code>,{' '}
+              Start simulation in the editor and send <code className="sp-mono">ADD_ITEM</code>,{' '}
               <code className="sp-mono">CHECKOUT</code>,{' '}
               <code className="sp-mono">SUBMIT</code>, and{' '}
               <code className="sp-mono">FAIL</code> one at a time. Then try{' '}
@@ -53,7 +53,7 @@ export function LiveDemo({ comparison }: { comparison: ReactNode }) {
             disabled={live}
             className="sp-btn sp-btn-primary disabled:opacity-50"
           >
-            {live ? 'Checkout editor opened' : 'Open checkout simulator'}
+            {live ? 'Simulator opened' : 'Open simulator'}
           </button>
         </div>
         {live && (

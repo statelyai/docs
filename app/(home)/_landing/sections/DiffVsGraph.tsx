@@ -14,7 +14,7 @@ export function DiffVsGraph() {
     >
       <div className="rounded-[var(--sp-radius)] border border-[var(--sp-border)] bg-[var(--sp-surface)] p-5 sm:p-6">
         <h3 className="text-lg font-semibold text-[var(--sp-fg)]">
-          What changed in the pull request
+          Compare behavior before and after
         </h3>
         <dl className="mt-4 divide-y divide-[var(--sp-border)] text-sm leading-relaxed text-[var(--sp-muted)]">
           <div className="pb-4">
@@ -38,7 +38,7 @@ export function DiffVsGraph() {
       </div>
 
       <Pane
-        title="Checkout after the pull request"
+        title="After the change"
         grid
         className="min-w-0 flex flex-col"
       >

@@ -1,6 +1,7 @@
 // Hero: copy on the editor's dot grid; the example checkout machine, drawn in
 // the editor's styling and simulated on a loop, to the right; an editor-style
 // status bar closes it.
+import Link from 'next/link';
 import { HeroMachine } from '../HeroMachine';
 import { InitialMarker } from '../shared';
 
@@ -19,16 +20,16 @@ export function Hero() {
             Understand how your app behaves.
           </h1>
           <p className="mt-7 text-lg leading-relaxed text-[var(--sp-muted)] max-w-[32rem]">
-            Map a user flow from your code. Step through what can happen, see
-            which paths changed in a pull request, and share the same view with
-            your team.
+            Stately turns app behavior into diagrams you can explore and share.
+            Map flows from your code, simulate what can happen, and review what
+            changed in a pull request.
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-3">
-            <a href="#live" className="sp-btn sp-btn-primary">
-              Explore the checkout example
-            </a>
-            <a href="#agent-setup" className="sp-btn sp-btn-outline">
-              Map a flow from your code
+            <Link href="https://editor.stately.ai/?source=landing-page" className="plausible-event-name=Editor+CTA sp-btn sp-btn-primary">
+              Open the editor
+            </Link>
+            <a href="#live" className="sp-btn sp-btn-outline">
+              See how it works
             </a>
           </div>
         </div>
