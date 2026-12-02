@@ -18,7 +18,6 @@ export function mountStatelyVizFrame(container: HTMLElement, options: Options) {
         ...options.init,
         baseUrl: 'https://editor.stately.ai',
         clickToInteract: true,
-        onError: options.onError,
       })
     : undefined;
   const iframe = embed
