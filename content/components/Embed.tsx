@@ -1,8 +1,12 @@
 'use client';
 
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { useTheme } from 'next-themes';
-import { inlineEmbedEditURL, inlineEmbedURL } from './inlineEmbedURL';
+import {
+  inlineEmbedEditURL,
+  inlineEmbedURL,
+  inlineEmbedInit,
+} from './inlineEmbedURL';
 import { useStatelyVizIframe } from './useStatelyVizIframe';
 
 type Embed = {
@@ -30,6 +34,10 @@ export function Embed({
   const { resolvedTheme } = useTheme();
   const theme = resolvedTheme === 'dark' ? 'dark' : 'light';
   const src = inlineEmbedURL(machine, theme, mode);
+  const init = useMemo(
+    () => inlineEmbedInit(machine, theme, mode),
+    [machine, theme, mode],
+  );
   const editHref = editSource ? inlineEmbedEditURL(machine, editSource) : null;
   const label = title ?? `${name} machine`;
   const handleFrameError = useCallback(() => setStatus('error'), []);
@@ -79,6 +87,7 @@ export function Embed({
   }, [theme]);
   const iframeRef = useStatelyVizIframe(frameHost, {
     src,
+    init,
     title: label,
     colorScheme: theme,
     load: mounted && status !== 'waiting',

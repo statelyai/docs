@@ -1,68 +1,18 @@
-type DigraphNode = Record<string, unknown> & {
-  data: { type?: string };
-  nodes: DigraphNode[];
-};
+import type { MachineInitOptions } from '@statelyai/sdk/embed';
 
-function withoutSavedMeasurements<T extends Record<string, unknown>>(
-  entity: T,
-) {
-  const result = { ...entity };
-  delete result.size;
-  return result;
-}
-
-function autoLayoutNode(node: DigraphNode): DigraphNode {
-  if (node.data.type === 'annotation') return node;
-  return {
-    ...withoutSavedMeasurements(node),
-    nodes: node.nodes.map(autoLayoutNode),
-  };
-}
-
-function autoLayoutDefinition(definition: unknown, format: string): unknown {
-  if (typeof definition !== 'object' || definition === null) return definition;
-  const graph = definition as Record<string, unknown>;
-  if (format === 'digraph') {
-    return {
-      ...graph,
-      rootNode: autoLayoutNode(graph.rootNode as DigraphNode),
-      edges: (graph.edges as Record<string, unknown>[]).map(
-        withoutSavedMeasurements,
-      ),
-    };
-  }
-  if (format === 'xgraph') {
-    return {
-      ...graph,
-      layout: {
-        ...(graph.layout as object),
-        status: 'pending',
-        mode: 'automatic',
-      },
-      nodes: (graph.nodes as Record<string, unknown>[]).map((node) => {
-        if (!node.data) return node;
-        const data = node.data as Record<string, unknown>;
-        return {
-          ...node,
-          data: {
-            ...data,
-            layout: { ...(data.layout as object), status: 'pending' },
-          },
-        };
-      }),
-    };
-  }
-  return definition;
-}
-
-function inlineMachineParams(machine: unknown): URLSearchParams | null {
+function inlineMachine(machine: unknown) {
   if (!machine || typeof machine !== 'object' || Array.isArray(machine))
     return null;
-  const wrapper = machine as Record<string, unknown>;
-  const definition = wrapper.definition ?? wrapper;
+  const wrapper = machine;
+  const definition =
+    'definition' in wrapper ? (wrapper.definition ?? wrapper) : wrapper;
   const format =
-    wrapper.format ??
-    (wrapper.rootNode ? 'digraph' : wrapper.nodes ? 'xgraph' : undefined);
+    ('format' in wrapper ? wrapper.format : undefined) ??
+    ('rootNode' in wrapper
+      ? 'digraph'
+      : 'nodes' in wrapper
+        ? 'xgraph'
+        : undefined);
   if (
     format !== 'digraph' &&
     format !== 'xgraph' &&
@@ -70,10 +20,66 @@ function inlineMachineParams(machine: unknown): URLSearchParams | null {
     format !== 'xstate-json'
   )
     return null;
+  return { definition, format };
+}
+
+export function inlineEmbedInit(
+  machine: unknown,
+  theme: 'light' | 'dark',
+  mode?: string,
+): MachineInitOptions | null {
+  const source = inlineMachine(machine);
+  if (!source) return null;
+  const simulating =
+    mode?.toLowerCase() === 'simulate' || mode?.toLowerCase() === 'simulating';
+  return {
+    machine: source.definition,
+    format: source.format,
+    theme,
+    mode: simulating ? 'simulating' : 'viewing',
+    readOnly: true,
+    autoLayout: {},
+    panels: [],
+    capabilities: {
+      edit: false,
+      ai: false,
+      simulate: true,
+      inspect: false,
+      export: false,
+    },
+    chrome: {
+      controls: 'minimal',
+      ...(simulating
+        ? {
+            canvasSlots: [
+              'viewportControls',
+              'backToContent',
+              'contextMenu',
+              'dialogs',
+              'toasts',
+              'simulationControls',
+            ],
+          }
+        : {}),
+    },
+    ...(source.format === 'xstate' || source.format === 'xstate-json'
+      ? {
+          presentation: {
+            type: 'overlay',
+            overlay: {},
+            defaultChildStateDisplay: 'inline',
+          },
+        }
+      : {}),
+  };
+}
+
+function inlineMachineParams(machine: unknown): URLSearchParams | null {
+  const normalized = inlineMachine(machine);
+  if (!normalized) return null;
+  const { definition, format } = normalized;
   const source =
-    typeof definition === 'string'
-      ? definition
-      : JSON.stringify(autoLayoutDefinition(definition, format));
+    typeof definition === 'string' ? definition : JSON.stringify(definition);
   const bytes = new TextEncoder().encode(source);
   let binary = '';
   for (const byte of bytes) binary += String.fromCharCode(byte);
