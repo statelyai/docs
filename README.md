@@ -364,7 +364,8 @@ with `<Embed machine={machine} />`. Inline previews initialize the editor throug
 `createStatelyEmbed` from `@statelyai/sdk/embed` with `autoLayout: {}`. The editor
 replaces saved canvas geometry after converting the machine. Docs passes the
 source definition unchanged, including stored layout and note targets. This
-requires SDK 0.54.0 or newer.
+requires SDK 0.54.0 or newer. Resize autopush is disabled for these read-only
+previews so it does not move states independently of automatic layout.
 
 The preview remains read-only and uses the SDK's click-to-interact gate. It loads
 near the viewport and reports ready after the initial layout. Use

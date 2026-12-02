@@ -137,6 +137,7 @@ test('SDK previews retain simulation controls and expanded authored states', () 
   assert.equal(init.theme, 'dark');
   assert.equal(init.presentation.defaultChildStateDisplay, 'inline');
   assert.equal(init.capabilities.export, false);
+  assert.equal(init.settings.layout.autopush, false);
 });
 
 test('SDK previews and links reject unsupported inputs', () => {

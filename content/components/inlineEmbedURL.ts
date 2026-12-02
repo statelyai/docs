@@ -39,6 +39,7 @@ export function inlineEmbedInit(
     mode: simulating ? 'simulating' : 'viewing',
     readOnly: true,
     autoLayout: {},
+    settings: { layout: { autopush: false } },
     panels: [],
     capabilities: {
       edit: false,
