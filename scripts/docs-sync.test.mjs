@@ -159,6 +159,22 @@ test('workspace links include bare relative targets', async () => {
   );
 });
 
+test('published Viz package snapshots resolve public references', async () => {
+  for (const name of ['cli', 'mcp', 'sdk']) {
+    const docsDir = path.join(rootDir, 'external-docs', name, 'docs');
+    const page = await readFile(path.join(docsDir, 'index.md'), 'utf8');
+
+    assert.doesNotMatch(page, /https:\/\/github\.com\/statelyai\/viz\//u);
+    for (const [, asset] of page.matchAll(/!\[[^\]]*\]\(\.\/(_assets\/[^)]+)\)/gu)) {
+      await access(path.join(docsDir, asset));
+    }
+
+    if (name === 'sdk') {
+      assert.match(page, /\]\(\/docs\/packages\/cli#export\)/u);
+    }
+  }
+});
+
 test('workspace docs use locked checkouts and available source-owned navigation', async () => {
   const output = execFileSync(process.execPath, ['scripts/docs-sync.mjs'], {
     cwd: rootDir,

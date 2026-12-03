@@ -661,10 +661,10 @@ async function rewriteEntryBody(
   sourceRootDir,
 ) {
   let rewritten = entry.body;
-  const linkMatches = [...entry.body.matchAll(/(!?\[[^\]]*?\]\()([^)\s][^)]*?)(\))/gu)];
+  const linkMatches = [...entry.body.matchAll(/(!?)\[([^\]]*?)\]\(([^)\s][^)]*?)\)/gu)];
 
   for (const match of linkMatches) {
-    const [fullMatch, open, target, close] = match;
+    const [fullMatch, image, label, target] = match;
     const [pathPart, suffix = ''] = target.split(/(?=[#?])/u, 2);
     const resolvedPath = resolveRelativeFilePath(entry.sourcePath, pathPart);
 
@@ -680,20 +680,24 @@ async function rewriteEntryBody(
       break;
     }
 
-    if (!replacementTarget) {
-      if (isMarkdownPath(resolvedPath)) {
-        replacementTarget = `${getSourceUrl(repo, resolvedPath, sourceRef)}${suffix}`;
+    if (!replacementTarget && project.mode === 'snapshot') {
+      const packageReadme = /^packages\/(sdk|cli|mcp)\/README\.md$/u.exec(resolvedPath);
+      if (packageReadme && repo === 'viz') {
+        replacementTarget = `/docs/packages/${packageReadme[1]}${suffix}`;
       }
     }
 
     if (!replacementTarget) {
       const absoluteLinkedPath = path.join(sourceRootDir, resolvedPath);
 
-      if (open.startsWith('![') && (await isFile(absoluteLinkedPath))) {
+      if (image && (await isFile(absoluteLinkedPath))) {
         const assetTarget = `_assets/${resolvedPath}`;
         generatedAssetPaths.set(resolvedPath, assetTarget);
         replacementTarget = `./${normalizePath(assetTarget)}${suffix}`;
-      } else if (await isFile(absoluteLinkedPath)) {
+      } else if (project.mode === 'snapshot') {
+        rewritten = rewritten.replace(fullMatch, label);
+        continue;
+      } else if (isMarkdownPath(resolvedPath) || (await isFile(absoluteLinkedPath))) {
         replacementTarget = `${getSourceUrl(repo, resolvedPath, sourceRef)}${suffix}`;
       } else if (await isDirectory(absoluteLinkedPath)) {
         replacementTarget = `${getSourceUrl(repo, resolvedPath, sourceRef, 'tree')}${suffix}`;
@@ -702,10 +706,7 @@ async function rewriteEntryBody(
 
     if (!replacementTarget) continue;
 
-    rewritten = rewritten.replace(
-      fullMatch,
-      `${open}${replacementTarget}${close}`,
-    );
+    rewritten = rewritten.replace(fullMatch, `${image}[${label}](${replacementTarget})`);
   }
 
   return rewritten;

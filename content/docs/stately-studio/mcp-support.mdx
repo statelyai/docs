@@ -33,6 +33,19 @@ intended account.
 
 See the [Stately MCP connection guide](/docs/packages/mcp) for client setup.
 
+## A verification command or tool is missing
+
+The former application verification workflows have been retired. Remove
+`statelyai behavior`, `statelyai test`, and `statelyai verify` from CI and agent
+instructions. Remove MCP calls to `verify`, `generate_test_paths`, and
+`coverage_report`. Keep your existing application tests and run them with your
+project's test framework.
+
+The [CLI](/docs/packages/cli) still measures source transition coverage, and
+[MCP](/docs/packages/mcp) still simulates machines, generates graph paths, and
+checks models. Use `get_stately_behavior_record` to read historical hosted
+verification records.
+
 ## I cannot open a model
 
 Check that you are signed in to the correct Stately account and have access to
