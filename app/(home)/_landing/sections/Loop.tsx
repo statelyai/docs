@@ -1,17 +1,17 @@
 // §4 The Stately loop: five states inside the `review` compound state, joined
 // by real EdgeLayer edges. A zigzag on lg (five columns, labels in the empty
-// cells), a vertical chain below. The CI gate hangs off Verified.
+// cells), a vertical chain below. The CI gate hangs off Compared.
 import { EdgeLayer, type EdgeSpec } from '../EdgeLayer';
 import { nodeTitleCls } from '../classes';
 import { Section, SectionHeading, StateNode } from '../shared';
 import { TextLink } from './CopyLine';
 
 const states = [
-  { id: 'mapped', title: 'Mapped', body: 'A model of the code, with source citations for observed behavior.', artifact: 'statechart + source hash', cell: 'lg:col-start-1 lg:row-start-2' },
+  { id: 'mapped', title: 'Mapped', body: 'A model inferred from the code, with citations to the source.', artifact: 'statechart + source hash', cell: 'lg:col-start-1 lg:row-start-2' },
   { id: 'proposed', title: 'Proposed', body: 'A proposed edit to the graph, made in the editor or over MCP.', artifact: 'proposed change', cell: 'lg:col-start-2 lg:row-start-1' },
   { id: 'approved', title: 'Approved', body: 'A reviewer examines the proposed change and approves it.', artifact: 'review + approval', cell: 'lg:col-start-3 lg:row-start-2' },
   { id: 'implemented', title: 'Implemented', body: 'The approved edit, written into the source.', artifact: 'commit', cell: 'lg:col-start-4 lg:row-start-1' },
-  { id: 'verified', title: 'Verified', body: 'The implementation is compared with the approved model.', artifact: 'review findings', cell: 'lg:col-start-5 lg:row-start-2', final: true },
+  { id: 'compared', title: 'Compared', body: 'The agent compares the implementation with the approved model and reports differences.', artifact: 'review findings', cell: 'lg:col-start-5 lg:row-start-2', final: true },
 ];
 
 const chain: EdgeSpec[] = [
@@ -19,9 +19,9 @@ const chain: EdgeSpec[] = [
   { id: 'propose', from: 'mapped', to: 'proposed', label: 'PROPOSE_CHANGE', color: 'blue' },
   { id: 'approve', from: 'proposed', to: 'approved', label: 'HUMAN_APPROVES', color: 'green' },
   { id: 'implement', from: 'approved', to: 'implemented', label: 'AGENT_IMPLEMENTS', color: 'purple' },
-  { id: 'verify', from: 'implemented', to: 'verified', label: 'VERIFY', color: 'orange' },
-  { id: 'gate', from: 'verified', to: 'ci-gate', label: 'GATE', color: 'yellow' },
-  { id: 'run', from: 'ci-gate', to: 'what-we-test', label: 'RUN', color: 'green' },
+  { id: 'compare', from: 'implemented', to: 'compared', label: 'COMPARE', color: 'orange' },
+  { id: 'gate', from: 'compared', to: 'ci-gate', label: 'GATE', color: 'yellow' },
+  { id: 'review', from: 'ci-gate', to: 'review-evidence', label: 'REVIEW', color: 'green' },
 ];
 // lg zigzag: out of each node's right side, into the next one's bottom (row 1) or top (row 2).
 const zigzag: EdgeSpec[] = chain.map((e, i) =>
@@ -38,7 +38,7 @@ export function Loop() {
         title="How an agent's change gets reviewed."
         lede="Map behavior, review a proposed change, and compare the implementation with the model."
       />
-      {/* One compound state, `review`: the five states, the CI gate, and what we test. */}
+      {/* One compound state, `review`: the five states, the CI gate, and evidence review. */}
       <div className="mt-12 rounded-md border-2 border-[var(--sp-node-stroke)]">
         <div className="px-3 py-2 text-[13px] font-semibold text-[var(--sp-fg)]">review</div>
         <div className="relative px-4 sm:px-6 pb-6 pt-2 flex flex-col gap-[88px] lg:grid lg:grid-cols-5 lg:gap-x-6 lg:gap-y-12">
@@ -64,11 +64,10 @@ export function Loop() {
               </div>
             </StateNode>
           </div>
-          <div data-edge-id="what-we-test" className="min-w-0 lg:col-start-1 lg:col-span-2 lg:row-start-3 lg:mt-12">
-            <StateNode title={<h3 className={nodeTitleCls}>What we test</h3>} className="h-full">
+          <div data-edge-id="review-evidence" className="min-w-0 lg:col-start-1 lg:col-span-2 lg:row-start-3 lg:mt-12">
+            <StateNode title={<h3 className={nodeTitleCls}>Review the evidence</h3>} className="h-full">
               <p className="px-3 pb-3 text-[14px] leading-relaxed text-[var(--sp-muted)]">
-                We run Claude Code and Codex through map, edit, and apply.
-                Changes can include citations to their source. <TextLink href="/docs/packages/mcp">MCP docs</TextLink>
+                Review the source citations behind the model. Run application tests to confirm how the code behaves. <TextLink href="/docs/packages/mcp">MCP docs</TextLink>
               </p>
             </StateNode>
           </div>

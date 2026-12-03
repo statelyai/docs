@@ -2,10 +2,10 @@
 // primary sources on the as-of date; refresh them before each launch.
 export const xstateFacts: { label: string; value: string; source: string; asOf: string }[] = [
   {
-    label: 'npm downloads a week',
-    value: '3.2M+',
-    source: 'api.npmjs.org/downloads/point/last-week/xstate (3,282,723)',
-    asOf: '2026-10-22',
+    label: 'weekly npm downloads',
+    value: '7.9M+',
+    source: 'api.npmjs.org/downloads/point/2026-11-25:2026-12-01/xstate (7,996,895)',
+    asOf: '2026-12-03',
   },
   {
     label: 'GitHub stars',

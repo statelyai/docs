@@ -47,11 +47,11 @@ const groups: { label: string; ramp: HubRamp; spokes: Spoke[] }[] = [
     ],
   },
   {
-    label: 'Outputs',
+    label: 'Tools and outputs',
     ramp: 'orange',
     spokes: [
-      { id: 'tests', title: 'Test paths', meta: 'model-based', icon: glyph(FlaskConical) },
-      { id: 'app', title: 'Running app', meta: 'inspector', icon: glyph(AppWindow) },
+      { id: 'tests', title: 'Graph paths', meta: 'state transitions', icon: glyph(FlaskConical) },
+      { id: 'app', title: 'Inspector', meta: 'live actors', icon: glyph(AppWindow) },
       { id: 'ts', title: 'TypeScript', meta: 'source', icon: brand(siTypescript) },
     ],
   },
@@ -65,11 +65,11 @@ export function Compat() {
     <Section id="compat" event="IMPORT" color="pink">
       <SectionHeading
         title="Connect behavior across your stack."
-        lede="Stately imports supported machine, store, workflow, and diagram formats into one graph model. Conversion and write-back depend on the format; the graph can also drive test paths and inspection."
+        lede="Stately imports supported machine, store, workflow, and diagram formats into one graph model. Explore paths through the graph and export it to supported formats. Source write-back depends on the format."
       />
       <HubGraph hub={hub} spokes={spokes} className="mt-12 aspect-[9/18] sm:aspect-[4/3] lg:aspect-[16/10]" />
       <div className="sr-only">
-        <p>The graph model can represent behavior from these sources and outputs:</p>
+        <p>Supported sources, tools, and outputs:</p>
         <ul>
           {groups.map((g) => (
             <li key={g.label}>

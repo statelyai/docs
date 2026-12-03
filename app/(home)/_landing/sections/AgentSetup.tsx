@@ -22,10 +22,10 @@ const groups: { title: string; body: string; level: Level; tools: [string, Level
     tools: [['diff_machines'], ['apply_machine_patches']],
   },
   {
-    title: 'Paths and simulation',
-    body: 'Enumerate paths between states, step a machine through events, and render it as a diagram.',
+    title: 'Simulate and visualize',
+    body: 'Explore paths, step a machine through events, and render statecharts or sequence diagrams.',
     level: 'stable',
-    tools: [['generate_graph_paths'], ['simulate_machine'], ['visualize_machine', 'beta']],
+    tools: [['generate_graph_paths'], ['simulate_machine'], ['visualize_machine', 'beta'], ['visualize_sequence']],
   },
   {
     title: 'Extract and review',
@@ -56,7 +56,7 @@ export function AgentSetup() {
       <div className="mt-6 max-w-[29rem]">
         <p className="mb-2 text-sm text-[var(--sp-muted)]">
           Use the <TextLink href="/docs/packages/cli">Stately CLI</TextLink> to
-          find XState machines in your repo.
+          find XState machines in your repo, render them as SVG, or export them to formats such as Mermaid and SCXML.
         </p>
         <CopyLine text={SCAN_CMD} />
       </div>

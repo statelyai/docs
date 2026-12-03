@@ -4,17 +4,16 @@ import { Pane, Section, SectionHeading } from '../shared';
 import { TextLink } from './CopyLine';
 
 const bullets = [
-  'Self-host the editor on your own network. No database required.',
+  'Run the editor on your own network. Local editing and simulation need no database.',
   'Sign in through your identity provider: an SSO proxy or your OAuth issuer.',
-  'Turn AI off with one flag. No traffic leaves your network.',
-  'The same REST API and MCP endpoint on your host.',
+  'Disable AI features with AI_ENABLED=false.',
+  'Run machine conversion, comparison, and patching over HTTP or MCP on your host.',
   'Commercial license, with MIT-licensed SDK and CLI.',
 ];
 
-const audit = [
-  'Versioned behavior records',
-  'Immutable proposals with review trail',
-  'Verify verdicts',
+const editorCapabilities = [
+  'Visual editing and simulation',
+  'Source editing for supported formats',
   'SCXML export',
 ];
 
@@ -37,13 +36,13 @@ export function Enterprise() {
           <Pane title="self-hosted">
             <pre className="sp-mono px-4 py-3 text-[12.5px] leading-[1.7] text-[var(--sp-fg)] overflow-x-auto">
               {'AI_ENABLED=false\n'}
-              <span className="text-[var(--sp-muted)]">{'# hosted comments off\n# no traffic leaves your network'}</span>
+              <span className="text-[var(--sp-muted)]">{'# Configure comments separately'}</span>
             </pre>
           </Pane>
-          <h3 className="mt-6 text-[14px] font-semibold text-[var(--sp-fg)]">What an audit gets</h3>
+          <h3 className="mt-6 text-[14px] font-semibold text-[var(--sp-fg)]">What runs on your host</h3>
           <ul className="mt-2 text-[14px] leading-relaxed text-[var(--sp-muted)] divide-y divide-[var(--sp-border)]">
-            {audit.map((a) => (
-              <li key={a} className="py-1.5">{a}</li>
+            {editorCapabilities.map((capability) => (
+              <li key={capability} className="py-1.5">{capability}</li>
             ))}
           </ul>
         </div>
