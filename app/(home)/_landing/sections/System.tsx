@@ -151,7 +151,7 @@ export function System() {
           <Region
             first
             title="Architecture"
-            body="Map how services, actors, and machines connect. Import C4, Structurizr, D2, or Mermaid, or let the agent draw the project from source."
+            body="Map how services, actors, and machines connect. Import Structurizr JSON, D2, or Mermaid, including Mermaid C4 diagrams."
             href="/docs/studio"
             link="The editor"
           >
@@ -171,7 +171,7 @@ export function System() {
           </Region>
           <Region
             title="Edit in either direction"
-            body="Change the diagram and the source changes. Change the source and the diagram follows. In the editor, in VS Code, or through your agent."
+            body="Open a supported source file in VS Code, edit its machine visually, and save supported changes back to the file."
             href="/docs/xstate-vscode-extension"
             link="VS Code extension"
           >
@@ -189,15 +189,19 @@ export function System() {
                 data-edge-id="edit-code"
                 className="shrink-0 rounded-[var(--sp-radius)] border border-[var(--sp-border)] bg-[var(--sp-canvas)] px-3 py-2 sp-mono text-[11.5px] leading-[1.5] text-[var(--sp-muted)] overflow-hidden"
               >
-                {'states: {\n  declined: {\n    on: { '}
-                <span className="text-[var(--sp-fg)] underline decoration-[var(--sp-primary)] decoration-2 underline-offset-[3px]">RETRY: &apos;payment&apos;</span>
-                {' },\n  },'}
+                {'// xstate-version: 6\nstates: {\n  declined: {\n    on: {\n      '}
+                <span className="text-[var(--sp-fg)] underline decoration-[var(--sp-primary)] decoration-2 underline-offset-[3px]">RETRY: &#123; target: &apos;payment&apos; &#125;</span>
+                {'\n    },\n  },\n}'}
               </pre>
               <EdgeLayer decorative edges={editEdges} />
             </div>
           </Region>
         </div>
       </div>
+      <p className="mt-6 max-w-[44rem] text-[15px] leading-relaxed text-[var(--sp-muted)]">
+        Embed the editor or inspector in your app with the{' '}
+        <TextLink href="/docs/packages/sdk">Stately SDK</TextLink>.
+      </p>
     </Section>
   );
 }

@@ -21,7 +21,7 @@ export const faqItems: { q: string; a: string }[] = [
   },
   {
     q: 'Does my code leave my network?',
-    a: 'With the hosted service, the code you send is processed under the Stately privacy policy. With self-hosted Stately, and AI features and hosted comments turned off, no traffic leaves your network.',
+    a: 'The hosted service processes submitted code under the Stately privacy policy. For a self-hosted deployment, configure AI, comments, and network access to match your data policy.',
   },
   {
     q: 'What does my agent actually do with Stately?',

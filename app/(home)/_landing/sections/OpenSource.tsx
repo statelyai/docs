@@ -54,7 +54,7 @@ export function OpenSource() {
     <Section id="xstate" event="BUILD" color="blue">
       <SectionHeading
         title="Built on XState."
-        lede="The open-source state machine library under every Stately diagram. It runs the machine you reviewed, in the browser or on Node, MIT licensed."
+        lede="XState is an MIT-licensed library for running state machines in the browser or in Node.js."
       />
       <dl className="mt-12 grid grid-cols-2 lg:grid-cols-4 rounded-[var(--sp-radius)] border border-[var(--sp-border)] overflow-hidden">
         {xstateFacts.map((f, i) => (
