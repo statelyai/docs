@@ -4,6 +4,9 @@ on:
   pull_request:
     paths:
       - 'content/components/inlineEmbedURL.ts'
+      - 'content/components/Embed.tsx'
+      - 'content/components/statelyVizFrame.ts'
+      - 'content/components/useStatelyVizIframe.ts'
       - 'content/machines/**'
       - 'public/viz-snapshots/**'
       - 'lib/remark-machine-previews.mjs'

@@ -1,16 +1,49 @@
 import assert from 'node:assert/strict';
-import { mkdir, readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import ts from 'typescript';
 import { after, test } from 'node:test';
 import { chromium } from 'playwright';
-import { inlineEmbedURL } from '../content/components/inlineEmbedURL.ts';
+import {
+  inlineEmbedURL,
+  inlineEmbedInit,
+} from '../content/components/inlineEmbedURL.ts';
 
+const sdkDir = dirname(
+  fileURLToPath(import.meta.resolve('@statelyai/sdk/embed')),
+);
+const frameModule = ts.transpileModule(
+  await readFile(
+    new URL('../content/components/statelyVizFrame.ts', import.meta.url),
+    'utf8',
+  ),
+  {
+    compilerOptions: {
+      module: ts.ModuleKind.ESNext,
+      target: ts.ScriptTarget.ES2022,
+    },
+  },
+).outputText;
+const hostURL = 'https://stately.ai/__docs-layout/';
+const hostHTML = `<!doctype html><html><head><style>body{margin:0}#frame{height:100vh}</style>
+<script type="importmap">{"imports":{"@statelyai/sdk/embed":"${hostURL}sdk/embed.mjs"}}</script></head>
+<body><div id="frame"></div><script type="module">
+import { mountStatelyVizFrame } from './frame.js';
+window.mountDocsFrame = (options) => {
+  const mounted = mountStatelyVizFrame(document.getElementById('frame'), options);
+  window.disposeDocsFrame = () => mounted.destroy();
+  window.addEventListener('message', event => {
+    if (event.origin === 'https://editor.stately.ai' && event.source === mounted.iframe.contentWindow && event.data?.type === '@statelyai.loaded') { window.docsLoaded = true; }
+  });
+};
+</script></body></html>`;
 const browser = await chromium.launch();
 after(() => browser.close());
 const artifactDir = process.env.VIZ_LAYOUT_ARTIFACT_DIR;
 if (artifactDir) await mkdir(artifactDir, { recursive: true });
 
-async function render(path, name, check, prepare = (fixture) => fixture) {
+async function render(path, name, check, prepare = (fixture) => fixture, mode) {
   const context = await browser.newContext({
     viewport: { width: 1440, height: 1000 },
     reducedMotion: 'reduce',
@@ -20,15 +53,49 @@ async function render(path, name, check, prepare = (fixture) => fixture) {
       /https:\/\/([^/]+\.)?(mixpanel\.com|mxpnl\.com|plausible\.io|google-analytics\.com|vercel-insights\.com)\//,
       (route) => route.abort(),
     );
-    const page = await context.newPage();
-    const errors = [];
-    page.on('pageerror', (error) => errors.push(error.message));
-    const fixture = JSON.parse(
-      await readFile(new URL(`../${path}`, import.meta.url)),
-    );
-    await page.goto(inlineEmbedURL(prepare(fixture), 'dark'), {
-      waitUntil: 'domcontentloaded',
+    await context.route(`${hostURL}**`, async (route) => {
+      const path = new URL(route.request().url()).pathname.slice(
+        '/__docs-layout/'.length,
+      );
+      if (!path)
+        return route.fulfill({ contentType: 'text/html', body: hostHTML });
+      if (path === 'frame.js')
+        return route.fulfill({
+          contentType: 'text/javascript',
+          body: frameModule,
+        });
+      if (/^sdk\/[\w.-]+\.mjs$/.test(path))
+        return route.fulfill({
+          contentType: 'text/javascript',
+          body: await readFile(resolve(sdkDir, path.slice(4))),
+        });
+      return route.fulfill({ status: 404 });
     });
+    const host = await context.newPage();
+    const errors = [];
+    host.on('pageerror', (error) => errors.push(error.message));
+    const fixture = prepare(
+      JSON.parse(await readFile(new URL(`../${path}`, import.meta.url))),
+    );
+    await host.goto(hostURL);
+    await host.waitForFunction(
+      () => typeof window.mountDocsFrame === 'function',
+    );
+    await host.evaluate((options) => window.mountDocsFrame(options), {
+      src: inlineEmbedURL(fixture, 'dark', mode),
+      init: inlineEmbedInit(fixture, 'dark', mode),
+      title: name,
+      colorScheme: 'dark',
+    });
+    await host.waitForFunction(() => window.docsLoaded, undefined, {
+      timeout: 60000,
+    });
+    const page = host
+      .frames()
+      .find((frame) =>
+        frame.url().startsWith('https://editor.stately.ai/embed'),
+      );
+    assert.ok(page, 'SDK embed frame must be mounted');
     await page.locator('[data-flow-node-kind="state"]').first().waitFor();
     await page
       .getByText('Loading machine...', { exact: true })
@@ -55,12 +122,20 @@ async function render(path, name, check, prepare = (fixture) => fixture) {
         imageCount,
       );
     }
+    // Bring every image-backed state into view before reading DOM bounds.
+    await host
+      .getByRole('button', { name: 'Click to interact', exact: true })
+      .click();
+    await page
+      .getByRole('button', { name: 'Fit to content', exact: true })
+      .first()
+      .click();
     // Compare relative geometry so viewport pan/zoom does not mask layout stability.
     const stable = await page.evaluate(async () => {
       let previous = '';
       let stable = 0;
       const deadline = performance.now() + 15000;
-      while (stable < 20 && performance.now() < deadline) {
+      while (stable < 60 && performance.now() < deadline) {
         await new Promise(requestAnimationFrame);
         const origin = document
           .querySelector('[data-flow-node-kind="state"]')
@@ -84,7 +159,7 @@ async function render(path, name, check, prepare = (fixture) => fixture) {
         stable = next === previous ? stable + 1 : 0;
         previous = next;
       }
-      return stable >= 20;
+      return stable >= 60;
     });
     const entities = await page
       .locator('[data-flow-node-kind], [data-flow-edge-label-id]')
@@ -99,8 +174,21 @@ async function render(path, name, check, prepare = (fixture) => fixture) {
       );
     assert.equal(errors.length, 0, errors.join('\n'));
     if (artifactDir)
-      await page.screenshot({ path: resolve(artifactDir, `${name}.png`) });
-    await check(entities);
+      await host
+        .locator('iframe')
+        .screenshot({ path: resolve(artifactDir, `${name}.png`) });
+    if (artifactDir)
+      await writeFile(
+        resolve(artifactDir, `${name}.json`),
+        JSON.stringify(entities, null, 2),
+      );
+    await check(entities, page);
+    await host.evaluate(() => window.disposeDocsFrame());
+    assert.equal(
+      await host.locator('iframe').count(),
+      0,
+      'Unmount must remove the SDK frame',
+    );
     assert.ok(
       stable,
       `Diagram geometry did not settle: ${JSON.stringify(entities)}`,
@@ -253,4 +341,22 @@ test('Text: coincident saved coordinates are replaced by automatic layout', () =
       });
       return fixture;
     },
+  ));
+
+test('Simulation previews retain the simulation dock', () =>
+  render(
+    'public/viz-snapshots/fa84c2d4-7c42-4f67-8bde-66f972133703.json',
+    'simulation',
+    async (entities, page) => {
+      noStateLabelOverlap(entities);
+      await page.getByRole('group', { name: 'Simulation controls' }).waitFor();
+      assert.ok(
+        await page
+          .getByRole('button', { name: 'Stop simulation' })
+          .first()
+          .isVisible(),
+      );
+    },
+    undefined,
+    'Simulate',
   ));

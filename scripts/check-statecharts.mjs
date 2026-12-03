@@ -202,18 +202,10 @@ for (const [, label, content] of overviewHandoffs) {
   const definition = JSON.parse(
     Buffer.from(edit.searchParams.get('machine'), 'base64url').toString('utf8'),
   );
-  const expected = structuredClone(snapshot.definition);
-  function clearMeasurements(node) {
-    if (node.data?.type === 'annotation') return;
-    delete node.size;
-    node.nodes?.forEach(clearMeasurements);
-  }
-  clearMeasurements(expected.rootNode);
-  expected.edges.forEach(clearMeasurements);
   assert.deepEqual(
     definition,
-    expected,
-    `${label} retains its machine without saved state measurements`,
+    snapshot.definition,
+    `${label} retains its exact source machine`,
   );
 }
 const overview = await (
