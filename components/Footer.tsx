@@ -19,7 +19,7 @@ const columns: { title: string; links: FooterLink[] }[] = [
     links: [
       { text: 'Blog', href: '/blog' },
       { text: 'Contact', href: 'mailto:support@stately.ai' },
-      { text: 'Book a demo', href: 'https://cal.com/statelyai/enterprise-calls' },
+      { text: 'Book a demo', href: 'https://cal.com/statelyai/demo-request' },
     ],
   },
   {
