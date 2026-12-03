@@ -2,15 +2,8 @@
 title: Import from code
 ---
 
-import { Code, FilePlus2, Import } from 'lucide-react';
-
-Importing from code is helpful if you’ve already built machines while working with [XState](xstate), or have created a machine using our older [Stately Viz](https://stately.ai/viz) but haven’t yet tried Stately Studio’s editor.
-
-<Callout>
-
-Watch our [“Import from code” video on YouTube](https://www.youtube.com/watch?v=DAoIFaugDLo) (2m24s).
-
-</Callout>
+Use the [Stately editor](https://editor.stately.ai/) to open a state machine from
+source code, a JSON file, or a diagram.
 
 ## Import an example in the Stately editor
 
@@ -18,36 +11,28 @@ The examples in [What are statecharts?](statecharts) include a JSON download. To
 
 1. Download the example's XState JSON.
 2. Open the [Stately editor](https://editor.stately.ai/) and sign in.
-3. Open your project and start a new machine. Import the JSON file as XState, or paste its contents into the importer.
-4. Check the diagram before saving it in your project.
+3. Open your project and choose **Import machine**. Select the JSON file or paste its contents.
+4. Check the detected format and submit the import. The editor opens the new machine in your project.
 
 The example's **Edit** link opens the same model in a standalone editor. That view does not save to your workspace. Use its **Code** panel to download your edited machine before leaving the page.
 
 ## Import state machines
 
-Your state machine code should be formatted as a [`createMachine()` factory function](/docs/actors#createmachine) before import. The importer has basic validation in case your machine has basic errors, including reminding you if the `createMachine` definition is missing.
-
-[Check out an importable machine code example at the end of this page](#machine-code-example).
-
-<Callout type="warning">
-
-**Caution**: importing code will overwrite your current or selected machine unless you create a new machine from the machines list inside a project.
-
-</Callout>
-
-<Callout>
-
-The Stately editor now supports importing multiple machines from code.
-
-</Callout>
-
 ### Create a new machine inside a project using imported code
 
-Create a <FilePlus2 size={18} /> **New machine** from the machines list inside a project, then use the <Code size={18}/> **Import** button to import code into the new machine.
+1. Open a project you can edit.
+2. Choose **Import machine** from the workspace create menu, a machine menu, or the command palette.
+3. Paste your code or select a file. Check the detected format and submit the import.
+
+The editor creates and opens a new machine. For XState source, the editor detects
+the version from the code. The **Original** format in the Code panel retains the
+imported source, including Mermaid text.
 
 ### Import code to overwrite your machine
 
-Use **Import** button in the <Code size={18}/> **Code** panel, or **Machine** > <Import size={18}/> **Import** from the editor menu to overwrite your current machine.
+1. Open the machine you want to update.
+2. Choose **Replace this machine** from the machine menu or command palette.
+3. Paste your code or select a file. Read the overwrite notice and select **Replace machine**.
 
 ## Machine code example
 
