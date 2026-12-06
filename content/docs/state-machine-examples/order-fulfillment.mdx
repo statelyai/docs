@@ -1,6 +1,6 @@
 ---
-title: Order fulfillment state machine
-description: An interactive state machine for e-commerce order fulfillment: payment capture, picking and packing, shipping, failed deliveries, returns and refunds.
+title: 'Order fulfillment state machine'
+description: 'An interactive state machine for e-commerce order fulfillment: payment capture, picking and packing, shipping, failed deliveries, returns and refunds.'
 ---
 
 import order_fulfillment_lifecycle from '@/content/machines/order-fulfillment-lifecycle.json';
@@ -15,14 +15,14 @@ An order passes through several teams and systems: payment, the warehouse, the c
 
 Try these paths in the diagram:
 
-- `PAYMENT_CAPTURED`, `PICKED`, `PACKED`, `CARRIER_SCANNED`, `DELIVERED`: after 30 days in `delivered`, the order becomes `completed`.
+- `PAYMENT_CAPTURED`, `PICKED`, `PACKED`, `CARRIER_SCANNED`, `DELIVERED`, `RETURN_WINDOW_CLOSED`: the order becomes `completed`.
 - `PAYMENT_CAPTURED`, `PICKED`, `CANCEL`: cancel while the warehouse is still working.
 - From `inTransit`, send `DELIVERY_FAILED`, then `RETURN_RECEIVED`: the order is refunded.
 
 ## What the machine guarantees
 
 - Once the carrier scans the parcel, the order can no longer be canceled. It can only be returned.
-- The 30-day return window is a delayed transition, so the rule lives in the machine instead of a separate cron job.
+- The 30-day return window closes with a `RETURN_WINDOW_CLOSED` event from a scheduled job. Timers in a running process can't hold a 30-day delay, so a durable scheduler sends it, and the machine decides what it means.
 
 ## XState code
 
@@ -62,9 +62,11 @@ export const fulfillmentMachine = createMachine({
       on: { RETURN_RECEIVED: { target: 'refunded' } },
     },
     delivered: {
-      on: { RETURN_REQUESTED: { target: 'returning' } },
-      // 30-day return window
-      after: { 2592000000: { target: 'completed' } },
+      on: {
+        RETURN_REQUESTED: { target: 'returning' },
+        // Sent by a scheduled job 30 days after delivery.
+        RETURN_WINDOW_CLOSED: { target: 'completed' },
+      },
     },
     completed: { type: 'final' },
     refunded: { type: 'final' },

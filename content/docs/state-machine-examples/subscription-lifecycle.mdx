@@ -1,6 +1,6 @@
 ---
-title: Subscription billing state machine
-description: An interactive state machine for subscription billing: trials, active and past-due subscriptions, unpaid accounts, pauses and cancellation.
+title: 'Subscription billing state machine'
+description: 'An interactive state machine for subscription billing: trials, active and past-due subscriptions, unpaid accounts, pauses and cancellation.'
 ---
 
 import subscription_billing_lifecycle from '@/content/machines/subscription-billing-lifecycle.json';
@@ -15,7 +15,7 @@ Subscriptions move between states for months. A trial converts or expires, renew
 
 Try these paths in the diagram:
 
-- `TRIAL_ENDED`: the `hasPaymentMethod` guard decides between `active` and `incomplete`. Without a payment method, the subscription waits in `incomplete` until a payment succeeds or it expires.
+- `TRIAL_ENDED`: the `hasPaymentMethod` guard reads the event and decides between `active` and `incomplete`. Without a payment method, the subscription waits in `incomplete` until a payment succeeds or it expires.
 - From `active`, send `PAYMENT_FAILED`, then `RETRIES_EXHAUSTED`: the subscription becomes `unpaid`.
 - From `unpaid`, send `PAYMENT_SUCCEEDED`: the customer recovers without starting a new subscription.
 
@@ -27,9 +27,25 @@ Try these paths in the diagram:
 ## XState code
 
 ```ts
-import { createMachine } from 'xstate';
+import { setup } from 'xstate';
 
-export const subscriptionMachine = createMachine({
+export const subscriptionMachine = setup({
+  types: {
+    events: {} as
+      | { type: 'TRIAL_ENDED'; hasPaymentMethod: boolean }
+      | { type: 'PAYMENT_SUCCEEDED' }
+      | { type: 'PAYMENT_FAILED' }
+      | { type: 'RETRIES_EXHAUSTED' }
+      | { type: 'EXPIRED' }
+      | { type: 'PAUSE' }
+      | { type: 'RESUME' }
+      | { type: 'CANCEL' },
+  },
+  guards: {
+    hasPaymentMethod: ({ event }) =>
+      event.type === 'TRIAL_ENDED' && event.hasPaymentMethod,
+  },
+}).createMachine({
   id: 'subscription',
   initial: 'trialing',
   states: {
