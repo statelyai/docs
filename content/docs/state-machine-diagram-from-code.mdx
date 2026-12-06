@@ -1,0 +1,108 @@
+---
+title: Turn your code into an interactive state machine diagram
+description: Map the states and transitions hidden in your code, find the transitions nobody intended, simulate them, and keep the diagram current on every pull request.
+---
+
+import orderFromCode from '@/content/machines/order-status-from-code.json';
+
+Most apps have state machines that nobody drew. An order has a `status` column, and the rules for changing it are spread across routes, webhooks and background jobs. Nobody can list every transition from memory, so bugs hide in the ones nobody remembers.
+
+You can generate a diagram of those rules from your code with Stately. The diagram is a real state machine, not a picture of one. You can run it, step through the path that leads to a bug, and export it as [XState](/docs/xstate) code.
+
+This guide takes about ten minutes. You need:
+
+- A Stately account
+- A GitHub repository with an entity that has a status field, such as an order, payment or subscription
+
+## Generate the diagram
+
+Choose the route that matches your code.
+
+### Your status lives in a database column or enum
+
+Most code tracks state with a field and scattered writes. Stately reads the code that writes it and builds the machine for you.
+
+1. Open the [Stately editor](https://editor.stately.ai).
+2. Open the **New machine** menu and choose **Import from GitHub**.
+3. Paste the repository URL and name the lifecycle to map, such as `Order status`. Add a folder, such as `services/orders`, to keep the scan focused.
+4. Choose **Preview lifecycle**.
+
+Each transition in the preview cites the file and lines that cause it, pinned to the commit Stately read. Select a transition to open its source.
+
+You can also ask a coding agent. Install the [Stately skill](/blog/2026-11-23-stately-skill) and ask:
+
+```text title="Copy prompt"
+Use Stately to map the lifecycle of an order in this repo: every value of the
+order status and every code path that changes it, with the file and line for
+each transition.
+```
+
+### Your code already uses XState
+
+If your code calls `createMachine` or `setup`, Stately reads the machine directly without AI. Run `npx statelyai open` in your repository, or paste the code into the editor's import dialog. See [Import from code](/docs/import-from-code).
+
+## Find the transitions nobody intended
+
+Here is the order lifecycle Stately inferred from a small orders service:
+
+<Embed
+  machine={orderFromCode}
+  title="Order status inferred from code"
+  mode="Simulate"
+/>
+
+The preview lists **behavior findings** under the diagram: likely mistakes that the code still allows. For this service it reports one:
+
+> `charge.succeeded` is accepted in every state. It moves `shipped` and `delivered` back to `paid`, with no condition.
+
+The Stripe webhook handler writes `status = 'paid'` without checking the current status. A late or retried webhook moves a delivered order back to paid, and the fulfillment job ships it again.
+
+Behavior findings look for four patterns:
+
+| Finding                 | What it means                                                                                                                                                  |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Accepted in every state | An event moves every state to the same target with no condition, including states that come after the target. Unguarded webhook and job writes look like this. |
+| Can never finish        | No sequence of events leads from a state to a final state. Records that reach it stay forever.                                                                 |
+| No way out              | Nothing leaves a state that is not marked final. Either a transition is missing, or the state should be final.                                                 |
+| Look-alike names        | Two states differ only in case, separators or a doubled letter, such as `canceled` and `cancelled`. If the code writes both, records split across them.        |
+
+Each finding shows the events that reach it from the initial state, so you can reproduce it.
+
+## Simulate the bug
+
+Static diagrams make you trace arrows by hand. A state machine lets you run them.
+
+In the diagram above, send `charge.succeeded`, `SHIP` and `DELIVER`. The order is `delivered`. Now send `charge.succeeded` again. The order goes back to `paid`, which is the bug.
+
+Save the machine to a project, then:
+
+- Use [simulate mode](/docs/simulate-mode) to try other sequences.
+- Generate [test paths](/docs/generate-test-paths) that cover every transition, including the one you just found.
+- Fix the diagram first, then export it as code or hand the change to your coding agent.
+
+## Keep the diagram current on every pull request
+
+A diagram is only useful while it matches the code. With a Stately Pro or Team plan, `statelyai review` comments on each pull request that changes a machine. The comment lists the added, removed and changed states and transitions, any new behavior findings, a diagram of the machine after the change, and a link to an interactive diff of the two revisions.
+
+```bash
+npx statelyai review --base origin/main
+```
+
+Add the GitHub workflow from the [`statelyai review` reference](/docs/packages/cli#review) to post the comment on every push.
+
+## Static diagrams compared with Stately
+
+|                              | Static diagram tools       | Stately                                                               |
+| ---------------------------- | -------------------------- | --------------------------------------------------------------------- |
+| State machine semantics      | Boxes and arrows           | Statecharts: nested and parallel states, guards, delays, final states |
+| Checking arrows against code | You trace each one by hand | Each transition cites its source; findings flag likely mistakes       |
+| Reproducing a bug            | Read the diagram           | Simulate the exact event sequence                                     |
+| Pull request reviews         | Redrawn picture            | Semantic changes, new findings and an interactive diff                |
+| Runs in your app             | No                         | Export as XState code, or [inspect live actors](/docs/inspector)      |
+
+## Related
+
+- [State machine examples](/docs/state-machine-examples)
+- [Import from code](/docs/import-from-code)
+- [Simulate mode](/docs/simulate-mode)
+- [Finite states](/docs/finite-states)

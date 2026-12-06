@@ -1,0 +1,84 @@
+---
+title: Subscription billing state machine
+description: An interactive state machine for subscription billing: trials, active and past-due subscriptions, unpaid accounts, pauses and cancellation.
+---
+
+import subscription_billing_lifecycle from '@/content/machines/subscription-billing-lifecycle.json';
+
+Subscriptions move between states for months. A trial converts or expires, renewals fail and recover, customers pause and cancel. Each of those changes usually lives in a different webhook handler or scheduled job. This machine puts them in one place.
+
+<Embed
+  machine={subscription_billing_lifecycle}
+  title="Subscription billing lifecycle"
+  mode="Simulate"
+/>
+
+Try these paths in the diagram:
+
+- `TRIAL_ENDED`: the `hasPaymentMethod` guard decides between `active` and `incomplete`. Without a payment method, the subscription waits in `incomplete` until a payment succeeds or it expires.
+- From `active`, send `PAYMENT_FAILED`, then `RETRIES_EXHAUSTED`: the subscription becomes `unpaid`.
+- From `unpaid`, send `PAYMENT_SUCCEEDED`: the customer recovers without starting a new subscription.
+
+## What the machine guarantees
+
+- `canceled` is the only final state, and every other state can reach it.
+- `pastDue` and `unpaid` both accept `PAYMENT_SUCCEEDED`, so a customer who updates a card is reactivated from either state.
+
+## XState code
+
+```ts
+import { createMachine } from 'xstate';
+
+export const subscriptionMachine = createMachine({
+  id: 'subscription',
+  initial: 'trialing',
+  states: {
+    trialing: {
+      on: {
+        TRIAL_ENDED: [
+          { guard: 'hasPaymentMethod', target: 'active' },
+          { target: 'incomplete' },
+        ],
+        CANCEL: { target: 'canceled' },
+      },
+    },
+    incomplete: {
+      on: {
+        PAYMENT_SUCCEEDED: { target: 'active' },
+        EXPIRED: { target: 'canceled' },
+      },
+    },
+    active: {
+      on: {
+        PAYMENT_FAILED: { target: 'pastDue' },
+        PAUSE: { target: 'paused' },
+        CANCEL: { target: 'canceled' },
+      },
+    },
+    pastDue: {
+      on: {
+        PAYMENT_SUCCEEDED: { target: 'active' },
+        RETRIES_EXHAUSTED: { target: 'unpaid' },
+        CANCEL: { target: 'canceled' },
+      },
+    },
+    unpaid: {
+      on: {
+        PAYMENT_SUCCEEDED: { target: 'active' },
+        CANCEL: { target: 'canceled' },
+      },
+    },
+    paused: {
+      on: {
+        RESUME: { target: 'active' },
+        CANCEL: { target: 'canceled' },
+      },
+    },
+    canceled: { type: 'final' },
+  },
+});
+```
+
+## Map your own
+
+If your app already handles this lifecycle with a status field, [generate the diagram from your code](/docs/state-machine-diagram-from-code) and compare it with this one. Stately flags transitions that this machine does not allow, such as a webhook that reopens a finished state.

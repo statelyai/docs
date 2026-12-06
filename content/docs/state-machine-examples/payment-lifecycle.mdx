@@ -1,0 +1,70 @@
+---
+title: Payment lifecycle state machine
+description: An interactive state machine for an online payment: payment method, confirmation, extra authentication such as 3D Secure, retries, success and cancellation.
+---
+
+import payment_intent_lifecycle from '@/content/machines/payment-intent-lifecycle.json';
+
+A card payment is not a single request. The customer adds a payment method, you confirm the payment, the bank may ask for extra authentication, and the payment can fail and be retried. Payment providers model this as a status field on a payment object. This machine makes each status a state and each webhook or API response an event.
+
+<Embed
+  machine={payment_intent_lifecycle}
+  title="Payment lifecycle"
+  mode="Simulate"
+/>
+
+Try these paths in the diagram:
+
+- `ATTACH_PAYMENT_METHOD`, `CONFIRM`, `SUCCEEDED`: the happy path ends in `succeeded`.
+- `ATTACH_PAYMENT_METHOD`, `CONFIRM`, `ACTION_REQUIRED`, `ACTION_COMPLETED`, `SUCCEEDED`: the bank asks for extra authentication first.
+- `ATTACH_PAYMENT_METHOD`, `CONFIRM`, `FAILED`: a declined payment returns to `requiresPaymentMethod`, so the customer can try another card.
+
+## What the machine guarantees
+
+- `succeeded` and `canceled` are final. Nothing can move a payment out of them, so a late webhook cannot reopen a finished payment.
+- Every state that waits on the customer can be canceled. `processing` cannot, because the provider has already started the charge.
+
+## XState code
+
+```ts
+import { createMachine } from 'xstate';
+
+export const paymentMachine = createMachine({
+  id: 'payment',
+  initial: 'requiresPaymentMethod',
+  states: {
+    requiresPaymentMethod: {
+      on: {
+        ATTACH_PAYMENT_METHOD: { target: 'requiresConfirmation' },
+        CANCEL: { target: 'canceled' },
+      },
+    },
+    requiresConfirmation: {
+      on: {
+        CONFIRM: { target: 'processing' },
+        CANCEL: { target: 'canceled' },
+      },
+    },
+    processing: {
+      on: {
+        ACTION_REQUIRED: { target: 'requiresAction' },
+        SUCCEEDED: { target: 'succeeded' },
+        FAILED: { target: 'requiresPaymentMethod' },
+      },
+    },
+    requiresAction: {
+      on: {
+        ACTION_COMPLETED: { target: 'processing' },
+        ACTION_FAILED: { target: 'requiresPaymentMethod' },
+        CANCEL: { target: 'canceled' },
+      },
+    },
+    succeeded: { type: 'final' },
+    canceled: { type: 'final' },
+  },
+});
+```
+
+## Map your own
+
+If your app already handles this lifecycle with a status field, [generate the diagram from your code](/docs/state-machine-diagram-from-code) and compare it with this one. Stately flags transitions that this machine does not allow, such as a webhook that reopens a finished state.

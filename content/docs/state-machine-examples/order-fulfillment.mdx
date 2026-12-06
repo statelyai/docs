@@ -1,0 +1,78 @@
+---
+title: Order fulfillment state machine
+description: An interactive state machine for e-commerce order fulfillment: payment capture, picking and packing, shipping, failed deliveries, returns and refunds.
+---
+
+import order_fulfillment_lifecycle from '@/content/machines/order-fulfillment-lifecycle.json';
+
+An order passes through several teams and systems: payment, the warehouse, the carrier and customer support. This machine uses a parent state, `processing`, for the warehouse steps, so a cancellation from any of them is one transition instead of three.
+
+<Embed
+  machine={order_fulfillment_lifecycle}
+  title="Order fulfillment lifecycle"
+  mode="Simulate"
+/>
+
+Try these paths in the diagram:
+
+- `PAYMENT_CAPTURED`, `PICKED`, `PACKED`, `CARRIER_SCANNED`, `DELIVERED`: after 30 days in `delivered`, the order becomes `completed`.
+- `PAYMENT_CAPTURED`, `PICKED`, `CANCEL`: cancel while the warehouse is still working.
+- From `inTransit`, send `DELIVERY_FAILED`, then `RETURN_RECEIVED`: the order is refunded.
+
+## What the machine guarantees
+
+- Once the carrier scans the parcel, the order can no longer be canceled. It can only be returned.
+- The 30-day return window is a delayed transition, so the rule lives in the machine instead of a separate cron job.
+
+## XState code
+
+```ts
+import { createMachine } from 'xstate';
+
+export const fulfillmentMachine = createMachine({
+  id: 'fulfillment',
+  initial: 'placed',
+  states: {
+    placed: {
+      on: {
+        PAYMENT_CAPTURED: { target: 'processing' },
+        CANCEL: { target: 'cancelled' },
+      },
+    },
+    processing: {
+      initial: 'picking',
+      states: {
+        picking: { on: { PICKED: { target: 'packing' } } },
+        packing: { on: { PACKED: { target: 'awaitingPickup' } } },
+        awaitingPickup: {
+          on: { CARRIER_SCANNED: { target: '#fulfillment.inTransit' } },
+        },
+      },
+      on: {
+        CANCEL: { target: 'cancelled' },
+      },
+    },
+    inTransit: {
+      on: {
+        DELIVERED: { target: 'delivered' },
+        DELIVERY_FAILED: { target: 'returning' },
+      },
+    },
+    returning: {
+      on: { RETURN_RECEIVED: { target: 'refunded' } },
+    },
+    delivered: {
+      on: { RETURN_REQUESTED: { target: 'returning' } },
+      // 30-day return window
+      after: { 2592000000: { target: 'completed' } },
+    },
+    completed: { type: 'final' },
+    refunded: { type: 'final' },
+    cancelled: { type: 'final' },
+  },
+});
+```
+
+## Map your own
+
+If your app already handles this lifecycle with a status field, [generate the diagram from your code](/docs/state-machine-diagram-from-code) and compare it with this one. Stately flags transitions that this machine does not allow, such as a webhook that reopens a finished state.
