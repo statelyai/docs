@@ -53,7 +53,7 @@ Here is the order lifecycle Stately inferred from a small orders service:
 
 The preview lists **behavior findings** under the diagram: likely mistakes that the code still allows. For this service it reports one:
 
-> `charge.succeeded` is accepted in every state. It moves `shipped` and `delivered` back to `paid`, with no condition.
+> `charge.succeeded` moves every other unfinished state to `paid` with no condition, including `shipped` and `delivered`, which come after `paid`.
 
 The Stripe webhook handler writes `status = 'paid'` without checking the current status. A late or retried webhook moves a delivered order back to paid, and the fulfillment job ships it again.
 
@@ -89,6 +89,8 @@ npx statelyai review --base origin/main
 ```
 
 Add the GitHub workflow from the [`statelyai review` reference](/docs/packages/cli#review) to post the comment on every push.
+
+`statelyai review` reads XState machines that are checked in to the repository. A lifecycle inferred from status writes, like the order example above, is not re-inferred on each pull request. Import it again when that code changes, or check the machine in as XState so every pull request reviews it.
 
 ## Static diagrams compared with Stately
 
