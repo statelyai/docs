@@ -1,0 +1,72 @@
+---
+title: 'Authentication session state machine'
+description: 'An interactive state machine for sign-in: credentials, two-factor codes, token refresh, sign-out and timeouts.'
+---
+
+import auth_session_lifecycle from '@/content/machines/auth-session-lifecycle.json';
+
+Sign-in flows grow one flag at a time: `isLoading`, `needsMfa`, `isRefreshing`. Combinations of those flags lead to screens that should be impossible, such as a refresh spinner on the sign-in page. A state machine allows exactly one of these states at a time.
+
+<Embed
+  machine={auth_session_lifecycle}
+  title="Authentication session lifecycle"
+  mode="Simulate"
+/>
+
+Try these paths in the diagram:
+
+- `SUBMIT_CREDENTIALS`, `SUCCESS`: sign in without a second factor.
+- `SUBMIT_CREDENTIALS`, `MFA_REQUIRED`, `CODE_REJECTED`, `CODE_ACCEPTED`: a wrong code keeps the user on the code screen.
+- From `signedIn`, send `TOKEN_EXPIRED`, then `REFRESH_FAILED`: the user is signed out.
+
+## What the machine guarantees
+
+- The code screen times out after five minutes, so an abandoned sign-in does not stay half-authenticated.
+- This machine has no final state, because a session can always sign in again.
+
+## XState code
+
+```ts
+import { createMachine } from 'xstate';
+
+export const sessionMachine = createMachine({
+  id: 'session',
+  initial: 'signedOut',
+  states: {
+    signedOut: {
+      on: { SUBMIT_CREDENTIALS: { target: 'authenticating' } },
+    },
+    authenticating: {
+      on: {
+        SUCCESS: { target: 'signedIn' },
+        MFA_REQUIRED: { target: 'awaitingSecondFactor' },
+        FAILURE: { target: 'signedOut' },
+      },
+    },
+    awaitingSecondFactor: {
+      on: {
+        CODE_ACCEPTED: { target: 'signedIn' },
+        CODE_REJECTED: { target: 'awaitingSecondFactor' },
+        CANCEL: { target: 'signedOut' },
+      },
+      after: { 300000: { target: 'signedOut' } },
+    },
+    signedIn: {
+      on: {
+        TOKEN_EXPIRED: { target: 'refreshing' },
+        SIGN_OUT: { target: 'signedOut' },
+      },
+    },
+    refreshing: {
+      on: {
+        REFRESHED: { target: 'signedIn' },
+        REFRESH_FAILED: { target: 'signedOut' },
+      },
+    },
+  },
+});
+```
+
+## Map your own
+
+If your app already handles this lifecycle with a status field, [generate the diagram from your code](/docs/state-machine-diagram-from-code) and compare it with this one. Stately flags transitions that this machine does not allow, such as a webhook that reopens a finished state.
