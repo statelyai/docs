@@ -17,9 +17,9 @@ const groups: { title: string; body: string; level: Level; tools: [string, Level
   },
   {
     title: 'Diff and patch',
-    body: 'List the states and transitions that changed between two machines, and apply structured edits.',
+    body: 'Compare machines and apply patches. With edit access, ask your agent to update a saved machine in the Stately MCP app and see the changes on the open canvas.',
     level: 'stable',
-    tools: [['diff_machines'], ['apply_machine_patches']],
+    tools: [['diff_machines'], ['apply_machine_patches'], ['edit_stately_model']],
   },
   {
     title: 'Simulate and visualize',
