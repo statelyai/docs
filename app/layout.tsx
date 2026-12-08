@@ -4,6 +4,7 @@ import { Inter } from 'next/font/google';
 import type { Metadata } from 'next';
 import { SITE_DESCRIPTION, SITE_IMAGE, SITE_URL } from '@/lib/seo';
 import Script from 'next/script';
+import DocsSearchDialog from '@/components/search';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -43,14 +44,7 @@ export default function Layout({ children }: LayoutProps<'/'>) {
         )}
         <RootProvider
           theme={{ enabled: true }}
-          search={{
-            options: {
-              api:
-                process.env.NODE_ENV === 'development'
-                  ? '/api/search'
-                  : 'https://stately-docs.vercel.app/api/search',
-            },
-          }}
+          search={{ SearchDialog: DocsSearchDialog }}
         >
           {children}
         </RootProvider>
