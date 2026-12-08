@@ -1,6 +1,7 @@
-// Walks docs/blog/external-docs MDX files and emits lib/search-index.json
-// for the /api/search route to read at cold start, so the route doesn't
-// have to compile every MDX file at module load.
+// Walks docs/blog/external-docs MDX files and emits the search index twice:
+// lib/search-index.json for server-side search (/api/search, Ask AI), and
+// public/docs/search-index.json for the cmd-k dialog, which searches in the
+// browser so typing never waits on a serverless cold start.
 import { readFile, writeFile, mkdir, glob } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
@@ -216,11 +217,14 @@ for (const entry of patterns) {
 }
 
 const outPath = path.join(REPO, 'lib', 'search-index.json');
-await mkdir(path.dirname(outPath), { recursive: true });
+const publicPath = path.join(REPO, 'public', 'docs', 'search-index.json');
 const json = JSON.stringify(pages);
-await writeFile(outPath, json);
+for (const file of [outPath, publicPath]) {
+  await mkdir(path.dirname(file), { recursive: true });
+  await writeFile(file, json);
+}
 
 console.log(
-  `[search-index] wrote ${pages.length} pages (${(json.length / 1024).toFixed(0)} KB) → ${path.relative(REPO, outPath)}` +
+  `[search-index] wrote ${pages.length} pages (${(json.length / 1024).toFixed(0)} KB) → ${path.relative(REPO, outPath)}, ${path.relative(REPO, publicPath)}` +
     (skipped ? ` (skipped ${skipped} unmapped files)` : ''),
 );
