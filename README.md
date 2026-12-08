@@ -357,20 +357,26 @@ handoffs, discovery links, redirect, sitemap, and Markdown responses.
 
 ## Docs machine embeds
 
-<!-- machine embeds matching content/components/Embed.tsx, content/components/inlineEmbedURL.ts, and content/docs/xstate.mdx -->
+<!-- machine embeds matching content/components/Embed.tsx, content/components/inlineEmbedURL.ts, content/components/statelyVizFrame.ts, and content/docs/xstate.mdx -->
 
 Docs MDX imports a checked-in Digraph, XGraph, or XState source and renders it
-with `<Embed machine={machine} />`. The component passes the definition in Viz's
-URL fragment, so Docs has no machine-read token, publication setup, or
-server-side conversion step. Links discard saved Digraph state and transition
-measurements and mark XGraph layouts pending, so the viewer lays out current
-content sizes. Digraph positions remain available as annotation placement hints;
-notes retain their measurements. The checked-in machine data stays unchanged.
-Update the JSON file when the example changes. Use `mode="Simulate"` to start in
-simulation.
-`createStatelyInteractionGate` from `@statelyai/sdk/embed` controls iframe activation
-without changing the `/viz` URL. The same gate wraps inline and on-demand
-`StatechartExample` frames.
+with `<Embed machine={machine} />`. Inline previews initialize the editor through
+`createStatelyEmbed` from `@statelyai/sdk/embed` with `autoLayout: {}`. The editor
+replaces saved canvas geometry after converting the machine. Docs passes the
+source definition unchanged, including stored layout and note targets. This
+requires SDK 0.54.0 or newer. Resize autopush is disabled for these read-only
+previews so it does not move states independently of automatic layout.
+
+The preview remains read-only and uses the SDK's click-to-interact gate. It loads
+near the viewport and reports ready after the initial layout. Use
+`mode="Simulate"` to include simulation controls. XState code and JSON previews
+initially expand their parent states. Note targets and image attachments remain
+part of the source example.
+
+Fallback viewing links serialize the same source in the `/viz` URL fragment.
+Edit links serialize it in `/embed?mode=editing`. Neither link rewrites layout.
+URL-based `StatechartExample` frames retain their existing `/viz` loading path
+and use `createStatelyInteractionGate`.
 
 The two XState overview embeds set `editSource="docs-xstate-overview"` to show an
 edit link alongside each preview. The `/embed` link uses the same definition
@@ -384,10 +390,11 @@ the Registry database after the normal read API returned 403.
 
 Run `pnpm exec playwright install chromium` once, then `pnpm test:viz-layout`
 to check diagram geometry in the public editor. The headless browser loads the
-Text, nested Video player and annotated dog-walk fixtures through the same URL
-builder as Docs. It checks stale-coordinate recovery, state/label overlap, nested child bounds and directional
-note placement after DOM measurement and layout settle. It blocks analytics
-requests and does not create accounts or save models. Set
+Text, nested Video player and annotated dog-walk fixtures through the same SDK
+initialization and iframe mounting code as Docs. It checks stale-coordinate
+recovery, state/label overlap, nested child bounds and directional
+note placement after images load, the viewport fits to content and layout
+settles. It blocks analytics requests and does not create accounts or save models. Set
 `VIZ_LAYOUT_ARTIFACT_DIR=/tmp/docs-viz-layout` to retain screenshots.
 
 The annotated dog-walk example uses image attachments with retained size hints

@@ -21,8 +21,8 @@ importers:
         specifier: ^3.1.1
         version: 3.1.1(@types/react@19.2.7)(react@19.2.3)
       '@statelyai/sdk':
-        specifier: ^0.48.0
-        version: 0.48.0(zod@4.3.4)
+        specifier: ^0.54.0
+        version: 0.54.0(zod@4.3.4)
       ai:
         specifier: ^7.0.142
         version: 7.0.142(zod@4.3.4)
@@ -906,8 +906,8 @@ packages:
       zod:
         optional: true
 
-  '@statelyai/sdk@0.48.0':
-    resolution: {integrity: sha512-/sKMnOAm9ebMTWwHFMvA6J9m5wSuE+83GakZ5pPD3YRks2Ish35N+hhCNgvqPChY4fkYxiFKQNuA8/RW9S8smg==}
+  '@statelyai/sdk@0.54.0':
+    resolution: {integrity: sha512-gOf2TuOp2GAztPdAdQHzb4yo3uJrLn6kYM6ebWdmDkCYJoZSExzpIBNi8as+gYDgGn9P65K+zjLmsMydVnpluQ==}
     engines: {node: '>=22.4'}
     hasBin: true
     peerDependencies:
@@ -4223,7 +4223,7 @@ snapshots:
       xstate: 5.25.0
       zod: 4.3.4
 
-  '@statelyai/sdk@0.48.0(zod@4.3.4)':
+  '@statelyai/sdk@0.54.0(zod@4.3.4)':
     dependencies:
       '@statelyai/graph': 2.6.0(xstate@5.25.0)(zod@4.3.4)
       xstate: 5.25.0
