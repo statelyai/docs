@@ -32,6 +32,12 @@ work without it.
 | `/api/search`    | Public documentation search.                          |
 | `/api/docs/chat` | Public documentation AI chat.                         |
 | `/llms.txt`      | Markdown links by task and the full page index.       |
+| `/check`         | No-signup XState checker (see below).                 |
+
+`/check` sends pasted XState code to `editor.stately.ai/api/proof` and embeds
+the editor for the diagram. To point it at a local or preview editor, set
+`NEXT_PUBLIC_STATELY_EDITOR_ORIGIN` (for example `http://localhost:3000`) and
+add this site's origin to that editor's `PROOF_ALLOWED_ORIGINS`.
 
 ## Documentation UI
 
