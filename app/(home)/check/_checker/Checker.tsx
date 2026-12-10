@@ -96,6 +96,8 @@ export function Checker() {
   // Before hydration a submit would reload the page, so the button waits for it.
   // Also stays false while a shared machine is being restored, so the
   // restored input cannot overwrite what the visitor types.
+  // Inputs stay read-only until a share link is restored, so restoring
+  // can never replace something the visitor typed.
   const [hydrated, setHydrated] = useState(false);
   // Only the latest run may set the status.
   const latestRun = useRef(0);
@@ -204,6 +206,7 @@ export function Checker() {
               aria-selected={tab === value}
               aria-controls={`check-panel-${value}`}
               onClick={() => setTab(value)}
+              disabled={!hydrated}
               className="-mb-px border-b-2 border-transparent px-3 py-2 text-[14px] font-medium text-[var(--sp-muted)] transition-colors hover:text-[var(--sp-fg)] aria-selected:border-[var(--sp-primary)] aria-selected:text-[var(--sp-fg)]"
             >
               {label}
@@ -223,6 +226,7 @@ export function Checker() {
               id="check-code"
               value={code}
               onChange={(event) => setCode(event.target.value)}
+              readOnly={!hydrated}
               spellCheck={false}
               wrap="off"
               autoCapitalize="off"
@@ -249,6 +253,7 @@ export function Checker() {
               inputMode="url"
               value={link}
               onChange={(event) => setLink(event.target.value)}
+              readOnly={!hydrated}
               placeholder="https://github.com/owner/repo/blob/main/src/machine.ts"
               className="sp-mono block w-full rounded-[var(--sp-radius)] border border-[var(--sp-border-strong)] bg-transparent px-3 py-2.5 text-[13px] text-[var(--sp-fg)] outline-none focus:border-[var(--sp-primary)]"
             />
