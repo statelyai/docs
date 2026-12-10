@@ -17,6 +17,12 @@ import {
 } from './source';
 import type { ProofCheck, ProofResult } from './types';
 
+declare global {
+  interface Window {
+    plausible?: (event: string) => void;
+  }
+}
+
 // Preview deployments can point the page at a local or preview editor.
 const EDITOR = process.env.NEXT_PUBLIC_STATELY_EDITOR_ORIGIN || EDITOR_ORIGIN;
 
@@ -25,7 +31,7 @@ type Status =
   | { kind: 'idle' }
   | { kind: 'loading'; message: string }
   | { kind: 'error'; message: string }
-  | { kind: 'done'; result: ProofResult; input: SharedInput };
+  | { kind: 'done'; result: ProofResult; source: string };
 
 async function fetchGitHubFile(link: string) {
   const raw = githubRawURL(link);
@@ -107,7 +113,7 @@ export function Checker() {
         message: 'Checking every reachable state…',
       });
       const result = await prove(source);
-      setStatus({ kind: 'done', result, input });
+      setStatus({ kind: 'done', result, source });
     } catch (error) {
       setStatus({
         kind: 'error',
@@ -257,19 +263,13 @@ export function Checker() {
         )}
       </div>
       {status.kind === 'done' && (
-        <Results result={status.result} input={status.input} />
+        <Results result={status.result} source={status.source} />
       )}
     </>
   );
 }
 
-function Results({
-  result,
-  input,
-}: {
-  result: ProofResult;
-  input: SharedInput;
-}) {
+function Results({ result, source }: { result: ProofResult; source: string }) {
   const [embed, setEmbed] = useState<StatelyEmbed | null>(null);
   const [selected, setSelected] = useState<ProofCheck['id'] | null>(null);
   const [simulating, setSimulating] = useState(false);
@@ -349,7 +349,7 @@ function Results({
           </ul>
         </details>
       )}
-      <NextSteps result={result} input={input} />
+      <NextSteps result={result} source={source} />
     </section>
   );
 }
@@ -543,34 +543,45 @@ function Diagram({
 
 function NextSteps({
   result,
-  input,
+  source,
 }: {
   result: ProofResult;
-  input: SharedInput;
+  source: string;
 }) {
-  const [copied, setCopied] = useState(false);
+  const [copy, setCopy] = useState<'idle' | 'copied' | 'manual'>('idle');
+  const [shareURL, setShareURL] = useState<string | null>(null);
   const [editHref, setEditHref] = useState<string | null>(null);
 
+  // Both links are built ahead of the click: Safari only allows clipboard
+  // writes that start inside the click, and compression is async. The share
+  // link holds the exact checked source, so it shows the same result later.
   useEffect(() => {
     let cancelled = false;
-    editorImportURL(result.graph).then((href) => {
-      if (!cancelled) setEditHref(href);
+    Promise.all([
+      shareHash({ kind: 'code', code: source }),
+      editorImportURL(result.graph),
+    ]).then(([hash, href]) => {
+      if (cancelled) return;
+      setShareURL(
+        `${window.location.origin}${window.location.pathname}${hash}`,
+      );
+      setEditHref(href);
     });
     return () => {
       cancelled = true;
     };
-  }, [result.graph]);
+  }, [result.graph, source]);
 
-  const copyLink = async () => {
-    const url = `${window.location.origin}${window.location.pathname}${await shareHash(input)}`;
-    window.history.replaceState(null, '', url);
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setCopied(false);
-    }
+  const copyLink = () => {
+    if (!shareURL) return;
+    window.history.replaceState(null, '', shareURL);
+    navigator.clipboard.writeText(shareURL).then(
+      () => {
+        setCopy('copied');
+        window.setTimeout(() => setCopy('idle'), 2000);
+      },
+      () => setCopy('manual'),
+    );
   };
 
   return (
@@ -584,11 +595,23 @@ function NextSteps({
         <button
           type="button"
           onClick={copyLink}
-          className="sp-btn sp-btn-outline mt-4 self-start"
+          disabled={!shareURL}
+          className="sp-btn sp-btn-outline mt-4 self-start disabled:opacity-60"
         >
           <Link2 size={16} aria-hidden />
-          {copied ? 'Link copied' : 'Copy link'}
+          {copy === 'copied' ? 'Link copied' : 'Copy link'}
         </button>
+        {copy === 'manual' && shareURL && (
+          <label className="mt-3 block text-[13px] text-[var(--sp-muted)]">
+            Copying was blocked. Copy the link from here:
+            <input
+              readOnly
+              value={shareURL}
+              onFocus={(event) => event.currentTarget.select()}
+              className="sp-mono mt-1 block w-full rounded-[var(--sp-radius)] border border-[var(--sp-border-strong)] bg-transparent px-2 py-1.5 text-[12px] text-[var(--sp-fg)]"
+            />
+          </label>
+        )}
       </div>
       <div className="flex flex-col rounded-[var(--sp-radius)] border border-[var(--sp-border)] p-5">
         <h3 className="text-[15px] font-semibold">Fix it in the editor</h3>
@@ -601,7 +624,9 @@ function NextSteps({
           aria-disabled={!editHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="sp-btn sp-btn-outline plausible-event-name=Check+Editor+CTA mt-4 self-start"
+          // Tracked without the link: its URL carries the machine.
+          onClick={() => window.plausible?.('Check Editor CTA')}
+          className="sp-btn sp-btn-outline mt-4 self-start"
         >
           Open in the editor
         </a>

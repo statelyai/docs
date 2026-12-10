@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  deflate,
   editorImportURL,
   githubRawURL,
   inflate,
@@ -42,6 +43,16 @@ test('share links round-trip code and GitHub links', async () => {
   assert.equal(await readShareHash('#url=https://example.com/x.ts'), null);
   assert.equal(await readShareHash('#code=!!!'), null);
   assert.equal(await readShareHash(''), null);
+});
+
+test('shared code is inflated up to the size limit only', async () => {
+  const big = 'a'.repeat(200_000);
+  assert.equal(
+    await readShareHash(await shareHash({ kind: 'code', code: big })),
+    null,
+  );
+  await assert.rejects(inflate(await deflate(big), 64_000), /too large/);
+  assert.equal(await inflate(await deflate('ok'), 64_000), 'ok');
 });
 
 test('editor handoff carries the graph in a deflated fragment', async () => {

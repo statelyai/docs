@@ -58,13 +58,31 @@ export async function deflate(text: string) {
   );
 }
 
-export async function inflate(encoded: string) {
-  return new TextDecoder().decode(
-    await pipeBytes(
-      fromBase64URL(encoded),
-      new DecompressionStream('deflate-raw'),
-    ),
-  );
+/** Inflates at most `maxBytes`, so a crafted link cannot exhaust memory. */
+export async function inflate(encoded: string, maxBytes = Infinity) {
+  const reader = new Blob([fromBase64URL(encoded) as BlobPart])
+    .stream()
+    .pipeThrough(new DecompressionStream('deflate-raw'))
+    .getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > maxBytes) {
+      await reader.cancel();
+      throw new Error('The shared code is too large.');
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
 }
 
 export type SharedInput =
@@ -85,7 +103,7 @@ export async function readShareHash(hash: string): Promise<SharedInput | null> {
   const code = params.get('code');
   if (!code) return null;
   try {
-    return { kind: 'code', code: await inflate(code) };
+    return { kind: 'code', code: await inflate(code, MAX_SOURCE_BYTES) };
   } catch {
     return null;
   }
