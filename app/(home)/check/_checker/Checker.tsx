@@ -13,6 +13,7 @@ import {
   githubRawURL,
   readShareHash,
   shareHash,
+  SHARE_GLOBAL,
   type SharedInput,
 } from './source';
 import type { ProofCheck, ProofResult } from './types';
@@ -91,12 +92,19 @@ export function Checker() {
   const [tab, setTab] = useState<Tab>('code');
   const [code, setCode] = useState(EXAMPLE_MACHINE);
   const [link, setLink] = useState('');
-  const [status, setStatus] = useState<Status>({ kind: 'idle' });
+  const [status, setRunStatus] = useState<Status>({ kind: 'idle' });
   // Before hydration a submit would reload the page, so the button waits for it.
+  // Also stays false while a shared machine is being restored, so the
+  // restored input cannot overwrite what the visitor types.
   const [hydrated, setHydrated] = useState(false);
-  useEffect(() => setHydrated(true), []);
+  // Only the latest run may set the status.
+  const latestRun = useRef(0);
 
   const run = useCallback(async (input: SharedInput) => {
+    const id = ++latestRun.current;
+    const setStatus = (next: Status) => {
+      if (id === latestRun.current) setRunStatus(next);
+    };
     try {
       let source = input.kind === 'code' ? input.code : '';
       if (input.kind === 'url') {
@@ -105,7 +113,7 @@ export function Checker() {
           message: 'Loading the file from GitHub…',
         });
         source = await fetchGitHubFile(input.url);
-        setCode(source);
+        if (id === latestRun.current) setCode(source);
       }
       if (!source.trim()) throw new Error('Paste an XState machine first.');
       setStatus({
@@ -123,11 +131,28 @@ export function Checker() {
     }
   }, []);
 
-  // A share link carries the code or GitHub link in its hash; check it on arrival.
+  // A share link carries the code in its hash. The page moves the hash into
+  // SHARE_GLOBAL before analytics load, so the code never reaches them.
   useEffect(() => {
     let cancelled = false;
-    readShareHash(window.location.hash).then((shared) => {
-      if (!shared || cancelled) return;
+    const holder = window as Window & { [SHARE_GLOBAL]?: string };
+    const hash = holder[SHARE_GLOBAL] ?? window.location.hash;
+    delete holder[SHARE_GLOBAL];
+    if (!/^#(code|url)=/.test(hash)) {
+      setHydrated(true);
+      return;
+    }
+    readShareHash(hash).then((shared) => {
+      if (cancelled) return;
+      setHydrated(true);
+      if (!shared) {
+        setRunStatus({
+          kind: 'error',
+          message:
+            'This share link is damaged or holds more than 64 KB of code, so it could not be opened.',
+        });
+        return;
+      }
       if (shared.kind === 'url') {
         setTab('url');
         setLink(shared.url);
@@ -574,7 +599,6 @@ function NextSteps({
 
   const copyLink = () => {
     if (!shareURL) return;
-    window.history.replaceState(null, '', shareURL);
     navigator.clipboard.writeText(shareURL).then(
       () => {
         setCopy('copied');

@@ -2,6 +2,14 @@
 
 export const EDITOR_ORIGIN = 'https://editor.stately.ai';
 export const MAX_SOURCE_BYTES = 64_000;
+/** Window property the page's inline script moves a share hash into. */
+export const SHARE_GLOBAL = '__statelyCheckShare';
+
+/**
+ * Runs before analytics: moves a share hash out of the address bar, so the
+ * pageview URL never carries the shared code.
+ */
+export const STASH_SHARE_HASH_SCRIPT = `(function(){var h=location.hash;if(/^#(code|url)=/.test(h)){window.${SHARE_GLOBAL}=h;history.replaceState(history.state,'',location.pathname+location.search)}})()`;
 
 /** Turns a public GitHub file link into its raw.githubusercontent.com URL. */
 export function githubRawURL(input: string): string | null {

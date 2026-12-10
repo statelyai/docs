@@ -1,6 +1,7 @@
 import { pageMetadata, SITE_URL } from '@/lib/seo';
 import { Footer } from '@/components/Footer';
 import { Checker } from './_checker/Checker';
+import { STASH_SHARE_HASH_SCRIPT } from './_checker/source';
 
 const title = 'XState visualizer and checker';
 const description =
@@ -37,6 +38,8 @@ const checks = [
 export default function CheckPage() {
   return (
     <>
+      {/* Inline, so it runs while the HTML parses, before analytics load. */}
+      <script dangerouslySetInnerHTML={{ __html: STASH_SHARE_HASH_SCRIPT }} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
