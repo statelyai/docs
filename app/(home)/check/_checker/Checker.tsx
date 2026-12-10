@@ -133,11 +133,16 @@ export function Checker() {
 
   // A share link carries the code in its hash. The page moves the hash into
   // SHARE_GLOBAL before analytics load, so the code never reaches them.
+  // The ref keeps the hash so a Strict Mode effect replay still finds it.
+  const sharedHash = useRef<string | null>(null);
   useEffect(() => {
     let cancelled = false;
-    const holder = window as Window & { [SHARE_GLOBAL]?: string };
-    const hash = holder[SHARE_GLOBAL] ?? window.location.hash;
-    delete holder[SHARE_GLOBAL];
+    if (sharedHash.current === null) {
+      const holder = window as Window & { [SHARE_GLOBAL]?: string };
+      sharedHash.current = holder[SHARE_GLOBAL] ?? window.location.hash;
+      delete holder[SHARE_GLOBAL];
+    }
+    const hash = sharedHash.current;
     if (!/^#(code|url)=/.test(hash)) {
       setHydrated(true);
       return;
