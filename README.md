@@ -32,6 +32,15 @@ work without it.
 | `/api/search`    | Public documentation search.                          |
 | `/api/docs/chat` | Public documentation AI chat.                         |
 | `/llms.txt`      | Markdown links by task and the full page index.       |
+| `/check`         | Pre-checked XState machine examples (see below).      |
+
+`/check` shows example machines from `app/(home)/check/_examples` with check
+results computed ahead of time; the page never checks code itself. After
+changing an example, run a local statelyai/viz editor (its `POST /api/proof`,
+with `PROOF_ALLOWED_ORIGINS=http://localhost:3000`) and regenerate the results
+with `node scripts/build-check-examples.mjs` (set `PROOF_ENDPOINT` if it is not
+`http://localhost:3100/api/proof`). The diagrams embed the editor; set
+`NEXT_PUBLIC_STATELY_EDITOR_ORIGIN` to point them at a local or preview editor.
 
 ## Documentation UI
 
