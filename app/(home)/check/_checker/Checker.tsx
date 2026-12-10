@@ -1,22 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTheme } from 'next-themes';
-import { Check, CircleHelp, Link2, X } from 'lucide-react';
+import { Check, CircleHelp, X } from 'lucide-react';
 import { createStatelyEmbed, type StatelyEmbed } from '@statelyai/sdk/embed';
 import { inlineEmbedInit } from '@/content/components/inlineEmbedURL';
-import { EXAMPLE_MACHINE } from './example';
-import {
-  EDITOR_ORIGIN,
-  MAX_SOURCE_BYTES,
-  editorImportURL,
-  githubRawURL,
-  readShareHash,
-  shareHash,
-  SHARE_GLOBAL,
-  type SharedInput,
-} from './source';
-import type { ProofCheck, ProofResult } from './types';
+import generated from './examples.generated.json';
+import { EDITOR_ORIGIN, editorImportURL, exampleSlugFromHash } from './source';
+import type { CheckExample, ProofCheck, ProofResult } from './types';
 
 declare global {
   interface Window {
@@ -27,305 +18,90 @@ declare global {
 // Preview deployments can point the page at a local or preview editor.
 const EDITOR = process.env.NEXT_PUBLIC_STATELY_EDITOR_ORIGIN || EDITOR_ORIGIN;
 
-type Tab = 'code' | 'url';
-type Status =
-  | { kind: 'idle' }
-  | { kind: 'loading'; message: string }
-  | { kind: 'error'; message: string }
-  | { kind: 'done'; result: ProofResult; source: string };
+// Checked ahead of time by scripts/build-check-examples.mjs: the page never
+// checks code itself.
+const EXAMPLES = generated as unknown as CheckExample[];
+const SLUGS = EXAMPLES.map((example) => example.slug);
 
-async function fetchGitHubFile(link: string) {
-  const raw = githubRawURL(link);
-  if (!raw)
-    throw new Error(
-      'Use a link to a file on GitHub, such as https://github.com/owner/repo/blob/main/src/machine.ts.',
-    );
-  let response: Response;
-  try {
-    response = await fetch(raw);
-  } catch {
-    throw new Error(
-      'GitHub could not be reached. Try again, or paste the code instead.',
-    );
-  }
-  if (response.status === 404)
-    throw new Error(
-      'That file was not found. Only files in public repositories can be loaded.',
-    );
-  if (!response.ok)
-    throw new Error(`GitHub answered with HTTP ${response.status}.`);
-  return response.text();
+function problemCount(result: ProofResult) {
+  return result.checks.filter((check) => check.outcome === 'broken').length;
 }
 
-async function prove(source: string): Promise<ProofResult> {
-  if (new TextEncoder().encode(source).byteLength > MAX_SOURCE_BYTES)
-    throw new Error(
-      'The code is larger than 64 KB. Paste just the file with the machine.',
-    );
-  let response: Response;
-  try {
-    response = await fetch(`${EDITOR}/api/proof`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ source }),
-    });
-  } catch {
-    throw new Error('The checker could not be reached. Try again in a moment.');
-  }
-  const body = (await response.json().catch(() => null)) as
-    | (ProofResult & { error?: undefined })
-    | { error: string }
-    | null;
-  if (response.status === 429)
-    throw new Error(
-      'Too many checks from this network. Wait a minute and try again.',
-    );
-  if (!response.ok || !body || body.error !== undefined)
-    throw new Error(
-      (body && 'error' in body && body.error) ||
-        'This machine could not be checked.',
-    );
-  return body as ProofResult;
-}
+export function CheckExamples() {
+  const [slug, setSlug] = useState(SLUGS[0]);
+  const example = EXAMPLES.find((entry) => entry.slug === slug) ?? EXAMPLES[0];
 
-export function Checker() {
-  const [tab, setTab] = useState<Tab>('code');
-  const [code, setCode] = useState(EXAMPLE_MACHINE);
-  const [link, setLink] = useState('');
-  const [status, setRunStatus] = useState<Status>({ kind: 'idle' });
-  // Before hydration a submit would reload the page, so the button waits for it.
-  // Also stays false while a shared machine is being restored, so the
-  // restored input cannot overwrite what the visitor types.
-  // Inputs stay read-only until a share link is restored, so restoring
-  // can never replace something the visitor typed.
-  const [hydrated, setHydrated] = useState(false);
-  // Only the latest run may set the status.
-  const latestRun = useRef(0);
-  // Bumped on every edit, so a GitHub fetch never replaces typed code.
-  const codeEdits = useRef(0);
-  const editCode = (next: string) => {
-    codeEdits.current++;
-    setCode(next);
-  };
-
-  const run = useCallback(async (input: SharedInput) => {
-    const id = ++latestRun.current;
-    const edits = codeEdits.current;
-    const setStatus = (next: Status) => {
-      if (id === latestRun.current) setRunStatus(next);
-    };
-    try {
-      let source = input.kind === 'code' ? input.code : '';
-      if (input.kind === 'url') {
-        setStatus({
-          kind: 'loading',
-          message: 'Loading the file from GitHub…',
-        });
-        source = await fetchGitHubFile(input.url);
-        if (id === latestRun.current && edits === codeEdits.current)
-          setCode(source);
-      }
-      if (!source.trim()) throw new Error('Paste an XState machine first.');
-      setStatus({
-        kind: 'loading',
-        message: 'Checking every reachable state…',
-      });
-      const result = await prove(source);
-      setStatus({ kind: 'done', result, source });
-    } catch (error) {
-      setStatus({
-        kind: 'error',
-        message:
-          error instanceof Error ? error.message : 'Something went wrong.',
-      });
-    }
+  // A link such as /check#login opens that example.
+  useEffect(() => {
+    const sync = () =>
+      setSlug(exampleSlugFromHash(window.location.hash, SLUGS));
+    sync();
+    window.addEventListener('hashchange', sync);
+    return () => window.removeEventListener('hashchange', sync);
   }, []);
 
-  // A share link carries the code in its hash. The page moves the hash into
-  // SHARE_GLOBAL before analytics load, so the code never reaches them.
-  // The ref keeps the hash so a Strict Mode effect replay still finds it.
-  const sharedHash = useRef<string | null>(null);
-  useEffect(() => {
-    let cancelled = false;
-    if (sharedHash.current === null) {
-      const holder = window as Window & { [SHARE_GLOBAL]?: string };
-      sharedHash.current = holder[SHARE_GLOBAL] ?? window.location.hash;
-      delete holder[SHARE_GLOBAL];
-    }
-    const hash = sharedHash.current;
-    if (!/^#(code|url)=/.test(hash)) {
-      setHydrated(true);
-      return;
-    }
-    readShareHash(hash).then((shared) => {
-      if (cancelled) return;
-      setHydrated(true);
-      if (!shared) {
-        setRunStatus({
-          kind: 'error',
-          message:
-            'This share link is damaged or holds more than 64 KB of code, so it could not be opened.',
-        });
-        return;
-      }
-      if (shared.kind === 'url') {
-        setTab('url');
-        setLink(shared.url);
-      } else setCode(shared.code);
-      run(shared);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [run]);
-
-  const loading = status.kind === 'loading';
-  const submit = (event: React.FormEvent) => {
-    event.preventDefault();
-    run(
-      tab === 'code'
-        ? { kind: 'code', code }
-        : { kind: 'url', url: link.trim() },
-    );
+  const select = (next: string) => {
+    setSlug(next);
+    history.replaceState(history.state, '', `#${next}`);
   };
 
   return (
     <>
-      <form
-        onSubmit={submit}
-        className="rounded-[var(--sp-radius)] border border-[var(--sp-border)] bg-[var(--sp-surface)]"
+      <div
+        role="tablist"
+        aria-label="Example machines"
+        className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
       >
-        <div
-          role="tablist"
-          aria-label="Machine source"
-          className="flex gap-1 border-b border-[var(--sp-border)] px-2 pt-2"
-        >
-          {(
-            [
-              ['code', 'Paste code'],
-              ['url', 'GitHub link'],
-            ] as const
-          ).map(([value, label]) => (
+        {EXAMPLES.map((entry) => {
+          const problems = problemCount(entry.result);
+          const active = entry.slug === example.slug;
+          return (
             <button
-              key={value}
+              key={entry.slug}
               type="button"
               role="tab"
-              id={`check-tab-${value}`}
-              aria-selected={tab === value}
-              aria-controls={`check-panel-${value}`}
-              onClick={() => setTab(value)}
-              disabled={!hydrated}
-              className="-mb-px border-b-2 border-transparent px-3 py-2 text-[14px] font-medium text-[var(--sp-muted)] transition-colors hover:text-[var(--sp-fg)] aria-selected:border-[var(--sp-primary)] aria-selected:text-[var(--sp-fg)]"
+              id={`example-tab-${entry.slug}`}
+              aria-selected={active}
+              aria-controls="example-panel"
+              onClick={() => select(entry.slug)}
+              className="flex shrink-0 items-center gap-2 rounded-[var(--sp-radius)] border border-[var(--sp-border)] bg-[var(--sp-surface)] px-3 py-2 text-[14px] font-medium transition-colors hover:border-[var(--sp-border-strong)] aria-selected:border-[var(--sp-primary)] aria-selected:text-[var(--sp-fg)]"
             >
-              {label}
+              {entry.title}
+              <span
+                className="rounded-full px-1.5 text-[12px] font-semibold"
+                style={{
+                  color: problems
+                    ? 'var(--sp-destructive)'
+                    : 'var(--sp-success)',
+                  background: `color-mix(in oklab, ${problems ? 'var(--sp-destructive)' : 'var(--sp-success)'} 12%, transparent)`,
+                }}
+              >
+                {problems
+                  ? `${problems} ${problems === 1 ? 'problem' : 'problems'}`
+                  : 'passes'}
+              </span>
             </button>
-          ))}
-        </div>
-        {tab === 'code' ? (
-          <div
-            role="tabpanel"
-            id="check-panel-code"
-            aria-labelledby="check-tab-code"
-          >
-            <label htmlFor="check-code" className="sr-only">
-              XState machine code
-            </label>
-            <textarea
-              id="check-code"
-              value={code}
-              onChange={(event) => editCode(event.target.value)}
-              readOnly={!hydrated}
-              spellCheck={false}
-              wrap="off"
-              autoCapitalize="off"
-              autoCorrect="off"
-              className="sp-mono block h-72 w-full resize-y bg-transparent px-4 py-3 text-[13px] leading-[1.55] text-[var(--sp-fg)] outline-none"
-            />
-          </div>
-        ) : (
-          <div
-            role="tabpanel"
-            id="check-panel-url"
-            aria-labelledby="check-tab-url"
-            className="px-4 py-5"
-          >
-            <label
-              htmlFor="check-url"
-              className="mb-2 block text-[14px] font-medium"
-            >
-              Link to a file in a public GitHub repository
-            </label>
-            <input
-              id="check-url"
-              type="url"
-              inputMode="url"
-              value={link}
-              onChange={(event) => setLink(event.target.value)}
-              readOnly={!hydrated}
-              placeholder="https://github.com/owner/repo/blob/main/src/machine.ts"
-              className="sp-mono block w-full rounded-[var(--sp-radius)] border border-[var(--sp-border-strong)] bg-transparent px-3 py-2.5 text-[13px] text-[var(--sp-fg)] outline-none focus:border-[var(--sp-primary)]"
-            />
-          </div>
-        )}
-        <div className="flex flex-wrap items-center gap-3 border-t border-[var(--sp-border)] px-4 py-3">
-          <button
-            type="submit"
-            disabled={loading || !hydrated}
-            className="sp-btn sp-btn-primary disabled:opacity-60"
-          >
-            {loading ? 'Checking…' : 'Check machine'}
-          </button>
-          {tab === 'code' && code !== EXAMPLE_MACHINE && (
-            <button
-              type="button"
-              onClick={() => editCode(EXAMPLE_MACHINE)}
-              className="text-[14px] font-medium text-[var(--sp-muted)] underline-offset-4 hover:text-[var(--sp-fg)] hover:underline"
-            >
-              Use the example
-            </button>
-          )}
-          <p className="text-[13px] text-[var(--sp-muted)] sm:ml-auto">
-            XState v5 and v6. No account needed.
-          </p>
-        </div>
-      </form>
-
-      <div aria-live="polite" className="mt-6">
-        {status.kind === 'loading' && (
-          <p role="status" className="text-[14px] text-[var(--sp-muted)]">
-            {status.message}
-          </p>
-        )}
-        {status.kind === 'error' && (
-          <p
-            role="alert"
-            className="rounded-[var(--sp-radius)] border border-[color-mix(in_oklab,var(--sp-destructive)_40%,transparent)] px-4 py-3 text-[14px] text-[var(--sp-destructive)]"
-          >
-            {status.message}
-          </p>
-        )}
+          );
+        })}
       </div>
-      {status.kind === 'done' && (
-        <Results result={status.result} source={status.source} />
-      )}
+      <div
+        role="tabpanel"
+        id="example-panel"
+        aria-labelledby={`example-tab-${example.slug}`}
+        className="mt-6"
+      >
+        <Results key={example.slug} example={example} />
+      </div>
     </>
   );
 }
 
-function Results({ result, source }: { result: ProofResult; source: string }) {
+function Results({ example }: { example: CheckExample }) {
+  const { result, source } = example;
   const [embed, setEmbed] = useState<StatelyEmbed | null>(null);
   const [selected, setSelected] = useState<ProofCheck['id'] | null>(null);
   const [simulating, setSimulating] = useState(false);
-  const broken = result.checks.filter(
-    (check) => check.outcome === 'broken',
-  ).length;
-  const heading = useRef<HTMLHeadingElement>(null);
-
-  // Move focus and the view to the new results.
-  useEffect(() => {
-    heading.current?.focus({ preventScroll: true });
-    heading.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, [result]);
+  const broken = problemCount(result);
 
   const highlight = (check: ProofCheck) => {
     const next = selected === check.id ? null : check.id;
@@ -338,9 +114,7 @@ function Results({ result, source }: { result: ProofResult; source: string }) {
     <section aria-labelledby="check-results" className="mt-2">
       <h2
         id="check-results"
-        ref={heading}
-        tabIndex={-1}
-        className="mb-4 scroll-mt-20 text-[20px] font-semibold tracking-tight outline-none"
+        className="mb-4 text-[20px] font-semibold tracking-tight"
       >
         <span className="sp-mono">{result.machine.id}</span>:{' '}
         {broken === 0
@@ -384,7 +158,15 @@ function Results({ result, source }: { result: ProofResult; source: string }) {
           </ul>
         </details>
       )}
-      <NextSteps result={result} source={source} />
+      <details className="mt-4 rounded-[var(--sp-radius)] border border-[var(--sp-border)] bg-[var(--sp-surface)]">
+        <summary className="cursor-pointer px-4 py-3 text-[14px] font-medium">
+          Show the code
+        </summary>
+        <pre className="sp-mono overflow-x-auto border-t border-[var(--sp-border)] px-4 py-3 text-[13px] leading-[1.55]">
+          {source}
+        </pre>
+      </details>
+      <NextSteps result={result} />
     </section>
   );
 }
@@ -576,79 +358,37 @@ function Diagram({
   );
 }
 
-function NextSteps({
-  result,
-  source,
-}: {
-  result: ProofResult;
-  source: string;
-}) {
-  const [copy, setCopy] = useState<'idle' | 'copied' | 'manual'>('idle');
-  const [shareURL, setShareURL] = useState<string | null>(null);
+function NextSteps({ result }: { result: ProofResult }) {
   const [editHref, setEditHref] = useState<string | null>(null);
 
-  // Both links are built ahead of the click: Safari only allows clipboard
-  // writes that start inside the click, and compression is async. The share
-  // link holds the exact checked source, so it shows the same result later.
+  // Built ahead of the click because compression is async.
   useEffect(() => {
     let cancelled = false;
-    Promise.all([
-      shareHash({ kind: 'code', code: source }),
-      editorImportURL(result.graph),
-    ]).then(([hash, href]) => {
-      if (cancelled) return;
-      setShareURL(
-        `${window.location.origin}${window.location.pathname}${hash}`,
-      );
-      setEditHref(href);
+    editorImportURL(result.graph, EDITOR).then((href) => {
+      if (!cancelled) setEditHref(href);
     });
     return () => {
       cancelled = true;
     };
-  }, [result.graph, source]);
-
-  const copyLink = () => {
-    if (!shareURL) return;
-    navigator.clipboard.writeText(shareURL).then(
-      () => {
-        setCopy('copied');
-        window.setTimeout(() => setCopy('idle'), 2000);
-      },
-      () => setCopy('manual'),
-    );
-  };
+  }, [result.graph]);
 
   return (
     <div className="mt-8 grid gap-4 md:grid-cols-3">
       <div className="flex flex-col rounded-[var(--sp-radius)] border border-[var(--sp-border)] p-5">
-        <h3 className="text-[15px] font-semibold">Share this result</h3>
+        <h3 className="text-[15px] font-semibold">Check your own machines</h3>
         <p className="mt-1 flex-1 text-[14px] text-[var(--sp-muted)]">
-          The link holds your code, so anyone who opens it sees the same diagram
-          and checks.
+          Sign in to run these checks on your machines in the editor, or from
+          your coding agent with the Stately MCP server.
         </p>
-        <button
-          type="button"
-          onClick={copyLink}
-          disabled={!shareURL}
-          className="sp-btn sp-btn-outline mt-4 self-start disabled:opacity-60"
+        <a
+          href={EDITOR}
+          className="sp-btn sp-btn-primary plausible-event-name=Check+Own+Machines+CTA mt-4 self-start"
         >
-          <Link2 size={16} aria-hidden />
-          {copy === 'copied' ? 'Link copied' : 'Copy link'}
-        </button>
-        {copy === 'manual' && shareURL && (
-          <label className="mt-3 block text-[13px] text-[var(--sp-muted)]">
-            Copying was blocked. Copy the link from here:
-            <input
-              readOnly
-              value={shareURL}
-              onFocus={(event) => event.currentTarget.select()}
-              className="sp-mono mt-1 block w-full rounded-[var(--sp-radius)] border border-[var(--sp-border-strong)] bg-transparent px-2 py-1.5 text-[12px] text-[var(--sp-fg)]"
-            />
-          </label>
-        )}
+          Check your machines
+        </a>
       </div>
       <div className="flex flex-col rounded-[var(--sp-radius)] border border-[var(--sp-border)] p-5">
-        <h3 className="text-[15px] font-semibold">Fix it in the editor</h3>
+        <h3 className="text-[15px] font-semibold">Open this example</h3>
         <p className="mt-1 flex-1 text-[14px] text-[var(--sp-muted)]">
           Edit states and transitions visually, simulate every path and export
           the result back to XState code.
@@ -675,7 +415,7 @@ function NextSteps({
           href="https://github.com/apps/statelyai"
           target="_blank"
           rel="noopener noreferrer"
-          className="sp-btn sp-btn-primary plausible-event-name=Check+GitHub+App+CTA mt-4 self-start"
+          className="sp-btn sp-btn-outline plausible-event-name=Check+GitHub+App+CTA mt-4 self-start"
         >
           Install the GitHub App
         </a>

@@ -1,11 +1,10 @@
 import { pageMetadata, SITE_URL } from '@/lib/seo';
 import { Footer } from '@/components/Footer';
-import { Checker } from './_checker/Checker';
-import { STASH_SHARE_HASH_SCRIPT } from './_checker/source';
+import { CheckExamples } from './_checker/Checker';
 
-const title = 'XState visualizer and checker';
+const title = 'XState checker examples';
 const description =
-  'Paste an XState machine or a GitHub link. See it as a diagram, simulate it, and check it for dead ends and unreachable states. No sign-up.';
+  'XState machines checked by Stately for dead ends, unreachable states and whether they can finish. See each diagram, simulate it, and follow the shortest run to each bug.';
 
 export const metadata = pageMetadata({ title, description, path: '/check' });
 
@@ -38,8 +37,6 @@ const checks = [
 export default function CheckPage() {
   return (
     <>
-      {/* Inline, so it runs while the HTML parses, before analytics load. */}
-      <script dangerouslySetInnerHTML={{ __html: STASH_SHARE_HASH_SCRIPT }} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -48,16 +45,16 @@ export default function CheckPage() {
         <div className="mx-auto max-w-6xl px-4 pb-20 pt-12 sm:px-6 sm:pt-16">
           <header className="mb-8 max-w-3xl">
             <h1 className="text-[32px] font-semibold leading-tight tracking-tight sm:text-[40px]">
-              Check your XState machine
+              What Stately's checker finds
             </h1>
             <p className="mt-3 text-[17px] leading-relaxed text-[var(--sp-muted)]">
-              Paste a machine or link a file on GitHub. Stately draws it, lets
-              you simulate it, and explores every reachable state to find dead
-              ends and states that can never be entered.
+              Stately explores every state a machine can reach and finds dead
+              ends and states that can never be entered. Here are real-world
+              machines it checked, bugs included.
             </p>
           </header>
 
-          <Checker />
+          <CheckExamples />
 
           <section
             aria-labelledby="what-is-checked"
@@ -86,25 +83,22 @@ export default function CheckPage() {
                 How it works
               </h2>
               <p className="mt-4 text-[14px] leading-6 text-[var(--sp-muted)]">
-                Stately reads the machine from your code without running it,
-                then explores every configuration it can reach. Each event can
-                happen in any state, and each guard can pass or fail every time
-                it is evaluated, so a passing check covers every combination.
-                Actions and inline code are not run, so results describe the
-                machine rather than your whole app.
+                Stately reads the machine from the code without running it, then
+                explores every configuration it can reach. Each event can happen
+                in any state, and each guard can pass or fail every time it is
+                evaluated, so a passing check covers every combination. Actions
+                and inline code are not run, so results describe the machine
+                rather than the whole app.
               </p>
               <p className="mt-3 text-[14px] leading-6 text-[var(--sp-muted)]">
-                Your code is sent to Stately to be checked and is not stored.
-                Share links keep the code in the link itself. Files over 64 KB,
-                and machines with more than 299 states, are better checked in
-                the{' '}
+                To check your own machines, sign in to the{' '}
                 <a
                   href="https://editor.stately.ai"
                   className="font-medium text-[var(--sp-primary)] hover:underline"
                 >
                   editor
-                </a>
-                .
+                </a>{' '}
+                or connect the Stately MCP server to your coding agent.
               </p>
             </div>
           </section>

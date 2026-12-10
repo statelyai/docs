@@ -1,0 +1,2236 @@
+[
+  {
+    "slug": "checkout",
+    "file": "checkout.ts",
+    "title": "Checkout",
+    "source": "import { setup } from 'xstate';\n\nexport const checkoutMachine = setup({\n  guards: {\n    cardAccepted: ({ event }) => event.accepted,\n  },\n}).createMachine({\n  id: 'checkout',\n  initial: 'cart',\n  states: {\n    cart: {\n      on: { CHECKOUT: 'payment' },\n    },\n    payment: {\n      on: {\n        PAY: [\n          { guard: 'cardAccepted', target: 'confirmed' },\n          { target: 'declined' },\n        ],\n        BACK: 'cart',\n      },\n    },\n    declined: {},\n    review: {\n      on: { CONFIRM: 'confirmed' },\n    },\n    confirmed: {\n      type: 'final',\n    },\n  },\n});\n",
+    "result": {
+      "machine": {
+        "id": "checkout",
+        "states": 5,
+        "transitions": 5,
+        "events": [
+          "BACK",
+          "CHECKOUT",
+          "CONFIRM",
+          "PAY"
+        ]
+      },
+      "graph": {
+        "type": "directed",
+        "initialNodeId": "checkout",
+        "nodes": [
+          {
+            "type": "node",
+            "id": "checkout",
+            "parentId": null,
+            "initialNodeId": "checkout.cart",
+            "label": "checkout",
+            "data": {
+              "nodeId": "checkout",
+              "key": "checkout",
+              "type": null,
+              "initialId": "checkout.cart",
+              "history": false,
+              "entry": [],
+              "exit": [],
+              "meta": {},
+              "tags": [],
+              "invokes": []
+            },
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "node",
+            "id": "checkout.cart",
+            "parentId": "checkout",
+            "initialNodeId": null,
+            "label": "cart",
+            "data": {
+              "nodeId": null,
+              "key": "cart",
+              "type": null,
+              "initialId": null,
+              "history": false,
+              "entry": [],
+              "exit": [],
+              "meta": {},
+              "tags": [],
+              "invokes": []
+            },
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "node",
+            "id": "checkout.payment",
+            "parentId": "checkout",
+            "initialNodeId": null,
+            "label": "payment",
+            "data": {
+              "nodeId": null,
+              "key": "payment",
+              "type": null,
+              "initialId": null,
+              "history": false,
+              "entry": [],
+              "exit": [],
+              "meta": {},
+              "tags": [],
+              "invokes": []
+            },
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "node",
+            "id": "checkout.declined",
+            "parentId": "checkout",
+            "initialNodeId": null,
+            "label": "declined",
+            "data": {
+              "nodeId": null,
+              "key": "declined",
+              "type": null,
+              "initialId": null,
+              "history": false,
+              "entry": [],
+              "exit": [],
+              "meta": {},
+              "tags": [],
+              "invokes": []
+            },
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "node",
+            "id": "checkout.review",
+            "parentId": "checkout",
+            "initialNodeId": null,
+            "label": "review",
+            "data": {
+              "nodeId": null,
+              "key": "review",
+              "type": null,
+              "initialId": null,
+              "history": false,
+              "entry": [],
+              "exit": [],
+              "meta": {},
+              "tags": [],
+              "invokes": []
+            },
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "node",
+            "id": "checkout.confirmed",
+            "parentId": "checkout",
+            "initialNodeId": null,
+            "label": "confirmed",
+            "data": {
+              "nodeId": null,
+              "key": "confirmed",
+              "type": "final",
+              "initialId": null,
+              "history": false,
+              "entry": [],
+              "exit": [],
+              "meta": {},
+              "tags": [],
+              "invokes": []
+            },
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          }
+        ],
+        "edges": [
+          {
+            "type": "edge",
+            "id": "checkout.cart-CHECKOUT-0",
+            "label": "CHECKOUT",
+            "data": {
+              "guard": null,
+              "eventType": "CHECKOUT",
+              "transitionType": "normal",
+              "description": null,
+              "actions": [],
+              "meta": null
+            },
+            "sourceId": "checkout.cart",
+            "targetId": "checkout.payment",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "edge",
+            "id": "checkout.payment-PAY-0",
+            "label": "PAY",
+            "data": {
+              "guard": {
+                "type": "cardAccepted"
+              },
+              "eventType": "PAY",
+              "transitionType": "normal",
+              "description": null,
+              "actions": [],
+              "meta": null
+            },
+            "sourceId": "checkout.payment",
+            "targetId": "checkout.confirmed",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "edge",
+            "id": "checkout.payment-PAY-1",
+            "label": "PAY",
+            "data": {
+              "guard": null,
+              "eventType": "PAY",
+              "transitionType": "normal",
+              "description": null,
+              "actions": [],
+              "meta": null
+            },
+            "sourceId": "checkout.payment",
+            "targetId": "checkout.declined",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "edge",
+            "id": "checkout.payment-BACK-0",
+            "label": "BACK",
+            "data": {
+              "guard": null,
+              "eventType": "BACK",
+              "transitionType": "normal",
+              "description": null,
+              "actions": [],
+              "meta": null
+            },
+            "sourceId": "checkout.payment",
+            "targetId": "checkout.cart",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "edge",
+            "id": "checkout.review-CONFIRM-0",
+            "label": "CONFIRM",
+            "data": {
+              "guard": null,
+              "eventType": "CONFIRM",
+              "transitionType": "normal",
+              "description": null,
+              "actions": [],
+              "meta": null
+            },
+            "sourceId": "checkout.review",
+            "targetId": "checkout.confirmed",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          }
+        ],
+        "annotations": [],
+        "id": "root",
+        "parentId": null,
+        "layout": null,
+        "data": {
+          "profile": "@statelyai/xstate@5.30.0",
+          "context": null,
+          "implementations": {
+            "actions": [],
+            "guards": [
+              {
+                "id": "cardAccepted",
+                "name": "cardAccepted",
+                "description": null,
+                "paramsSchema": null,
+                "code": {
+                  "body": "({ event }) => event.accepted",
+                  "lang": "ts",
+                  "deps": {}
+                }
+              }
+            ],
+            "actors": [],
+            "delays": [],
+            "tags": []
+          },
+          "schemas": {
+            "context": null,
+            "events": null,
+            "input": null,
+            "output": null
+          },
+          "layout": null
+        }
+      },
+      "checks": [
+        {
+          "id": "no-dead-ends",
+          "title": "No state gets stuck",
+          "outcome": "broken",
+          "detail": "The machine can get stuck in declined: no event leaves it and it is not a final state.",
+          "trace": [
+            {
+              "states": [
+                "cart"
+              ]
+            },
+            {
+              "event": "CHECKOUT",
+              "states": [
+                "payment"
+              ]
+            },
+            {
+              "event": "PAY",
+              "states": [
+                "declined"
+              ]
+            }
+          ],
+          "highlight": [
+            "checkout.declined"
+          ]
+        },
+        {
+          "id": "all-states-reachable",
+          "title": "Every state can be reached",
+          "outcome": "broken",
+          "detail": "This state is never entered from the initial state.",
+          "states": [
+            "review"
+          ],
+          "highlight": [
+            "checkout.review"
+          ]
+        },
+        {
+          "id": "can-finish",
+          "title": "A final state can be reached",
+          "outcome": "holds",
+          "detail": "At least one run ends in a final state."
+        }
+      ],
+      "explored": {
+        "configurations": 4,
+        "steps": 4,
+        "complete": true
+      },
+      "assumptions": [
+        "Any event can happen in any state. Events a state does not handle are ignored.",
+        "Each guard can pass or fail every time it is evaluated.",
+        "Delays, invoked actors and spawned actors can finish, fail or fire at any time.",
+        "Actions and inline code are not run. Results describe the machine, not your whole app."
+      ],
+      "warnings": []
+    }
+  },
+  {
+    "slug": "login",
+    "file": "login.ts",
+    "title": "Login with lockout",
+    "source": "import { assign, setup } from 'xstate';\n\nexport const loginMachine = setup({\n  types: {\n    context: {} as { attempts: number },\n  },\n  guards: {\n    tooManyAttempts: ({ context }) => context.attempts >= 2,\n  },\n}).createMachine({\n  id: 'login',\n  initial: 'signedOut',\n  context: { attempts: 0 },\n  states: {\n    signedOut: {\n      on: { SUBMIT: 'verifying' },\n    },\n    verifying: {\n      on: {\n        SUCCESS: 'signedIn',\n        FAILURE: [\n          { guard: 'tooManyAttempts', target: 'locked' },\n          {\n            target: 'signedOut',\n            actions: assign({ attempts: ({ context }) => context.attempts + 1 }),\n          },\n        ],\n      },\n    },\n    locked: {},\n    signedIn: {\n      on: { SIGN_OUT: 'signedOut' },\n    },\n  },\n});\n",
+    "result": {
+      "machine": {
+        "id": "login",
+        "states": 4,
+        "transitions": 5,
+        "events": [
+          "FAILURE",
+          "SIGN_OUT",
+          "SUBMIT",
+          "SUCCESS"
+        ]
+      },
+      "graph": {
+        "type": "directed",
+        "initialNodeId": "login",
+        "nodes": [
+          {
+            "type": "node",
+            "id": "login",
+            "parentId": null,
+            "initialNodeId": "login.signedOut",
+            "label": "login",
+            "data": {
+              "nodeId": "login",
+              "key": "login",
+              "type": null,
+              "initialId": "login.signedOut",
+              "history": false,
+              "entry": [],
+              "exit": [],
+              "meta": {},
+              "tags": [],
+              "invokes": []
+            },
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "node",
+            "id": "login.signedOut",
+            "parentId": "login",
+            "initialNodeId": null,
+            "label": "signedOut",
+            "data": {
+              "nodeId": null,
+              "key": "signedOut",
+              "type": null,
+              "initialId": null,
+              "history": false,
+              "entry": [],
+              "exit": [],
+              "meta": {},
+              "tags": [],
+              "invokes": []
+            },
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "node",
+            "id": "login.verifying",
+            "parentId": "login",
+            "initialNodeId": null,
+            "label": "verifying",
+            "data": {
+              "nodeId": null,
+              "key": "verifying",
+              "type": null,
+              "initialId": null,
+              "history": false,
+              "entry": [],
+              "exit": [],
+              "meta": {},
+              "tags": [],
+              "invokes": []
+            },
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "node",
+            "id": "login.locked",
+            "parentId": "login",
+            "initialNodeId": null,
+            "label": "locked",
+            "data": {
+              "nodeId": null,
+              "key": "locked",
+              "type": null,
+              "initialId": null,
+              "history": false,
+              "entry": [],
+              "exit": [],
+              "meta": {},
+              "tags": [],
+              "invokes": []
+            },
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "node",
+            "id": "login.signedIn",
+            "parentId": "login",
+            "initialNodeId": null,
+            "label": "signedIn",
+            "data": {
+              "nodeId": null,
+              "key": "signedIn",
+              "type": null,
+              "initialId": null,
+              "history": false,
+              "entry": [],
+              "exit": [],
+              "meta": {},
+              "tags": [],
+              "invokes": []
+            },
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          }
+        ],
+        "edges": [
+          {
+            "type": "edge",
+            "id": "login.signedOut-SUBMIT-0",
+            "label": "SUBMIT",
+            "data": {
+              "guard": null,
+              "eventType": "SUBMIT",
+              "transitionType": "normal",
+              "description": null,
+              "actions": [],
+              "meta": null
+            },
+            "sourceId": "login.signedOut",
+            "targetId": "login.verifying",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "edge",
+            "id": "login.verifying-SUCCESS-0",
+            "label": "SUCCESS",
+            "data": {
+              "guard": null,
+              "eventType": "SUCCESS",
+              "transitionType": "normal",
+              "description": null,
+              "actions": [],
+              "meta": null
+            },
+            "sourceId": "login.verifying",
+            "targetId": "login.signedIn",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "edge",
+            "id": "login.verifying-FAILURE-0",
+            "label": "FAILURE",
+            "data": {
+              "guard": {
+                "type": "tooManyAttempts"
+              },
+              "eventType": "FAILURE",
+              "transitionType": "normal",
+              "description": null,
+              "actions": [],
+              "meta": null
+            },
+            "sourceId": "login.verifying",
+            "targetId": "login.locked",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "edge",
+            "id": "login.verifying-FAILURE-1",
+            "label": "FAILURE",
+            "data": {
+              "guard": null,
+              "eventType": "FAILURE",
+              "transitionType": "normal",
+              "description": null,
+              "actions": [
+                {
+                  "type": "xstate.assign",
+                  "params": {
+                    "assignment": {
+                      "attempts": {
+                        "@type": "code",
+                        "lang": "ts",
+                        "expr": "({ context }) => context.attempts + 1"
+                      }
+                    }
+                  },
+                  "id": "0anun3lkdv84"
+                }
+              ],
+              "meta": null
+            },
+            "sourceId": "login.verifying",
+            "targetId": "login.signedOut",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "edge",
+            "id": "login.signedIn-SIGN_OUT-0",
+            "label": "SIGN_OUT",
+            "data": {
+              "guard": null,
+              "eventType": "SIGN_OUT",
+              "transitionType": "normal",
+              "description": null,
+              "actions": [],
+              "meta": null
+            },
+            "sourceId": "login.signedIn",
+            "targetId": "login.signedOut",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          }
+        ],
+        "annotations": [],
+        "id": "root",
+        "parentId": null,
+        "layout": null,
+        "data": {
+          "profile": "@statelyai/xstate@5.30.0",
+          "context": {
+            "attempts": 0
+          },
+          "implementations": {
+            "actions": [],
+            "guards": [
+              {
+                "id": "tooManyAttempts",
+                "name": "tooManyAttempts",
+                "description": null,
+                "paramsSchema": null,
+                "code": {
+                  "body": "({ context }) => context.attempts >= 2",
+                  "lang": "ts",
+                  "deps": {}
+                }
+              }
+            ],
+            "actors": [],
+            "delays": [],
+            "tags": []
+          },
+          "schemas": {
+            "context": {
+              "attempts": {
+                "type": "integer"
+              }
+            },
+            "events": null,
+            "input": null,
+            "output": null
+          },
+          "layout": null
+        }
+      },
+      "checks": [
+        {
+          "id": "no-dead-ends",
+          "title": "No state gets stuck",
+          "outcome": "broken",
+          "detail": "The machine can get stuck in locked: no event leaves it and it is not a final state.",
+          "trace": [
+            {
+              "states": [
+                "signedOut"
+              ]
+            },
+            {
+              "event": "SUBMIT",
+              "states": [
+                "verifying"
+              ]
+            },
+            {
+              "event": "FAILURE",
+              "states": [
+                "locked"
+              ]
+            }
+          ],
+          "highlight": [
+            "login.locked"
+          ]
+        },
+        {
+          "id": "all-states-reachable",
+          "title": "Every state can be reached",
+          "outcome": "holds",
+          "detail": "Every state can be entered from the initial state."
+        }
+      ],
+      "explored": {
+        "configurations": 4,
+        "steps": 5,
+        "complete": true
+      },
+      "assumptions": [
+        "Any event can happen in any state. Events a state does not handle are ignored.",
+        "Each guard can pass or fail every time it is evaluated.",
+        "Delays, invoked actors and spawned actors can finish, fail or fire at any time.",
+        "Actions and inline code are not run. Results describe the machine, not your whole app."
+      ],
+      "warnings": []
+    }
+  },
+  {
+    "slug": "fetch",
+    "file": "fetch.ts",
+    "title": "Data fetch with retry",
+    "source": "import { setup } from 'xstate';\n\nexport const fetchMachine = setup({}).createMachine({\n  id: 'fetch',\n  initial: 'idle',\n  states: {\n    idle: {\n      on: { FETCH: 'loading' },\n    },\n    loading: {\n      on: {\n        RESOLVE: 'success',\n        REJECT: 'failure',\n        CANCEL: 'idle',\n      },\n    },\n    failure: {\n      on: { RETRY: 'loading' },\n    },\n    timedOut: {\n      on: { RETRY: 'loading' },\n    },\n    success: {\n      type: 'final',\n    },\n  },\n});\n",
+    "result": {
+      "machine": {
+        "id": "fetch",
+        "states": 5,
+        "transitions": 6,
+        "events": [
+          "CANCEL",
+          "FETCH",
+          "REJECT",
+          "RESOLVE",
+          "RETRY"
+        ]
+      },
+      "graph": {
+        "type": "directed",
+        "initialNodeId": "fetch",
+        "nodes": [
+          {
+            "type": "node",
+            "id": "fetch",
+            "parentId": null,
+            "initialNodeId": "fetch.idle",
+            "label": "fetch",
+            "data": {
+              "nodeId": "fetch",
+              "key": "fetch",
+              "type": null,
+              "initialId": "fetch.idle",
+              "history": false,
+              "entry": [],
+              "exit": [],
+              "meta": {},
+              "tags": [],
+              "invokes": []
+            },
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "node",
+            "id": "fetch.idle",
+            "parentId": "fetch",
+            "initialNodeId": null,
+            "label": "idle",
+            "data": {
+              "nodeId": null,
+              "key": "idle",
+              "type": null,
+              "initialId": null,
+              "history": false,
+              "entry": [],
+              "exit": [],
+              "meta": {},
+              "tags": [],
+              "invokes": []
+            },
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "node",
+            "id": "fetch.loading",
+            "parentId": "fetch",
+            "initialNodeId": null,
+            "label": "loading",
+            "data": {
+              "nodeId": null,
+              "key": "loading",
+              "type": null,
+              "initialId": null,
+              "history": false,
+              "entry": [],
+              "exit": [],
+              "meta": {},
+              "tags": [],
+              "invokes": []
+            },
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "node",
+            "id": "fetch.failure",
+            "parentId": "fetch",
+            "initialNodeId": null,
+            "label": "failure",
+            "data": {
+              "nodeId": null,
+              "key": "failure",
+              "type": null,
+              "initialId": null,
+              "history": false,
+              "entry": [],
+              "exit": [],
+              "meta": {},
+              "tags": [],
+              "invokes": []
+            },
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "node",
+            "id": "fetch.timedOut",
+            "parentId": "fetch",
+            "initialNodeId": null,
+            "label": "timedOut",
+            "data": {
+              "nodeId": null,
+              "key": "timedOut",
+              "type": null,
+              "initialId": null,
+              "history": false,
+              "entry": [],
+              "exit": [],
+              "meta": {},
+              "tags": [],
+              "invokes": []
+            },
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "node",
+            "id": "fetch.success",
+            "parentId": "fetch",
+            "initialNodeId": null,
+            "label": "success",
+            "data": {
+              "nodeId": null,
+              "key": "success",
+              "type": "final",
+              "initialId": null,
+              "history": false,
+              "entry": [],
+              "exit": [],
+              "meta": {},
+              "tags": [],
+              "invokes": []
+            },
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          }
+        ],
+        "edges": [
+          {
+            "type": "edge",
+            "id": "fetch.idle-FETCH-0",
+            "label": "FETCH",
+            "data": {
+              "guard": null,
+              "eventType": "FETCH",
+              "transitionType": "normal",
+              "description": null,
+              "actions": [],
+              "meta": null
+            },
+            "sourceId": "fetch.idle",
+            "targetId": "fetch.loading",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "edge",
+            "id": "fetch.loading-RESOLVE-0",
+            "label": "RESOLVE",
+            "data": {
+              "guard": null,
+              "eventType": "RESOLVE",
+              "transitionType": "normal",
+              "description": null,
+              "actions": [],
+              "meta": null
+            },
+            "sourceId": "fetch.loading",
+            "targetId": "fetch.success",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "edge",
+            "id": "fetch.loading-REJECT-0",
+            "label": "REJECT",
+            "data": {
+              "guard": null,
+              "eventType": "REJECT",
+              "transitionType": "normal",
+              "description": null,
+              "actions": [],
+              "meta": null
+            },
+            "sourceId": "fetch.loading",
+            "targetId": "fetch.failure",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "edge",
+            "id": "fetch.loading-CANCEL-0",
+            "label": "CANCEL",
+            "data": {
+              "guard": null,
+              "eventType": "CANCEL",
+              "transitionType": "normal",
+              "description": null,
+              "actions": [],
+              "meta": null
+            },
+            "sourceId": "fetch.loading",
+            "targetId": "fetch.idle",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "edge",
+            "id": "fetch.failure-RETRY-0",
+            "label": "RETRY",
+            "data": {
+              "guard": null,
+              "eventType": "RETRY",
+              "transitionType": "normal",
+              "description": null,
+              "actions": [],
+              "meta": null
+            },
+            "sourceId": "fetch.failure",
+            "targetId": "fetch.loading",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "edge",
+            "id": "fetch.timedOut-RETRY-0",
+            "label": "RETRY",
+            "data": {
+              "guard": null,
+              "eventType": "RETRY",
+              "transitionType": "normal",
+              "description": null,
+              "actions": [],
+              "meta": null
+            },
+            "sourceId": "fetch.timedOut",
+            "targetId": "fetch.loading",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          }
+        ],
+        "annotations": [],
+        "id": "root",
+        "parentId": null,
+        "layout": null,
+        "data": {
+          "profile": "@statelyai/xstate@5.30.0",
+          "context": null,
+          "implementations": {
+            "actions": [],
+            "guards": [],
+            "actors": [],
+            "delays": [],
+            "tags": []
+          },
+          "schemas": {
+            "context": null,
+            "events": null,
+            "input": null,
+            "output": null
+          },
+          "layout": null
+        }
+      },
+      "checks": [
+        {
+          "id": "no-dead-ends",
+          "title": "No state gets stuck",
+          "outcome": "holds",
+          "detail": "Every reachable state, other than a final state, has a way out."
+        },
+        {
+          "id": "all-states-reachable",
+          "title": "Every state can be reached",
+          "outcome": "broken",
+          "detail": "This state is never entered from the initial state.",
+          "states": [
+            "timedOut"
+          ],
+          "highlight": [
+            "fetch.timedOut"
+          ]
+        },
+        {
+          "id": "can-finish",
+          "title": "A final state can be reached",
+          "outcome": "holds",
+          "detail": "At least one run ends in a final state."
+        }
+      ],
+      "explored": {
+        "configurations": 4,
+        "steps": 5,
+        "complete": true
+      },
+      "assumptions": [
+        "Any event can happen in any state. Events a state does not handle are ignored.",
+        "Each guard can pass or fail every time it is evaluated.",
+        "Delays, invoked actors and spawned actors can finish, fail or fire at any time.",
+        "Actions and inline code are not run. Results describe the machine, not your whole app."
+      ],
+      "warnings": []
+    }
+  },
+  {
+    "slug": "order",
+    "file": "order.ts",
+    "title": "Order fulfillment",
+    "source": "import { setup } from 'xstate';\n\nexport const orderMachine = setup({}).createMachine({\n  id: 'order',\n  initial: 'placed',\n  states: {\n    placed: {\n      on: { PACK: 'packed', CANCEL: 'cancelled' },\n    },\n    packed: {\n      on: { SHIP: 'shipped', CANCEL: 'cancelled' },\n    },\n    shipped: {\n      on: { DELIVER: 'delivered', LOSE: 'lost' },\n    },\n    lost: {\n      on: { RESHIP: 'packed', REFUND: 'refunded' },\n    },\n    delivered: { type: 'final' },\n    cancelled: { type: 'final' },\n    refunded: { type: 'final' },\n  },\n});\n",
+    "result": {
+      "machine": {
+        "id": "order",
+        "states": 7,
+        "transitions": 8,
+        "events": [
+          "CANCEL",
+          "DELIVER",
+          "LOSE",
+          "PACK",
+          "REFUND",
+          "RESHIP",
+          "SHIP"
+        ]
+      },
+      "graph": {
+        "type": "directed",
+        "initialNodeId": "order",
+        "nodes": [
+          {
+            "type": "node",
+            "id": "order",
+            "parentId": null,
+            "initialNodeId": "order.placed",
+            "label": "order",
+            "data": {
+              "nodeId": "order",
+              "key": "order",
+              "type": null,
+              "initialId": "order.placed",
+              "history": false,
+              "entry": [],
+              "exit": [],
+              "meta": {},
+              "tags": [],
+              "invokes": []
+            },
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "node",
+            "id": "order.placed",
+            "parentId": "order",
+            "initialNodeId": null,
+            "label": "placed",
+            "data": {
+              "nodeId": null,
+              "key": "placed",
+              "type": null,
+              "initialId": null,
+              "history": false,
+              "entry": [],
+              "exit": [],
+              "meta": {},
+              "tags": [],
+              "invokes": []
+            },
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "node",
+            "id": "order.packed",
+            "parentId": "order",
+            "initialNodeId": null,
+            "label": "packed",
+            "data": {
+              "nodeId": null,
+              "key": "packed",
+              "type": null,
+              "initialId": null,
+              "history": false,
+              "entry": [],
+              "exit": [],
+              "meta": {},
+              "tags": [],
+              "invokes": []
+            },
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "node",
+            "id": "order.shipped",
+            "parentId": "order",
+            "initialNodeId": null,
+            "label": "shipped",
+            "data": {
+              "nodeId": null,
+              "key": "shipped",
+              "type": null,
+              "initialId": null,
+              "history": false,
+              "entry": [],
+              "exit": [],
+              "meta": {},
+              "tags": [],
+              "invokes": []
+            },
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "node",
+            "id": "order.lost",
+            "parentId": "order",
+            "initialNodeId": null,
+            "label": "lost",
+            "data": {
+              "nodeId": null,
+              "key": "lost",
+              "type": null,
+              "initialId": null,
+              "history": false,
+              "entry": [],
+              "exit": [],
+              "meta": {},
+              "tags": [],
+              "invokes": []
+            },
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "node",
+            "id": "order.delivered",
+            "parentId": "order",
+            "initialNodeId": null,
+            "label": "delivered",
+            "data": {
+              "nodeId": null,
+              "key": "delivered",
+              "type": "final",
+              "initialId": null,
+              "history": false,
+              "entry": [],
+              "exit": [],
+              "meta": {},
+              "tags": [],
+              "invokes": []
+            },
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "node",
+            "id": "order.cancelled",
+            "parentId": "order",
+            "initialNodeId": null,
+            "label": "cancelled",
+            "data": {
+              "nodeId": null,
+              "key": "cancelled",
+              "type": "final",
+              "initialId": null,
+              "history": false,
+              "entry": [],
+              "exit": [],
+              "meta": {},
+              "tags": [],
+              "invokes": []
+            },
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "node",
+            "id": "order.refunded",
+            "parentId": "order",
+            "initialNodeId": null,
+            "label": "refunded",
+            "data": {
+              "nodeId": null,
+              "key": "refunded",
+              "type": "final",
+              "initialId": null,
+              "history": false,
+              "entry": [],
+              "exit": [],
+              "meta": {},
+              "tags": [],
+              "invokes": []
+            },
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          }
+        ],
+        "edges": [
+          {
+            "type": "edge",
+            "id": "order.placed-PACK-0",
+            "label": "PACK",
+            "data": {
+              "guard": null,
+              "eventType": "PACK",
+              "transitionType": "normal",
+              "description": null,
+              "actions": [],
+              "meta": null
+            },
+            "sourceId": "order.placed",
+            "targetId": "order.packed",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "edge",
+            "id": "order.placed-CANCEL-0",
+            "label": "CANCEL",
+            "data": {
+              "guard": null,
+              "eventType": "CANCEL",
+              "transitionType": "normal",
+              "description": null,
+              "actions": [],
+              "meta": null
+            },
+            "sourceId": "order.placed",
+            "targetId": "order.cancelled",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "edge",
+            "id": "order.packed-SHIP-0",
+            "label": "SHIP",
+            "data": {
+              "guard": null,
+              "eventType": "SHIP",
+              "transitionType": "normal",
+              "description": null,
+              "actions": [],
+              "meta": null
+            },
+            "sourceId": "order.packed",
+            "targetId": "order.shipped",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "edge",
+            "id": "order.packed-CANCEL-0",
+            "label": "CANCEL",
+            "data": {
+              "guard": null,
+              "eventType": "CANCEL",
+              "transitionType": "normal",
+              "description": null,
+              "actions": [],
+              "meta": null
+            },
+            "sourceId": "order.packed",
+            "targetId": "order.cancelled",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "edge",
+            "id": "order.shipped-DELIVER-0",
+            "label": "DELIVER",
+            "data": {
+              "guard": null,
+              "eventType": "DELIVER",
+              "transitionType": "normal",
+              "description": null,
+              "actions": [],
+              "meta": null
+            },
+            "sourceId": "order.shipped",
+            "targetId": "order.delivered",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "edge",
+            "id": "order.shipped-LOSE-0",
+            "label": "LOSE",
+            "data": {
+              "guard": null,
+              "eventType": "LOSE",
+              "transitionType": "normal",
+              "description": null,
+              "actions": [],
+              "meta": null
+            },
+            "sourceId": "order.shipped",
+            "targetId": "order.lost",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "edge",
+            "id": "order.lost-RESHIP-0",
+            "label": "RESHIP",
+            "data": {
+              "guard": null,
+              "eventType": "RESHIP",
+              "transitionType": "normal",
+              "description": null,
+              "actions": [],
+              "meta": null
+            },
+            "sourceId": "order.lost",
+            "targetId": "order.packed",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "edge",
+            "id": "order.lost-REFUND-0",
+            "label": "REFUND",
+            "data": {
+              "guard": null,
+              "eventType": "REFUND",
+              "transitionType": "normal",
+              "description": null,
+              "actions": [],
+              "meta": null
+            },
+            "sourceId": "order.lost",
+            "targetId": "order.refunded",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          }
+        ],
+        "annotations": [],
+        "id": "root",
+        "parentId": null,
+        "layout": null,
+        "data": {
+          "profile": "@statelyai/xstate@5.30.0",
+          "context": null,
+          "implementations": {
+            "actions": [],
+            "guards": [],
+            "actors": [],
+            "delays": [],
+            "tags": []
+          },
+          "schemas": {
+            "context": null,
+            "events": null,
+            "input": null,
+            "output": null
+          },
+          "layout": null
+        }
+      },
+      "checks": [
+        {
+          "id": "no-dead-ends",
+          "title": "No state gets stuck",
+          "outcome": "holds",
+          "detail": "Every reachable state, other than a final state, has a way out."
+        },
+        {
+          "id": "all-states-reachable",
+          "title": "Every state can be reached",
+          "outcome": "holds",
+          "detail": "Every state can be entered from the initial state."
+        },
+        {
+          "id": "can-finish",
+          "title": "A final state can be reached",
+          "outcome": "holds",
+          "detail": "At least one run ends in a final state."
+        }
+      ],
+      "explored": {
+        "configurations": 7,
+        "steps": 8,
+        "complete": true
+      },
+      "assumptions": [
+        "Any event can happen in any state. Events a state does not handle are ignored.",
+        "Each guard can pass or fail every time it is evaluated.",
+        "Delays, invoked actors and spawned actors can finish, fail or fire at any time.",
+        "Actions and inline code are not run. Results describe the machine, not your whole app."
+      ],
+      "warnings": []
+    }
+  },
+  {
+    "slug": "media-player",
+    "file": "media-player.ts",
+    "title": "Media player",
+    "source": "import { setup } from 'xstate';\n\nexport const playerMachine = setup({}).createMachine({\n  id: 'player',\n  type: 'parallel',\n  states: {\n    playback: {\n      initial: 'stopped',\n      states: {\n        stopped: {\n          on: { PLAY: 'playing' },\n        },\n        playing: {\n          on: { PAUSE: 'paused', STOP: 'stopped' },\n        },\n        paused: {\n          on: { PLAY: 'playing', STOP: 'stopped' },\n        },\n      },\n    },\n    volume: {\n      initial: 'unmuted',\n      states: {\n        unmuted: {\n          on: { MUTE: 'muted' },\n        },\n        muted: {\n          on: { UNMUTE: 'unmuted' },\n        },\n      },\n    },\n  },\n});\n",
+    "result": {
+      "machine": {
+        "id": "player",
+        "states": 7,
+        "transitions": 7,
+        "events": [
+          "MUTE",
+          "PAUSE",
+          "PLAY",
+          "STOP",
+          "UNMUTE"
+        ]
+      },
+      "graph": {
+        "type": "directed",
+        "initialNodeId": "player",
+        "nodes": [
+          {
+            "type": "node",
+            "id": "player",
+            "parentId": null,
+            "initialNodeId": null,
+            "label": "player",
+            "data": {
+              "nodeId": "player",
+              "key": "player",
+              "type": "parallel",
+              "initialId": null,
+              "history": false,
+              "entry": [],
+              "exit": [],
+              "meta": {},
+              "tags": [],
+              "invokes": []
+            },
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "node",
+            "id": "player.playback",
+            "parentId": "player",
+            "initialNodeId": "player.playback.stopped",
+            "label": "playback",
+            "data": {
+              "nodeId": null,
+              "key": "playback",
+              "type": null,
+              "initialId": "player.playback.stopped",
+              "history": false,
+              "entry": [],
+              "exit": [],
+              "meta": {},
+              "tags": [],
+              "invokes": []
+            },
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "node",
+            "id": "player.playback.stopped",
+            "parentId": "player.playback",
+            "initialNodeId": null,
+            "label": "stopped",
+            "data": {
+              "nodeId": null,
+              "key": "stopped",
+              "type": null,
+              "initialId": null,
+              "history": false,
+              "entry": [],
+              "exit": [],
+              "meta": {},
+              "tags": [],
+              "invokes": []
+            },
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "node",
+            "id": "player.playback.playing",
+            "parentId": "player.playback",
+            "initialNodeId": null,
+            "label": "playing",
+            "data": {
+              "nodeId": null,
+              "key": "playing",
+              "type": null,
+              "initialId": null,
+              "history": false,
+              "entry": [],
+              "exit": [],
+              "meta": {},
+              "tags": [],
+              "invokes": []
+            },
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "node",
+            "id": "player.playback.paused",
+            "parentId": "player.playback",
+            "initialNodeId": null,
+            "label": "paused",
+            "data": {
+              "nodeId": null,
+              "key": "paused",
+              "type": null,
+              "initialId": null,
+              "history": false,
+              "entry": [],
+              "exit": [],
+              "meta": {},
+              "tags": [],
+              "invokes": []
+            },
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "node",
+            "id": "player.volume",
+            "parentId": "player",
+            "initialNodeId": "player.volume.unmuted",
+            "label": "volume",
+            "data": {
+              "nodeId": null,
+              "key": "volume",
+              "type": null,
+              "initialId": "player.volume.unmuted",
+              "history": false,
+              "entry": [],
+              "exit": [],
+              "meta": {},
+              "tags": [],
+              "invokes": []
+            },
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "node",
+            "id": "player.volume.unmuted",
+            "parentId": "player.volume",
+            "initialNodeId": null,
+            "label": "unmuted",
+            "data": {
+              "nodeId": null,
+              "key": "unmuted",
+              "type": null,
+              "initialId": null,
+              "history": false,
+              "entry": [],
+              "exit": [],
+              "meta": {},
+              "tags": [],
+              "invokes": []
+            },
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "node",
+            "id": "player.volume.muted",
+            "parentId": "player.volume",
+            "initialNodeId": null,
+            "label": "muted",
+            "data": {
+              "nodeId": null,
+              "key": "muted",
+              "type": null,
+              "initialId": null,
+              "history": false,
+              "entry": [],
+              "exit": [],
+              "meta": {},
+              "tags": [],
+              "invokes": []
+            },
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          }
+        ],
+        "edges": [
+          {
+            "type": "edge",
+            "id": "player.playback.stopped-PLAY-0",
+            "label": "PLAY",
+            "data": {
+              "guard": null,
+              "eventType": "PLAY",
+              "transitionType": "normal",
+              "description": null,
+              "actions": [],
+              "meta": null
+            },
+            "sourceId": "player.playback.stopped",
+            "targetId": "player.playback.playing",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "edge",
+            "id": "player.playback.playing-PAUSE-0",
+            "label": "PAUSE",
+            "data": {
+              "guard": null,
+              "eventType": "PAUSE",
+              "transitionType": "normal",
+              "description": null,
+              "actions": [],
+              "meta": null
+            },
+            "sourceId": "player.playback.playing",
+            "targetId": "player.playback.paused",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "edge",
+            "id": "player.playback.playing-STOP-0",
+            "label": "STOP",
+            "data": {
+              "guard": null,
+              "eventType": "STOP",
+              "transitionType": "normal",
+              "description": null,
+              "actions": [],
+              "meta": null
+            },
+            "sourceId": "player.playback.playing",
+            "targetId": "player.playback.stopped",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "edge",
+            "id": "player.playback.paused-PLAY-0",
+            "label": "PLAY",
+            "data": {
+              "guard": null,
+              "eventType": "PLAY",
+              "transitionType": "normal",
+              "description": null,
+              "actions": [],
+              "meta": null
+            },
+            "sourceId": "player.playback.paused",
+            "targetId": "player.playback.playing",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "edge",
+            "id": "player.playback.paused-STOP-0",
+            "label": "STOP",
+            "data": {
+              "guard": null,
+              "eventType": "STOP",
+              "transitionType": "normal",
+              "description": null,
+              "actions": [],
+              "meta": null
+            },
+            "sourceId": "player.playback.paused",
+            "targetId": "player.playback.stopped",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "edge",
+            "id": "player.volume.unmuted-MUTE-0",
+            "label": "MUTE",
+            "data": {
+              "guard": null,
+              "eventType": "MUTE",
+              "transitionType": "normal",
+              "description": null,
+              "actions": [],
+              "meta": null
+            },
+            "sourceId": "player.volume.unmuted",
+            "targetId": "player.volume.muted",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          },
+          {
+            "type": "edge",
+            "id": "player.volume.muted-UNMUTE-0",
+            "label": "UNMUTE",
+            "data": {
+              "guard": null,
+              "eventType": "UNMUTE",
+              "transitionType": "normal",
+              "description": null,
+              "actions": [],
+              "meta": null
+            },
+            "sourceId": "player.volume.muted",
+            "targetId": "player.volume.unmuted",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "x": 0,
+            "y": 0,
+            "dx": 0,
+            "dy": 0,
+            "width": 0,
+            "height": 0
+          }
+        ],
+        "annotations": [],
+        "id": "root",
+        "parentId": null,
+        "layout": null,
+        "data": {
+          "profile": "@statelyai/xstate@5.30.0",
+          "context": null,
+          "implementations": {
+            "actions": [],
+            "guards": [],
+            "actors": [],
+            "delays": [],
+            "tags": []
+          },
+          "schemas": {
+            "context": null,
+            "events": null,
+            "input": null,
+            "output": null
+          },
+          "layout": null
+        }
+      },
+      "checks": [
+        {
+          "id": "no-dead-ends",
+          "title": "No state gets stuck",
+          "outcome": "holds",
+          "detail": "Every reachable state, other than a final state, has a way out."
+        },
+        {
+          "id": "all-states-reachable",
+          "title": "Every state can be reached",
+          "outcome": "holds",
+          "detail": "Every state can be entered from the initial state."
+        }
+      ],
+      "explored": {
+        "configurations": 6,
+        "steps": 16,
+        "complete": true
+      },
+      "assumptions": [
+        "Any event can happen in any state. Events a state does not handle are ignored.",
+        "Each guard can pass or fail every time it is evaluated.",
+        "Delays, invoked actors and spawned actors can finish, fail or fire at any time.",
+        "Actions and inline code are not run. Results describe the machine, not your whole app."
+      ],
+      "warnings": []
+    }
+  }
+]

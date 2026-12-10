@@ -1,64 +1,37 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import {
-  deflate,
   editorImportURL,
-  githubRawURL,
-  inflate,
-  readShareHash,
-  shareHash,
+  exampleSlugFromHash,
 } from '../app/(home)/check/_checker/source.ts';
 
-test('GitHub file links become raw URLs', () => {
-  assert.equal(
-    githubRawURL(
-      'https://github.com/statelyai/xstate/blob/main/examples/toggle/src/toggleMachine.ts',
-    ),
-    'https://raw.githubusercontent.com/statelyai/xstate/main/examples/toggle/src/toggleMachine.ts',
-  );
-  assert.equal(
-    githubRawURL(' https://raw.githubusercontent.com/o/r/main/a.ts '),
-    'https://raw.githubusercontent.com/o/r/main/a.ts',
-  );
-  assert.equal(githubRawURL('https://github.com/o/r'), null);
-  assert.equal(githubRawURL('https://github.com/o/r/tree/main/src'), null);
-  assert.equal(githubRawURL('http://github.com/o/r/blob/main/a.ts'), null);
-  assert.equal(githubRawURL('https://example.com/o/r/blob/main/a.ts'), null);
-  assert.equal(githubRawURL('not a url'), null);
-});
+const examplesDir = new URL('../app/(home)/check/_examples/', import.meta.url);
+const generated = new URL(
+  '../app/(home)/check/_checker/examples.generated.json',
+  import.meta.url,
+);
 
-test('share links round-trip code and GitHub links', async () => {
-  const code = "import { createMachine } from 'xstate';\n// ünïcode ✓\n";
-  assert.deepEqual(
-    await readShareHash(await shareHash({ kind: 'code', code })),
-    {
-      kind: 'code',
-      code,
-    },
-  );
-  const url = 'https://github.com/o/r/blob/main/machine.ts';
-  const hash = await shareHash({ kind: 'url', url });
-  assert.ok(hash.startsWith('#url='));
-  assert.deepEqual(await readShareHash(hash), { kind: 'url', url });
-  assert.equal(await readShareHash('#url=https://example.com/x.ts'), null);
-  assert.equal(await readShareHash('#code=!!!'), null);
-  assert.equal(await readShareHash(''), null);
-});
+async function inflate(encoded) {
+  const binary = atob(encoded.replaceAll('-', '+').replaceAll('_', '/'));
+  const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+  const output = new Blob([bytes])
+    .stream()
+    .pipeThrough(new DecompressionStream('deflate-raw'));
+  return new Response(output).text();
+}
 
-test('shared code is inflated up to the size limit only', async () => {
-  const big = 'a'.repeat(200_000);
-  assert.equal(
-    await readShareHash(await shareHash({ kind: 'code', code: big })),
-    null,
-  );
-  await assert.rejects(inflate(await deflate(big), 64_000), /too large/);
-  assert.equal(await inflate(await deflate('ok'), 64_000), 'ok');
+test('the hash picks an example, falling back to the first', () => {
+  const slugs = ['checkout', 'login'];
+  assert.equal(exampleSlugFromHash('#login', slugs), 'login');
+  assert.equal(exampleSlugFromHash('', slugs), 'checkout');
+  assert.equal(exampleSlugFromHash('#nope', slugs), 'checkout');
+  assert.equal(exampleSlugFromHash('#code=abc', slugs), 'checkout');
 });
 
 test('editor handoff carries the graph in a deflated fragment', async () => {
   const graph = { nodes: [{ id: 'm' }], edges: [] };
-  const href = await editorImportURL(graph);
-  const url = new URL(href);
+  const url = new URL(await editorImportURL(graph));
   assert.equal(
     url.origin + url.pathname,
     'https://editor.stately.ai/local/import',
@@ -67,4 +40,25 @@ test('editor handoff carries the graph in a deflated fragment', async () => {
   assert.equal(params.get('format'), 'xgraph');
   assert.equal(params.get('encoding'), 'deflate');
   assert.deepEqual(JSON.parse(await inflate(params.get('machine'))), graph);
+});
+
+test('pre-computed results match the example sources', async () => {
+  const index = JSON.parse(
+    await readFile(new URL('index.json', examplesDir), 'utf8'),
+  );
+  const examples = JSON.parse(await readFile(generated, 'utf8'));
+  assert.deepEqual(
+    examples.map((example) => example.slug),
+    index.map((entry) => entry.slug),
+    'Run scripts/build-check-examples.mjs after changing the examples.',
+  );
+  for (const [i, entry] of index.entries()) {
+    const source = await readFile(new URL(entry.file, examplesDir), 'utf8');
+    assert.equal(
+      examples[i].source,
+      source,
+      `${entry.slug} changed since its results were generated. Run scripts/build-check-examples.mjs.`,
+    );
+    assert.ok(examples[i].result.checks.length > 0);
+  }
 });

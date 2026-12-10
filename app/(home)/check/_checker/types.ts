@@ -1,5 +1,5 @@
-// Response of POST editor.stately.ai/api/proof (statelyai/viz
-// packages/editor/src/app/api/proof/proof.ts).
+// Results of statelyai/viz `POST /api/proof` (packages/editor/src/app/api/proof),
+// pre-computed for each example by scripts/build-check-examples.mjs.
 
 export type ProofOutcome = 'holds' | 'broken' | 'not-checked';
 
@@ -30,5 +30,12 @@ export interface ProofResult {
   explored: { configurations: number; steps: number; complete: boolean };
   assumptions: string[];
   warnings: string[];
-  elapsedMs: number;
+}
+
+export interface CheckExample {
+  slug: string;
+  file: string;
+  title: string;
+  source: string;
+  result: ProofResult;
 }
