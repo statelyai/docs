@@ -27,6 +27,7 @@ test('the hash picks an example, falling back to the first', () => {
   assert.equal(exampleSlugFromHash('', slugs), 'checkout');
   assert.equal(exampleSlugFromHash('#nope', slugs), 'checkout');
   assert.equal(exampleSlugFromHash('#code=abc', slugs), 'checkout');
+  assert.equal(exampleSlugFromHash('#100%', slugs), 'checkout');
 });
 
 test('editor handoff carries the graph in a deflated fragment', async () => {

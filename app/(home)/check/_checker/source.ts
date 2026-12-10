@@ -4,7 +4,13 @@ export const EDITOR_ORIGIN = 'https://editor.stately.ai';
 
 /** The example a URL hash such as `#login` selects, or the first example. */
 export function exampleSlugFromHash(hash: string, slugs: readonly string[]) {
-  const slug = decodeURIComponent(hash.replace(/^#/, ''));
+  let slug: string;
+  try {
+    slug = decodeURIComponent(hash.replace(/^#/, ''));
+  } catch {
+    // A malformed fragment such as `#100%` falls back to the first example.
+    return slugs[0];
+  }
   return slugs.includes(slug) ? slug : slugs[0];
 }
 
