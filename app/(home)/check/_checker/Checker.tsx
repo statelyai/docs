@@ -336,25 +336,17 @@ function Results({ result, source }: { result: ProofResult; source: string }) {
 
   return (
     <section aria-labelledby="check-results" className="mt-2">
-      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-        <h2
-          id="check-results"
-          ref={heading}
-          tabIndex={-1}
-          className="scroll-mt-20 text-[20px] font-semibold tracking-tight outline-none"
-        >
-          <span className="sp-mono">{result.machine.id}</span>:{' '}
-          {broken === 0
-            ? 'no problems found'
-            : `${broken} ${broken === 1 ? 'problem' : 'problems'} found`}
-        </h2>
-        <p className="text-[13px] text-[var(--sp-muted)]">
-          {result.machine.states} states, {result.machine.transitions}{' '}
-          transitions. Explored {result.explored.configurations} configurations
-          {result.explored.complete ? '' : ' (stopped early)'} in{' '}
-          {result.elapsedMs} ms.
-        </p>
-      </div>
+      <h2
+        id="check-results"
+        ref={heading}
+        tabIndex={-1}
+        className="mb-4 scroll-mt-20 text-[20px] font-semibold tracking-tight outline-none"
+      >
+        <span className="sp-mono">{result.machine.id}</span>:{' '}
+        {broken === 0
+          ? 'no problems found'
+          : `${broken} ${broken === 1 ? 'problem' : 'problems'} found`}
+      </h2>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
         <Diagram
           graph={result.graph}
