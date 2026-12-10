@@ -101,9 +101,16 @@ export function Checker() {
   const [hydrated, setHydrated] = useState(false);
   // Only the latest run may set the status.
   const latestRun = useRef(0);
+  // Bumped on every edit, so a GitHub fetch never replaces typed code.
+  const codeEdits = useRef(0);
+  const editCode = (next: string) => {
+    codeEdits.current++;
+    setCode(next);
+  };
 
   const run = useCallback(async (input: SharedInput) => {
     const id = ++latestRun.current;
+    const edits = codeEdits.current;
     const setStatus = (next: Status) => {
       if (id === latestRun.current) setRunStatus(next);
     };
@@ -115,7 +122,8 @@ export function Checker() {
           message: 'Loading the file from GitHub…',
         });
         source = await fetchGitHubFile(input.url);
-        if (id === latestRun.current) setCode(source);
+        if (id === latestRun.current && edits === codeEdits.current)
+          setCode(source);
       }
       if (!source.trim()) throw new Error('Paste an XState machine first.');
       setStatus({
@@ -225,7 +233,7 @@ export function Checker() {
             <textarea
               id="check-code"
               value={code}
-              onChange={(event) => setCode(event.target.value)}
+              onChange={(event) => editCode(event.target.value)}
               readOnly={!hydrated}
               spellCheck={false}
               wrap="off"
@@ -270,7 +278,7 @@ export function Checker() {
           {tab === 'code' && code !== EXAMPLE_MACHINE && (
             <button
               type="button"
-              onClick={() => setCode(EXAMPLE_MACHINE)}
+              onClick={() => editCode(EXAMPLE_MACHINE)}
               className="text-[14px] font-medium text-[var(--sp-muted)] underline-offset-4 hover:text-[var(--sp-fg)] hover:underline"
             >
               Use the example
