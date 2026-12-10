@@ -79,7 +79,7 @@ export function Loop() {
           to get behavior summaries and diagrams on pull requests that change XState machines.
           Private repositories require a linked Pro or Team plan.
           Run <code className="sp-mono">npx statelyai review --base origin/main</code>{' '}
-          to compare your current commit with the main branch.
+          to review changes since your branch diverged from main.
         </p>
       </div>
     </Section>
