@@ -75,7 +75,11 @@ export function Loop() {
           <EdgeLayer edges={zigzag} className="hidden lg:block" />
         </div>
         <p className="px-4 sm:px-6 pb-6 max-w-[48rem] text-[15px] leading-relaxed text-[var(--sp-muted)]">
-          Runs over MCP, with the CLI for scan, push, pull, and diff. The editor is optional, and so is XState in your code.
+          <TextLink href="https://github.com/apps/statelyai">Install the Stately GitHub App</TextLink>{' '}
+          to get behavior summaries and diagrams on pull requests that change XState machines.
+          Private repositories require a linked Pro or Team plan.
+          Run <code className="sp-mono">npx statelyai review --base origin/main</code>{' '}
+          to review changes since your branch diverged from main.
         </p>
       </div>
     </Section>

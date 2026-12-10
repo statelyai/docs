@@ -151,7 +151,7 @@ export function System() {
           <Region
             first
             title="Architecture"
-            body="Map how services, actors, and machines connect. Import Structurizr JSON, D2, or Mermaid, including Mermaid C4 diagrams."
+            body="Add components and connect them in a project diagram. Import Mermaid, D2, Structurizr JSON or DSL, and C4-PlantUML. Export as Mermaid C4, Structurizr DSL, or C4-PlantUML."
             href="/docs/studio"
             link="The editor"
           >
