@@ -87,8 +87,12 @@ export default function PricingPage() {
                   },
                   {
                     text: 'Codebase sync',
-                    subtext: 'via GitHub, the CLI, SDK, or MCP server',
-                    href: '/docs/import-from-github',
+                    subtext: 'via the CLI, SDK, or MCP server',
+                    href: '/docs/packages/cli',
+                  },
+                  {
+                    text: 'Pull request reviews on private repos',
+                    href: '/docs/import-from-github#review-pull-requests',
                   },
                   {
                     text: 'Generate test paths from your machines',

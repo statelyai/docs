@@ -78,8 +78,6 @@ export function Loop() {
           <TextLink href="https://github.com/apps/statelyai">Install the Stately GitHub App</TextLink>{' '}
           to get behavior summaries and diagrams on pull requests that change XState machines.
           Private repositories require a linked Pro or Team plan.
-          Run <code className="sp-mono">npx statelyai review --base origin/main</code>{' '}
-          to review changes since your branch diverged from main.
         </p>
       </div>
     </Section>

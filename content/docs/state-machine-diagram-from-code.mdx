@@ -82,15 +82,9 @@ Save the machine to a project, then:
 
 ## Keep the diagram current on every pull request
 
-A diagram is only useful while it matches the code. With a Stately Pro or Team plan, `statelyai review` comments on each pull request that changes a machine. The comment lists the added, removed and changed states and transitions, any new behavior findings, a diagram of the machine after the change, and a link to an interactive diff of the two revisions.
+A diagram is only useful while it matches the code. [Install the StatelyAI GitHub App](https://github.com/apps/statelyai) on your repository, and it comments on each pull request that changes a machine. The comment lists the added, removed and changed states and transitions, any new behavior findings, before and after diagrams, and a link to an interactive diff of the two revisions. Public repositories are free; private repositories need a Pro or Team plan.
 
-```bash
-npx statelyai review --base origin/main
-```
-
-Add the GitHub workflow from the [`statelyai review` reference](/docs/packages/cli#review) to post the comment on every push.
-
-`statelyai review` reads XState machines that are checked in to the repository. A lifecycle inferred from status writes, like the order example above, is not re-inferred on each pull request. Import it again when that code changes, or check the machine in as XState so every pull request reviews it.
+The app reviews XState machines that are checked in to the repository. A lifecycle inferred from status writes, like the order example above, is not re-inferred on each pull request. Import it again when that code changes, or check the machine in as XState so every pull request reviews it.
 
 ## Static diagrams compared with Stately
 
