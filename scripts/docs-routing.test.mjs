@@ -7,12 +7,16 @@ import {
   unstable_doesMiddlewareMatch as matches,
   unstable_getResponseFromNextConfig as route,
 } from 'next/experimental/testing/server.js';
+import { MARKDOWN_ACCEPT } from '../lib/discovery-links.mjs';
 import nextConfig from '../next.config.mjs';
 import { config, proxy } from '../proxy.ts';
 
 const url = 'https://stately.ai/docs/statecharts';
+const sitemapLink = /<https:\/\/stately\.ai\/sitemap\.xml>; rel="sitemap"/;
+const llmsLink = /<https:\/\/stately\.ai\/llms\.txt>; rel="describedby"/;
 
 test('ordinary page loads and route prefetches skip the proxy', () => {
+  assert.equal(config.matcher[0].has[0].value, MARKDOWN_ACCEPT);
   for (const accept of [
     'text/html',
     'text/x-component',
@@ -37,7 +41,7 @@ test('ordinary page loads and route prefetches skip the proxy', () => {
   }
 });
 
-test('docs still negotiate Markdown using Accept quality values', () => {
+test('docs still negotiate Markdown using Accept quality values', async () => {
   for (const [accept, markdown] of [
     ['text/markdown', true],
     ['text/plain', true],
@@ -54,15 +58,37 @@ test('docs still negotiate Markdown using Accept quality values', () => {
       markdown ? 'https://stately.ai/llms.mdx/statecharts' : null,
       accept,
     );
+    // Markdown keeps its canonical Link. HTML gets the discovery links.
+    const link = response.headers.get('link');
+    if (markdown) {
+      assert.equal(link, null, accept);
+    } else {
+      assert.match(link, sitemapLink, accept);
+      assert.match(link, llmsLink, accept);
+    }
+    const page = await route({ url, headers, nextConfig });
+    assert.equal(page.headers.has('link'), false, accept);
   }
 });
 
 test('static routing keeps discovery links on pages and rewrites .mdx', async () => {
-  for (const path of ['/', '/blog', '/docs/statecharts']) {
-    const response = await route({ url: new URL(path, url).href, nextConfig });
+  for (const [path, accept] of [
+    ['/', undefined],
+    ['/blog', undefined],
+    ['/docs', undefined],
+    ['/docs/statecharts', undefined],
+    ['/docs/statecharts', 'text/html'],
+    ['/', 'text/markdown'],
+    ['/docs', 'text/markdown'],
+  ]) {
+    const response = await route({
+      url: new URL(path, url).href,
+      headers: accept && { accept },
+      nextConfig,
+    });
     const link = response.headers.get('link');
-    assert.match(link, /<https:\/\/stately\.ai\/sitemap\.xml>; rel="sitemap"/);
-    assert.match(link, /<https:\/\/stately\.ai\/llms\.txt>; rel="describedby"/);
+    assert.match(link, sitemapLink, `${path} ${accept}`);
+    assert.match(link, llmsLink, `${path} ${accept}`);
   }
   const mdx = await route({ url: url + '.mdx', nextConfig });
   assert.equal(getRewrittenUrl(mdx), 'https://stately.ai/llms.mdx/statecharts');
