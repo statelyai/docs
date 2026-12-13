@@ -2,7 +2,7 @@
 // Site header for the (home) group: logo, links, theme toggle, account buttons.
 // Tokens come from the landing stylesheet (`.sp`), so it follows the theme.
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/SiteLink';
 import { usePathname } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import { Menu, Moon, Sun, X } from 'lucide-react';

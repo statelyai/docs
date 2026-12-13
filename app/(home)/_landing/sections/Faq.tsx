@@ -4,7 +4,7 @@
 import { NewTab, SCAN_CMD, breakable, clients } from '../lib';
 import { Pane, Section, SectionHeading } from '../shared';
 import { textLinkCls } from '../classes';
-import Link from 'next/link';
+import Link from '@/components/SiteLink';
 
 export const faqItems: { q: string; a: string }[] = [
   {

@@ -1,14 +1,7 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server.js';
 import { isMarkdownPreferred, rewritePath } from 'fumadocs-core/negotiation';
 
 const { rewrite: rewriteLLM } = rewritePath('/docs/*path', '/llms.mdx/*path');
-
-const SITE_URL = 'https://stately.ai';
-
-const LINK_HEADER = [
-  `<${SITE_URL}/sitemap.xml>; rel="sitemap"; type="application/xml"`,
-  `<${SITE_URL}/llms.txt>; rel="describedby"; type="text/plain"`,
-].join(', ');
 
 export function proxy(request: NextRequest) {
   if (isMarkdownPreferred(request)) {
@@ -18,13 +11,21 @@ export function proxy(request: NextRequest) {
     }
   }
 
-  const response = NextResponse.next();
-  response.headers.append('Link', LINK_HEADER);
-  return response;
+  return NextResponse.next();
 }
 
 export const config = {
   matcher: [
-    '/((?!api|_next/static|_next/image|favicon.ico|assets|.*\\..*).*)',
+    {
+      source: '/docs/((?!.*\\.).+)',
+      // Filter out HTML and RSC at the CDN. Fumadocs handles Accept weights.
+      has: [
+        {
+          type: 'header',
+          key: 'accept',
+          value: '.*[tT][eE][xX][tT]/(?:[mMpP]|[xX]-[mM]).*',
+        },
+      ],
+    },
   ],
 };

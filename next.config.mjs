@@ -4,6 +4,13 @@ import { getXStateV5Path, xstateV5Slugs } from './lib/xstate-v5-routes.mjs';
 
 const withMDX = createMDX();
 
+const SITE_URL = 'https://stately.ai';
+
+const LINK_HEADER = [
+  `<${SITE_URL}/sitemap.xml>; rel="sitemap"; type="application/xml"`,
+  `<${SITE_URL}/llms.txt>; rel="describedby"; type="text/plain"`,
+].join(', ');
+
 /** @type {import('next').NextConfig} */
 const config = {
   reactStrictMode: true,
@@ -24,6 +31,14 @@ const config = {
     ],
   },
   serverExternalPackages: ['typescript', 'twoslash'],
+  async headers() {
+    return [
+      {
+        source: '/((?!api|_next/static|_next/image|favicon.ico|assets|.*\\..*).*)',
+        headers: [{ key: 'Link', value: LINK_HEADER }],
+      },
+    ];
+  },
   async redirects() {
     return [
       {

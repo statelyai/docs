@@ -8,7 +8,7 @@ test('chat search uses the prebuilt docs index', async () => {
   assert.ok(
     results.some(
       (result) =>
-        result.url === '/docs/final-states' &&
+        result.url === '/docs/xstate/v5/final-states' &&
         'content' in result &&
         result.content.includes('completion or successful termination'),
     ),

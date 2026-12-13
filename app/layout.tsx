@@ -5,6 +5,7 @@ import type { Metadata } from 'next';
 import { SITE_DESCRIPTION, SITE_IMAGE, SITE_URL } from '@/lib/seo';
 import Script from 'next/script';
 import DocsSearchDialog from '@/components/search';
+import SiteLink from '@/components/SiteLink';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -43,6 +44,7 @@ export default function Layout({ children }: LayoutProps<'/'>) {
           />
         )}
         <RootProvider
+          components={{ Link: SiteLink }}
           theme={{ enabled: true }}
           search={{ SearchDialog: DocsSearchDialog }}
         >
