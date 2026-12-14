@@ -1,0 +1,43 @@
+[
+  {
+    "slug": "retry-delay",
+    "dir": "upload-retry",
+    "file": "upload.machine.ts",
+    "title": "Retry delay",
+    "request": "Wait two seconds before retrying a failed upload.",
+    "question": "After an upload fails, can the customer still cancel while the retry is waiting?",
+    "answer": "no",
+    "expected": "unexpected",
+    "headline": "The retry delay was added. Cancel stopped working during it.",
+    "explanation": "The new retrying state has no CANCEL transition. A customer who cancels during the two-second wait is ignored, and the upload starts again.",
+    "decision": "Should customers be able to cancel while a retry is waiting?",
+    "testName": "can cancel while a retry is waiting"
+  },
+  {
+    "slug": "pause-resume",
+    "dir": "upload-pause",
+    "file": "upload.machine.ts",
+    "title": "Pause and resume",
+    "request": "Let customers pause an upload and resume it later.",
+    "question": "Did anything change besides pausing and resuming?",
+    "answer": "no",
+    "expected": "matches",
+    "headline": "Only the requested change.",
+    "explanation": "Pausing and resuming work as requested, and every other path behaves as before. Nothing else needs a decision.",
+    "testName": "pauses an upload"
+  },
+  {
+    "slug": "shared-helper",
+    "dir": "sign-in-helper",
+    "file": "auth.machine.ts",
+    "title": "Shared helper",
+    "request": "Move sign-in completion into a shared helper. Behavior should not change.",
+    "question": "After a successful sign-in, does the user still go straight to home?",
+    "answer": "yes",
+    "expected": "unknown",
+    "headline": "Probably no change, but Stately can't prove it.",
+    "explanation": "Stately read completeAuth() as two guarded branches at each call site. Signing in reaches onboarding only if the branch guarded by 'signIn' === 'signUp' is forced to pass, and that comparison is never true. A test should settle it.",
+    "decision": "Run the test below before merging, or keep the targets inline.",
+    "testName": "goes home after signing in"
+  }
+]

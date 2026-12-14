@@ -1,0 +1,5189 @@
+{
+  "limits": {
+    "depth": 6,
+    "steps": 500,
+    "examples": 12
+  },
+  "examples": [
+    {
+      "slug": "retry-delay",
+      "file": "upload.machine.ts",
+      "title": "Retry delay",
+      "request": "Wait two seconds before retrying a failed upload.",
+      "question": "After an upload fails, can the customer still cancel while the retry is waiting?",
+      "answer": "no",
+      "expected": "unexpected",
+      "headline": "The retry delay was added. Cancel stopped working during it.",
+      "explanation": "The new retrying state has no CANCEL transition. A customer who cancels during the two-second wait is ignored, and the upload starts again.",
+      "decision": "Should customers be able to cancel while a retry is waiting?",
+      "verdict": "unexpected",
+      "sources": {
+        "before": "import { setup } from 'xstate';\n\nexport const uploadMachine = setup({}).createMachine({\n  id: 'upload',\n  initial: 'idle',\n  states: {\n    idle: {\n      on: { SUBMIT: 'uploading' },\n    },\n    uploading: {\n      on: {\n        SUCCESS: 'done',\n        FAIL: 'failed',\n        CANCEL: 'cancelled',\n      },\n    },\n    failed: {\n      on: {\n        RETRY: 'uploading',\n        CANCEL: 'cancelled',\n      },\n    },\n    done: { type: 'final' },\n    cancelled: { type: 'final' },\n  },\n});\n",
+        "requested": "import { setup } from 'xstate';\n\nexport const uploadMachine = setup({}).createMachine({\n  id: 'upload',\n  initial: 'idle',\n  states: {\n    idle: {\n      on: { SUBMIT: 'uploading' },\n    },\n    uploading: {\n      on: {\n        SUCCESS: 'done',\n        FAIL: 'failed',\n        CANCEL: 'cancelled',\n      },\n    },\n    failed: {\n      on: {\n        RETRY: 'retrying',\n        CANCEL: 'cancelled',\n      },\n    },\n    retrying: {\n      after: { 2000: 'uploading' },\n      on: { CANCEL: 'cancelled' },\n    },\n    done: { type: 'final' },\n    cancelled: { type: 'final' },\n  },\n});\n",
+        "after": "import { setup } from 'xstate';\n\nexport const uploadMachine = setup({}).createMachine({\n  id: 'upload',\n  initial: 'idle',\n  states: {\n    idle: {\n      on: { SUBMIT: 'uploading' },\n    },\n    uploading: {\n      on: {\n        SUCCESS: 'done',\n        FAIL: 'failed',\n        CANCEL: 'cancelled',\n      },\n    },\n    failed: {\n      on: {\n        RETRY: 'retrying',\n        CANCEL: 'cancelled',\n      },\n    },\n    retrying: {\n      // Wait before trying the upload again.\n      after: { 2000: 'uploading' },\n    },\n    done: { type: 'final' },\n    cancelled: { type: 'final' },\n  },\n});\n"
+      },
+      "diff": [
+        {
+          "oldStart": 17,
+          "newStart": 17,
+          "lines": [
+            {
+              "kind": "same",
+              "text": "    failed: {",
+              "old": 17,
+              "new": 17
+            },
+            {
+              "kind": "same",
+              "text": "      on: {",
+              "old": 18,
+              "new": 18
+            },
+            {
+              "kind": "del",
+              "text": "        RETRY: 'uploading',",
+              "old": 19,
+              "new": null
+            },
+            {
+              "kind": "add",
+              "text": "        RETRY: 'retrying',",
+              "old": null,
+              "new": 19
+            },
+            {
+              "kind": "same",
+              "text": "        CANCEL: 'cancelled',",
+              "old": 20,
+              "new": 20
+            },
+            {
+              "kind": "same",
+              "text": "      },",
+              "old": 21,
+              "new": 21
+            },
+            {
+              "kind": "same",
+              "text": "    },",
+              "old": 22,
+              "new": 22
+            },
+            {
+              "kind": "add",
+              "text": "    retrying: {",
+              "old": null,
+              "new": 23
+            },
+            {
+              "kind": "add",
+              "text": "      // Wait before trying the upload again.",
+              "old": null,
+              "new": 24
+            },
+            {
+              "kind": "add",
+              "text": "      after: { 2000: 'uploading' },",
+              "old": null,
+              "new": 25
+            },
+            {
+              "kind": "add",
+              "text": "    },",
+              "old": null,
+              "new": 26
+            },
+            {
+              "kind": "same",
+              "text": "    done: { type: 'final' },",
+              "old": 23,
+              "new": 27
+            },
+            {
+              "kind": "same",
+              "text": "    cancelled: { type: 'final' },",
+              "old": 24,
+              "new": 28
+            }
+          ]
+        }
+      ],
+      "graphs": {
+        "before": {
+          "type": "directed",
+          "initialNodeId": "upload",
+          "nodes": [
+            {
+              "type": "node",
+              "id": "upload",
+              "parentId": null,
+              "initialNodeId": "upload.idle",
+              "label": "upload",
+              "data": {
+                "nodeId": "upload",
+                "key": "upload",
+                "type": null,
+                "initialId": "upload.idle",
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "upload.idle",
+              "parentId": "upload",
+              "initialNodeId": null,
+              "label": "idle",
+              "data": {
+                "nodeId": null,
+                "key": "idle",
+                "type": null,
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "upload.uploading",
+              "parentId": "upload",
+              "initialNodeId": null,
+              "label": "uploading",
+              "data": {
+                "nodeId": null,
+                "key": "uploading",
+                "type": null,
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "upload.failed",
+              "parentId": "upload",
+              "initialNodeId": null,
+              "label": "failed",
+              "data": {
+                "nodeId": null,
+                "key": "failed",
+                "type": null,
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "upload.done",
+              "parentId": "upload",
+              "initialNodeId": null,
+              "label": "done",
+              "data": {
+                "nodeId": null,
+                "key": "done",
+                "type": "final",
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "upload.cancelled",
+              "parentId": "upload",
+              "initialNodeId": null,
+              "label": "cancelled",
+              "data": {
+                "nodeId": null,
+                "key": "cancelled",
+                "type": "final",
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            }
+          ],
+          "edges": [
+            {
+              "type": "edge",
+              "id": "upload.idle-SUBMIT-0",
+              "label": "SUBMIT",
+              "data": {
+                "guard": null,
+                "eventType": "SUBMIT",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.idle",
+              "targetId": "upload.uploading",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.uploading-SUCCESS-0",
+              "label": "SUCCESS",
+              "data": {
+                "guard": null,
+                "eventType": "SUCCESS",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.uploading",
+              "targetId": "upload.done",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.uploading-FAIL-0",
+              "label": "FAIL",
+              "data": {
+                "guard": null,
+                "eventType": "FAIL",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.uploading",
+              "targetId": "upload.failed",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.uploading-CANCEL-0",
+              "label": "CANCEL",
+              "data": {
+                "guard": null,
+                "eventType": "CANCEL",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.uploading",
+              "targetId": "upload.cancelled",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.failed-RETRY-0",
+              "label": "RETRY",
+              "data": {
+                "guard": null,
+                "eventType": "RETRY",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.failed",
+              "targetId": "upload.uploading",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.failed-CANCEL-0",
+              "label": "CANCEL",
+              "data": {
+                "guard": null,
+                "eventType": "CANCEL",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.failed",
+              "targetId": "upload.cancelled",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            }
+          ],
+          "annotations": [],
+          "id": "root",
+          "parentId": null,
+          "layout": null,
+          "data": {
+            "profile": "@statelyai/xstate@5.30.0",
+            "context": null,
+            "implementations": {
+              "actions": [],
+              "guards": [],
+              "actors": [],
+              "delays": [],
+              "tags": []
+            },
+            "schemas": {
+              "context": null,
+              "events": null,
+              "input": null,
+              "output": null
+            },
+            "layout": null
+          }
+        },
+        "requested": {
+          "type": "directed",
+          "initialNodeId": "upload",
+          "nodes": [
+            {
+              "type": "node",
+              "id": "upload",
+              "parentId": null,
+              "initialNodeId": "upload.idle",
+              "label": "upload",
+              "data": {
+                "nodeId": "upload",
+                "key": "upload",
+                "type": null,
+                "initialId": "upload.idle",
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "upload.idle",
+              "parentId": "upload",
+              "initialNodeId": null,
+              "label": "idle",
+              "data": {
+                "nodeId": null,
+                "key": "idle",
+                "type": null,
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "upload.uploading",
+              "parentId": "upload",
+              "initialNodeId": null,
+              "label": "uploading",
+              "data": {
+                "nodeId": null,
+                "key": "uploading",
+                "type": null,
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "upload.failed",
+              "parentId": "upload",
+              "initialNodeId": null,
+              "label": "failed",
+              "data": {
+                "nodeId": null,
+                "key": "failed",
+                "type": null,
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "upload.retrying",
+              "parentId": "upload",
+              "initialNodeId": null,
+              "label": "retrying",
+              "data": {
+                "nodeId": null,
+                "key": "retrying",
+                "type": null,
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "upload.done",
+              "parentId": "upload",
+              "initialNodeId": null,
+              "label": "done",
+              "data": {
+                "nodeId": null,
+                "key": "done",
+                "type": "final",
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "upload.cancelled",
+              "parentId": "upload",
+              "initialNodeId": null,
+              "label": "cancelled",
+              "data": {
+                "nodeId": null,
+                "key": "cancelled",
+                "type": "final",
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            }
+          ],
+          "edges": [
+            {
+              "type": "edge",
+              "id": "upload.idle-SUBMIT-0",
+              "label": "SUBMIT",
+              "data": {
+                "guard": null,
+                "eventType": "SUBMIT",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.idle",
+              "targetId": "upload.uploading",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.uploading-SUCCESS-0",
+              "label": "SUCCESS",
+              "data": {
+                "guard": null,
+                "eventType": "SUCCESS",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.uploading",
+              "targetId": "upload.done",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.uploading-FAIL-0",
+              "label": "FAIL",
+              "data": {
+                "guard": null,
+                "eventType": "FAIL",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.uploading",
+              "targetId": "upload.failed",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.uploading-CANCEL-0",
+              "label": "CANCEL",
+              "data": {
+                "guard": null,
+                "eventType": "CANCEL",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.uploading",
+              "targetId": "upload.cancelled",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.failed-RETRY-0",
+              "label": "RETRY",
+              "data": {
+                "guard": null,
+                "eventType": "RETRY",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.failed",
+              "targetId": "upload.retrying",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.failed-CANCEL-0",
+              "label": "CANCEL",
+              "data": {
+                "guard": null,
+                "eventType": "CANCEL",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.failed",
+              "targetId": "upload.cancelled",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.retrying-CANCEL-0",
+              "label": "CANCEL",
+              "data": {
+                "guard": null,
+                "eventType": "CANCEL",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.retrying",
+              "targetId": "upload.cancelled",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.retrying-xstate.after.2000.upload.retrying-0",
+              "label": "xstate.after.2000.upload.retrying",
+              "data": {
+                "guard": null,
+                "eventType": "xstate.after.2000.upload.retrying",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.retrying",
+              "targetId": "upload.uploading",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            }
+          ],
+          "annotations": [],
+          "id": "root",
+          "parentId": null,
+          "layout": null,
+          "data": {
+            "profile": "@statelyai/xstate@5.30.0",
+            "context": null,
+            "implementations": {
+              "actions": [],
+              "guards": [],
+              "actors": [],
+              "delays": [],
+              "tags": []
+            },
+            "schemas": {
+              "context": null,
+              "events": null,
+              "input": null,
+              "output": null
+            },
+            "layout": null
+          }
+        },
+        "after": {
+          "type": "directed",
+          "initialNodeId": "upload",
+          "nodes": [
+            {
+              "type": "node",
+              "id": "upload",
+              "parentId": null,
+              "initialNodeId": "upload.idle",
+              "label": "upload",
+              "data": {
+                "nodeId": "upload",
+                "key": "upload",
+                "type": null,
+                "initialId": "upload.idle",
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "upload.idle",
+              "parentId": "upload",
+              "initialNodeId": null,
+              "label": "idle",
+              "data": {
+                "nodeId": null,
+                "key": "idle",
+                "type": null,
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "upload.uploading",
+              "parentId": "upload",
+              "initialNodeId": null,
+              "label": "uploading",
+              "data": {
+                "nodeId": null,
+                "key": "uploading",
+                "type": null,
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "upload.failed",
+              "parentId": "upload",
+              "initialNodeId": null,
+              "label": "failed",
+              "data": {
+                "nodeId": null,
+                "key": "failed",
+                "type": null,
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "upload.retrying",
+              "parentId": "upload",
+              "initialNodeId": null,
+              "label": "retrying",
+              "data": {
+                "nodeId": null,
+                "key": "retrying",
+                "type": null,
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "upload.done",
+              "parentId": "upload",
+              "initialNodeId": null,
+              "label": "done",
+              "data": {
+                "nodeId": null,
+                "key": "done",
+                "type": "final",
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "upload.cancelled",
+              "parentId": "upload",
+              "initialNodeId": null,
+              "label": "cancelled",
+              "data": {
+                "nodeId": null,
+                "key": "cancelled",
+                "type": "final",
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            }
+          ],
+          "edges": [
+            {
+              "type": "edge",
+              "id": "upload.idle-SUBMIT-0",
+              "label": "SUBMIT",
+              "data": {
+                "guard": null,
+                "eventType": "SUBMIT",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.idle",
+              "targetId": "upload.uploading",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.uploading-SUCCESS-0",
+              "label": "SUCCESS",
+              "data": {
+                "guard": null,
+                "eventType": "SUCCESS",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.uploading",
+              "targetId": "upload.done",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.uploading-FAIL-0",
+              "label": "FAIL",
+              "data": {
+                "guard": null,
+                "eventType": "FAIL",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.uploading",
+              "targetId": "upload.failed",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.uploading-CANCEL-0",
+              "label": "CANCEL",
+              "data": {
+                "guard": null,
+                "eventType": "CANCEL",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.uploading",
+              "targetId": "upload.cancelled",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.failed-RETRY-0",
+              "label": "RETRY",
+              "data": {
+                "guard": null,
+                "eventType": "RETRY",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.failed",
+              "targetId": "upload.retrying",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.failed-CANCEL-0",
+              "label": "CANCEL",
+              "data": {
+                "guard": null,
+                "eventType": "CANCEL",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.failed",
+              "targetId": "upload.cancelled",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.retrying-xstate.after.2000.upload.retrying-0",
+              "label": "xstate.after.2000.upload.retrying",
+              "data": {
+                "guard": null,
+                "eventType": "xstate.after.2000.upload.retrying",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.retrying",
+              "targetId": "upload.uploading",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            }
+          ],
+          "annotations": [],
+          "id": "root",
+          "parentId": null,
+          "layout": null,
+          "data": {
+            "profile": "@statelyai/xstate@5.30.0",
+            "context": null,
+            "implementations": {
+              "actions": [],
+              "guards": [],
+              "actors": [],
+              "delays": [],
+              "tags": []
+            },
+            "schemas": {
+              "context": null,
+              "events": null,
+              "input": null,
+              "output": null
+            },
+            "layout": null
+          }
+        }
+      },
+      "inferredProfiles": [
+        "@statelyai/xstate@5.30.0",
+        "@statelyai/xstate@5.30.0",
+        "@statelyai/xstate@5.30.0"
+      ],
+      "changed": {
+        "status": "finished",
+        "checked": 7,
+        "paths": [
+          [
+            {
+              "event": null,
+              "delay": null,
+              "forcedGuard": null,
+              "left": {
+                "value": "idle",
+                "states": [
+                  "idle"
+                ],
+                "status": "active",
+                "highlights": [
+                  "upload.idle"
+                ]
+              },
+              "right": {
+                "value": "idle",
+                "states": [
+                  "idle"
+                ],
+                "status": "active",
+                "highlights": [
+                  "upload.idle"
+                ]
+              },
+              "changes": []
+            },
+            {
+              "event": "SUBMIT",
+              "delay": null,
+              "forcedGuard": null,
+              "left": {
+                "value": "uploading",
+                "states": [
+                  "uploading"
+                ],
+                "status": "active",
+                "highlights": [
+                  "upload.uploading",
+                  "upload.idle-SUBMIT-0"
+                ]
+              },
+              "right": {
+                "value": "uploading",
+                "states": [
+                  "uploading"
+                ],
+                "status": "active",
+                "highlights": [
+                  "upload.uploading",
+                  "upload.idle-SUBMIT-0"
+                ]
+              },
+              "changes": []
+            },
+            {
+              "event": "FAIL",
+              "delay": null,
+              "forcedGuard": null,
+              "left": {
+                "value": "failed",
+                "states": [
+                  "failed"
+                ],
+                "status": "active",
+                "highlights": [
+                  "upload.failed",
+                  "upload.uploading-FAIL-0"
+                ]
+              },
+              "right": {
+                "value": "failed",
+                "states": [
+                  "failed"
+                ],
+                "status": "active",
+                "highlights": [
+                  "upload.failed",
+                  "upload.uploading-FAIL-0"
+                ]
+              },
+              "changes": []
+            },
+            {
+              "event": "RETRY",
+              "delay": null,
+              "forcedGuard": null,
+              "left": {
+                "value": "uploading",
+                "states": [
+                  "uploading"
+                ],
+                "status": "active",
+                "highlights": [
+                  "upload.uploading",
+                  "upload.failed-RETRY-0"
+                ]
+              },
+              "right": {
+                "value": "retrying",
+                "states": [
+                  "retrying"
+                ],
+                "status": "active",
+                "highlights": [
+                  "upload.retrying",
+                  "upload.failed-RETRY-0"
+                ]
+              },
+              "changes": [
+                "State"
+              ]
+            }
+          ]
+        ]
+      },
+      "requested": {
+        "status": "finished",
+        "checked": 7,
+        "paths": [
+          [
+            {
+              "event": null,
+              "delay": null,
+              "forcedGuard": null,
+              "left": {
+                "value": "idle",
+                "states": [
+                  "idle"
+                ],
+                "status": "active",
+                "highlights": [
+                  "upload.idle"
+                ]
+              },
+              "right": {
+                "value": "idle",
+                "states": [
+                  "idle"
+                ],
+                "status": "active",
+                "highlights": [
+                  "upload.idle"
+                ]
+              },
+              "changes": []
+            },
+            {
+              "event": "SUBMIT",
+              "delay": null,
+              "forcedGuard": null,
+              "left": {
+                "value": "uploading",
+                "states": [
+                  "uploading"
+                ],
+                "status": "active",
+                "highlights": [
+                  "upload.uploading",
+                  "upload.idle-SUBMIT-0"
+                ]
+              },
+              "right": {
+                "value": "uploading",
+                "states": [
+                  "uploading"
+                ],
+                "status": "active",
+                "highlights": [
+                  "upload.uploading",
+                  "upload.idle-SUBMIT-0"
+                ]
+              },
+              "changes": []
+            },
+            {
+              "event": "FAIL",
+              "delay": null,
+              "forcedGuard": null,
+              "left": {
+                "value": "failed",
+                "states": [
+                  "failed"
+                ],
+                "status": "active",
+                "highlights": [
+                  "upload.failed",
+                  "upload.uploading-FAIL-0"
+                ]
+              },
+              "right": {
+                "value": "failed",
+                "states": [
+                  "failed"
+                ],
+                "status": "active",
+                "highlights": [
+                  "upload.failed",
+                  "upload.uploading-FAIL-0"
+                ]
+              },
+              "changes": []
+            },
+            {
+              "event": "RETRY",
+              "delay": null,
+              "forcedGuard": null,
+              "left": {
+                "value": "uploading",
+                "states": [
+                  "uploading"
+                ],
+                "status": "active",
+                "highlights": [
+                  "upload.uploading",
+                  "upload.failed-RETRY-0"
+                ]
+              },
+              "right": {
+                "value": "retrying",
+                "states": [
+                  "retrying"
+                ],
+                "status": "active",
+                "highlights": [
+                  "upload.retrying",
+                  "upload.failed-RETRY-0"
+                ]
+              },
+              "changes": [
+                "State"
+              ]
+            }
+          ]
+        ]
+      },
+      "unexpected": {
+        "status": "finished",
+        "checked": 9,
+        "paths": [
+          [
+            {
+              "event": null,
+              "delay": null,
+              "forcedGuard": null,
+              "left": {
+                "value": "idle",
+                "states": [
+                  "idle"
+                ],
+                "status": "active",
+                "highlights": [
+                  "upload.idle"
+                ]
+              },
+              "right": {
+                "value": "idle",
+                "states": [
+                  "idle"
+                ],
+                "status": "active",
+                "highlights": [
+                  "upload.idle"
+                ]
+              },
+              "changes": []
+            },
+            {
+              "event": "SUBMIT",
+              "delay": null,
+              "forcedGuard": null,
+              "left": {
+                "value": "uploading",
+                "states": [
+                  "uploading"
+                ],
+                "status": "active",
+                "highlights": [
+                  "upload.uploading",
+                  "upload.idle-SUBMIT-0"
+                ]
+              },
+              "right": {
+                "value": "uploading",
+                "states": [
+                  "uploading"
+                ],
+                "status": "active",
+                "highlights": [
+                  "upload.uploading",
+                  "upload.idle-SUBMIT-0"
+                ]
+              },
+              "changes": []
+            },
+            {
+              "event": "FAIL",
+              "delay": null,
+              "forcedGuard": null,
+              "left": {
+                "value": "failed",
+                "states": [
+                  "failed"
+                ],
+                "status": "active",
+                "highlights": [
+                  "upload.failed",
+                  "upload.uploading-FAIL-0"
+                ]
+              },
+              "right": {
+                "value": "failed",
+                "states": [
+                  "failed"
+                ],
+                "status": "active",
+                "highlights": [
+                  "upload.failed",
+                  "upload.uploading-FAIL-0"
+                ]
+              },
+              "changes": []
+            },
+            {
+              "event": "RETRY",
+              "delay": null,
+              "forcedGuard": null,
+              "left": {
+                "value": "retrying",
+                "states": [
+                  "retrying"
+                ],
+                "status": "active",
+                "highlights": [
+                  "upload.retrying",
+                  "upload.failed-RETRY-0"
+                ]
+              },
+              "right": {
+                "value": "retrying",
+                "states": [
+                  "retrying"
+                ],
+                "status": "active",
+                "highlights": [
+                  "upload.retrying",
+                  "upload.failed-RETRY-0"
+                ]
+              },
+              "changes": []
+            },
+            {
+              "event": "CANCEL",
+              "delay": null,
+              "forcedGuard": null,
+              "left": {
+                "value": "cancelled",
+                "states": [
+                  "cancelled"
+                ],
+                "status": "done",
+                "highlights": [
+                  "upload.cancelled",
+                  "upload.retrying-CANCEL-0"
+                ]
+              },
+              "right": {
+                "value": "retrying",
+                "states": [
+                  "retrying"
+                ],
+                "status": "active",
+                "highlights": [
+                  "upload.retrying"
+                ]
+              },
+              "changes": [
+                "State"
+              ]
+            }
+          ]
+        ]
+      },
+      "walk": {
+        "left": "requested",
+        "right": "after",
+        "steps": [
+          {
+            "event": null,
+            "delay": null,
+            "forcedGuard": null,
+            "left": {
+              "value": "idle",
+              "states": [
+                "idle"
+              ],
+              "status": "active",
+              "highlights": [
+                "upload.idle"
+              ]
+            },
+            "right": {
+              "value": "idle",
+              "states": [
+                "idle"
+              ],
+              "status": "active",
+              "highlights": [
+                "upload.idle"
+              ]
+            },
+            "changes": []
+          },
+          {
+            "event": "SUBMIT",
+            "delay": null,
+            "forcedGuard": null,
+            "left": {
+              "value": "uploading",
+              "states": [
+                "uploading"
+              ],
+              "status": "active",
+              "highlights": [
+                "upload.uploading",
+                "upload.idle-SUBMIT-0"
+              ]
+            },
+            "right": {
+              "value": "uploading",
+              "states": [
+                "uploading"
+              ],
+              "status": "active",
+              "highlights": [
+                "upload.uploading",
+                "upload.idle-SUBMIT-0"
+              ]
+            },
+            "changes": []
+          },
+          {
+            "event": "FAIL",
+            "delay": null,
+            "forcedGuard": null,
+            "left": {
+              "value": "failed",
+              "states": [
+                "failed"
+              ],
+              "status": "active",
+              "highlights": [
+                "upload.failed",
+                "upload.uploading-FAIL-0"
+              ]
+            },
+            "right": {
+              "value": "failed",
+              "states": [
+                "failed"
+              ],
+              "status": "active",
+              "highlights": [
+                "upload.failed",
+                "upload.uploading-FAIL-0"
+              ]
+            },
+            "changes": []
+          },
+          {
+            "event": "RETRY",
+            "delay": null,
+            "forcedGuard": null,
+            "left": {
+              "value": "retrying",
+              "states": [
+                "retrying"
+              ],
+              "status": "active",
+              "highlights": [
+                "upload.retrying",
+                "upload.failed-RETRY-0"
+              ]
+            },
+            "right": {
+              "value": "retrying",
+              "states": [
+                "retrying"
+              ],
+              "status": "active",
+              "highlights": [
+                "upload.retrying",
+                "upload.failed-RETRY-0"
+              ]
+            },
+            "changes": []
+          },
+          {
+            "event": "CANCEL",
+            "delay": null,
+            "forcedGuard": null,
+            "left": {
+              "value": "cancelled",
+              "states": [
+                "cancelled"
+              ],
+              "status": "done",
+              "highlights": [
+                "upload.cancelled",
+                "upload.retrying-CANCEL-0"
+              ]
+            },
+            "right": {
+              "value": "retrying",
+              "states": [
+                "retrying"
+              ],
+              "status": "active",
+              "highlights": [
+                "upload.retrying"
+              ]
+            },
+            "changes": [
+              "State"
+            ]
+          }
+        ]
+      },
+      "testCase": "import { expect, test } from 'vitest';\nimport { createActor } from 'xstate';\nimport { uploadMachine } from './upload.machine';\n\ntest('can cancel while a retry is waiting', () => {\n  const actor = createActor(uploadMachine).start();\n  actor.send({ type: 'SUBMIT' });\n  actor.send({ type: 'FAIL' });\n  actor.send({ type: 'RETRY' });\n  actor.send({ type: 'CANCEL' });\n  expect(actor.getSnapshot().value).toEqual('cancelled');\n});\n",
+      "limits": {
+        "depth": 6,
+        "steps": 500,
+        "examples": 12
+      }
+    },
+    {
+      "slug": "pause-resume",
+      "file": "upload.machine.ts",
+      "title": "Pause and resume",
+      "request": "Let customers pause an upload and resume it later.",
+      "question": "Did anything change besides pausing and resuming?",
+      "answer": "no",
+      "expected": "matches",
+      "headline": "Only the requested change.",
+      "explanation": "Pausing and resuming work as requested, and every other path behaves as before. Nothing else needs a decision.",
+      "decision": null,
+      "verdict": "matches",
+      "sources": {
+        "before": "import { setup } from 'xstate';\n\nexport const uploadMachine = setup({}).createMachine({\n  id: 'upload',\n  initial: 'idle',\n  states: {\n    idle: {\n      on: { SUBMIT: 'uploading' },\n    },\n    uploading: {\n      on: {\n        SUCCESS: 'done',\n        FAIL: 'failed',\n        CANCEL: 'cancelled',\n      },\n    },\n    failed: {\n      on: {\n        RETRY: 'uploading',\n        CANCEL: 'cancelled',\n      },\n    },\n    done: { type: 'final' },\n    cancelled: { type: 'final' },\n  },\n});\n",
+        "requested": "import { setup } from 'xstate';\n\nexport const uploadMachine = setup({}).createMachine({\n  id: 'upload',\n  initial: 'idle',\n  states: {\n    idle: {\n      on: { SUBMIT: 'uploading' },\n    },\n    uploading: {\n      on: {\n        SUCCESS: 'done',\n        FAIL: 'failed',\n        PAUSE: 'paused',\n        CANCEL: 'cancelled',\n      },\n    },\n    paused: {\n      on: {\n        RESUME: 'uploading',\n        CANCEL: 'cancelled',\n      },\n    },\n    failed: {\n      on: {\n        RETRY: 'uploading',\n        CANCEL: 'cancelled',\n      },\n    },\n    done: { type: 'final' },\n    cancelled: { type: 'final' },\n  },\n});\n",
+        "after": "import { setup } from 'xstate';\n\nexport const uploadMachine = setup({}).createMachine({\n  id: 'upload',\n  initial: 'idle',\n  states: {\n    idle: {\n      on: { SUBMIT: 'uploading' },\n    },\n    uploading: {\n      on: {\n        PAUSE: 'paused',\n        SUCCESS: 'done',\n        FAIL: 'failed',\n        CANCEL: 'cancelled',\n      },\n    },\n    failed: {\n      on: {\n        RETRY: 'uploading',\n        CANCEL: 'cancelled',\n      },\n    },\n    paused: {\n      on: {\n        CANCEL: 'cancelled',\n        RESUME: 'uploading',\n      },\n    },\n    done: { type: 'final' },\n    cancelled: { type: 'final' },\n  },\n});\n"
+      },
+      "diff": [
+        {
+          "oldStart": 10,
+          "newStart": 10,
+          "lines": [
+            {
+              "kind": "same",
+              "text": "    uploading: {",
+              "old": 10,
+              "new": 10
+            },
+            {
+              "kind": "same",
+              "text": "      on: {",
+              "old": 11,
+              "new": 11
+            },
+            {
+              "kind": "add",
+              "text": "        PAUSE: 'paused',",
+              "old": null,
+              "new": 12
+            },
+            {
+              "kind": "same",
+              "text": "        SUCCESS: 'done',",
+              "old": 12,
+              "new": 13
+            },
+            {
+              "kind": "same",
+              "text": "        FAIL: 'failed',",
+              "old": 13,
+              "new": 14
+            }
+          ]
+        },
+        {
+          "oldStart": 21,
+          "newStart": 22,
+          "lines": [
+            {
+              "kind": "same",
+              "text": "      },",
+              "old": 21,
+              "new": 22
+            },
+            {
+              "kind": "same",
+              "text": "    },",
+              "old": 22,
+              "new": 23
+            },
+            {
+              "kind": "add",
+              "text": "    paused: {",
+              "old": null,
+              "new": 24
+            },
+            {
+              "kind": "add",
+              "text": "      on: {",
+              "old": null,
+              "new": 25
+            },
+            {
+              "kind": "add",
+              "text": "        CANCEL: 'cancelled',",
+              "old": null,
+              "new": 26
+            },
+            {
+              "kind": "add",
+              "text": "        RESUME: 'uploading',",
+              "old": null,
+              "new": 27
+            },
+            {
+              "kind": "add",
+              "text": "      },",
+              "old": null,
+              "new": 28
+            },
+            {
+              "kind": "add",
+              "text": "    },",
+              "old": null,
+              "new": 29
+            },
+            {
+              "kind": "same",
+              "text": "    done: { type: 'final' },",
+              "old": 23,
+              "new": 30
+            },
+            {
+              "kind": "same",
+              "text": "    cancelled: { type: 'final' },",
+              "old": 24,
+              "new": 31
+            }
+          ]
+        }
+      ],
+      "graphs": {
+        "before": {
+          "type": "directed",
+          "initialNodeId": "upload",
+          "nodes": [
+            {
+              "type": "node",
+              "id": "upload",
+              "parentId": null,
+              "initialNodeId": "upload.idle",
+              "label": "upload",
+              "data": {
+                "nodeId": "upload",
+                "key": "upload",
+                "type": null,
+                "initialId": "upload.idle",
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "upload.idle",
+              "parentId": "upload",
+              "initialNodeId": null,
+              "label": "idle",
+              "data": {
+                "nodeId": null,
+                "key": "idle",
+                "type": null,
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "upload.uploading",
+              "parentId": "upload",
+              "initialNodeId": null,
+              "label": "uploading",
+              "data": {
+                "nodeId": null,
+                "key": "uploading",
+                "type": null,
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "upload.failed",
+              "parentId": "upload",
+              "initialNodeId": null,
+              "label": "failed",
+              "data": {
+                "nodeId": null,
+                "key": "failed",
+                "type": null,
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "upload.done",
+              "parentId": "upload",
+              "initialNodeId": null,
+              "label": "done",
+              "data": {
+                "nodeId": null,
+                "key": "done",
+                "type": "final",
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "upload.cancelled",
+              "parentId": "upload",
+              "initialNodeId": null,
+              "label": "cancelled",
+              "data": {
+                "nodeId": null,
+                "key": "cancelled",
+                "type": "final",
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            }
+          ],
+          "edges": [
+            {
+              "type": "edge",
+              "id": "upload.idle-SUBMIT-0",
+              "label": "SUBMIT",
+              "data": {
+                "guard": null,
+                "eventType": "SUBMIT",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.idle",
+              "targetId": "upload.uploading",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.uploading-SUCCESS-0",
+              "label": "SUCCESS",
+              "data": {
+                "guard": null,
+                "eventType": "SUCCESS",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.uploading",
+              "targetId": "upload.done",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.uploading-FAIL-0",
+              "label": "FAIL",
+              "data": {
+                "guard": null,
+                "eventType": "FAIL",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.uploading",
+              "targetId": "upload.failed",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.uploading-CANCEL-0",
+              "label": "CANCEL",
+              "data": {
+                "guard": null,
+                "eventType": "CANCEL",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.uploading",
+              "targetId": "upload.cancelled",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.failed-RETRY-0",
+              "label": "RETRY",
+              "data": {
+                "guard": null,
+                "eventType": "RETRY",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.failed",
+              "targetId": "upload.uploading",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.failed-CANCEL-0",
+              "label": "CANCEL",
+              "data": {
+                "guard": null,
+                "eventType": "CANCEL",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.failed",
+              "targetId": "upload.cancelled",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            }
+          ],
+          "annotations": [],
+          "id": "root",
+          "parentId": null,
+          "layout": null,
+          "data": {
+            "profile": "@statelyai/xstate@5.30.0",
+            "context": null,
+            "implementations": {
+              "actions": [],
+              "guards": [],
+              "actors": [],
+              "delays": [],
+              "tags": []
+            },
+            "schemas": {
+              "context": null,
+              "events": null,
+              "input": null,
+              "output": null
+            },
+            "layout": null
+          }
+        },
+        "requested": {
+          "type": "directed",
+          "initialNodeId": "upload",
+          "nodes": [
+            {
+              "type": "node",
+              "id": "upload",
+              "parentId": null,
+              "initialNodeId": "upload.idle",
+              "label": "upload",
+              "data": {
+                "nodeId": "upload",
+                "key": "upload",
+                "type": null,
+                "initialId": "upload.idle",
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "upload.idle",
+              "parentId": "upload",
+              "initialNodeId": null,
+              "label": "idle",
+              "data": {
+                "nodeId": null,
+                "key": "idle",
+                "type": null,
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "upload.uploading",
+              "parentId": "upload",
+              "initialNodeId": null,
+              "label": "uploading",
+              "data": {
+                "nodeId": null,
+                "key": "uploading",
+                "type": null,
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "upload.paused",
+              "parentId": "upload",
+              "initialNodeId": null,
+              "label": "paused",
+              "data": {
+                "nodeId": null,
+                "key": "paused",
+                "type": null,
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "upload.failed",
+              "parentId": "upload",
+              "initialNodeId": null,
+              "label": "failed",
+              "data": {
+                "nodeId": null,
+                "key": "failed",
+                "type": null,
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "upload.done",
+              "parentId": "upload",
+              "initialNodeId": null,
+              "label": "done",
+              "data": {
+                "nodeId": null,
+                "key": "done",
+                "type": "final",
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "upload.cancelled",
+              "parentId": "upload",
+              "initialNodeId": null,
+              "label": "cancelled",
+              "data": {
+                "nodeId": null,
+                "key": "cancelled",
+                "type": "final",
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            }
+          ],
+          "edges": [
+            {
+              "type": "edge",
+              "id": "upload.idle-SUBMIT-0",
+              "label": "SUBMIT",
+              "data": {
+                "guard": null,
+                "eventType": "SUBMIT",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.idle",
+              "targetId": "upload.uploading",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.uploading-SUCCESS-0",
+              "label": "SUCCESS",
+              "data": {
+                "guard": null,
+                "eventType": "SUCCESS",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.uploading",
+              "targetId": "upload.done",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.uploading-FAIL-0",
+              "label": "FAIL",
+              "data": {
+                "guard": null,
+                "eventType": "FAIL",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.uploading",
+              "targetId": "upload.failed",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.uploading-PAUSE-0",
+              "label": "PAUSE",
+              "data": {
+                "guard": null,
+                "eventType": "PAUSE",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.uploading",
+              "targetId": "upload.paused",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.uploading-CANCEL-0",
+              "label": "CANCEL",
+              "data": {
+                "guard": null,
+                "eventType": "CANCEL",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.uploading",
+              "targetId": "upload.cancelled",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.paused-RESUME-0",
+              "label": "RESUME",
+              "data": {
+                "guard": null,
+                "eventType": "RESUME",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.paused",
+              "targetId": "upload.uploading",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.paused-CANCEL-0",
+              "label": "CANCEL",
+              "data": {
+                "guard": null,
+                "eventType": "CANCEL",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.paused",
+              "targetId": "upload.cancelled",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.failed-RETRY-0",
+              "label": "RETRY",
+              "data": {
+                "guard": null,
+                "eventType": "RETRY",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.failed",
+              "targetId": "upload.uploading",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.failed-CANCEL-0",
+              "label": "CANCEL",
+              "data": {
+                "guard": null,
+                "eventType": "CANCEL",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.failed",
+              "targetId": "upload.cancelled",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            }
+          ],
+          "annotations": [],
+          "id": "root",
+          "parentId": null,
+          "layout": null,
+          "data": {
+            "profile": "@statelyai/xstate@5.30.0",
+            "context": null,
+            "implementations": {
+              "actions": [],
+              "guards": [],
+              "actors": [],
+              "delays": [],
+              "tags": []
+            },
+            "schemas": {
+              "context": null,
+              "events": null,
+              "input": null,
+              "output": null
+            },
+            "layout": null
+          }
+        },
+        "after": {
+          "type": "directed",
+          "initialNodeId": "upload",
+          "nodes": [
+            {
+              "type": "node",
+              "id": "upload",
+              "parentId": null,
+              "initialNodeId": "upload.idle",
+              "label": "upload",
+              "data": {
+                "nodeId": "upload",
+                "key": "upload",
+                "type": null,
+                "initialId": "upload.idle",
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "upload.idle",
+              "parentId": "upload",
+              "initialNodeId": null,
+              "label": "idle",
+              "data": {
+                "nodeId": null,
+                "key": "idle",
+                "type": null,
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "upload.uploading",
+              "parentId": "upload",
+              "initialNodeId": null,
+              "label": "uploading",
+              "data": {
+                "nodeId": null,
+                "key": "uploading",
+                "type": null,
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "upload.failed",
+              "parentId": "upload",
+              "initialNodeId": null,
+              "label": "failed",
+              "data": {
+                "nodeId": null,
+                "key": "failed",
+                "type": null,
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "upload.paused",
+              "parentId": "upload",
+              "initialNodeId": null,
+              "label": "paused",
+              "data": {
+                "nodeId": null,
+                "key": "paused",
+                "type": null,
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "upload.done",
+              "parentId": "upload",
+              "initialNodeId": null,
+              "label": "done",
+              "data": {
+                "nodeId": null,
+                "key": "done",
+                "type": "final",
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "upload.cancelled",
+              "parentId": "upload",
+              "initialNodeId": null,
+              "label": "cancelled",
+              "data": {
+                "nodeId": null,
+                "key": "cancelled",
+                "type": "final",
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            }
+          ],
+          "edges": [
+            {
+              "type": "edge",
+              "id": "upload.idle-SUBMIT-0",
+              "label": "SUBMIT",
+              "data": {
+                "guard": null,
+                "eventType": "SUBMIT",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.idle",
+              "targetId": "upload.uploading",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.uploading-PAUSE-0",
+              "label": "PAUSE",
+              "data": {
+                "guard": null,
+                "eventType": "PAUSE",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.uploading",
+              "targetId": "upload.paused",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.uploading-SUCCESS-0",
+              "label": "SUCCESS",
+              "data": {
+                "guard": null,
+                "eventType": "SUCCESS",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.uploading",
+              "targetId": "upload.done",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.uploading-FAIL-0",
+              "label": "FAIL",
+              "data": {
+                "guard": null,
+                "eventType": "FAIL",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.uploading",
+              "targetId": "upload.failed",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.uploading-CANCEL-0",
+              "label": "CANCEL",
+              "data": {
+                "guard": null,
+                "eventType": "CANCEL",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.uploading",
+              "targetId": "upload.cancelled",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.failed-RETRY-0",
+              "label": "RETRY",
+              "data": {
+                "guard": null,
+                "eventType": "RETRY",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.failed",
+              "targetId": "upload.uploading",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.failed-CANCEL-0",
+              "label": "CANCEL",
+              "data": {
+                "guard": null,
+                "eventType": "CANCEL",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.failed",
+              "targetId": "upload.cancelled",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.paused-CANCEL-0",
+              "label": "CANCEL",
+              "data": {
+                "guard": null,
+                "eventType": "CANCEL",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.paused",
+              "targetId": "upload.cancelled",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "upload.paused-RESUME-0",
+              "label": "RESUME",
+              "data": {
+                "guard": null,
+                "eventType": "RESUME",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "upload.paused",
+              "targetId": "upload.uploading",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            }
+          ],
+          "annotations": [],
+          "id": "root",
+          "parentId": null,
+          "layout": null,
+          "data": {
+            "profile": "@statelyai/xstate@5.30.0",
+            "context": null,
+            "implementations": {
+              "actions": [],
+              "guards": [],
+              "actors": [],
+              "delays": [],
+              "tags": []
+            },
+            "schemas": {
+              "context": null,
+              "events": null,
+              "input": null,
+              "output": null
+            },
+            "layout": null
+          }
+        }
+      },
+      "inferredProfiles": [
+        "@statelyai/xstate@5.30.0",
+        "@statelyai/xstate@5.30.0",
+        "@statelyai/xstate@5.30.0"
+      ],
+      "changed": {
+        "status": "finished",
+        "checked": 8,
+        "paths": [
+          [
+            {
+              "event": null,
+              "delay": null,
+              "forcedGuard": null,
+              "left": {
+                "value": "idle",
+                "states": [
+                  "idle"
+                ],
+                "status": "active",
+                "highlights": [
+                  "upload.idle"
+                ]
+              },
+              "right": {
+                "value": "idle",
+                "states": [
+                  "idle"
+                ],
+                "status": "active",
+                "highlights": [
+                  "upload.idle"
+                ]
+              },
+              "changes": []
+            },
+            {
+              "event": "SUBMIT",
+              "delay": null,
+              "forcedGuard": null,
+              "left": {
+                "value": "uploading",
+                "states": [
+                  "uploading"
+                ],
+                "status": "active",
+                "highlights": [
+                  "upload.uploading",
+                  "upload.idle-SUBMIT-0"
+                ]
+              },
+              "right": {
+                "value": "uploading",
+                "states": [
+                  "uploading"
+                ],
+                "status": "active",
+                "highlights": [
+                  "upload.uploading",
+                  "upload.idle-SUBMIT-0"
+                ]
+              },
+              "changes": []
+            },
+            {
+              "event": "PAUSE",
+              "delay": null,
+              "forcedGuard": null,
+              "left": {
+                "value": "uploading",
+                "states": [
+                  "uploading"
+                ],
+                "status": "active",
+                "highlights": [
+                  "upload.uploading"
+                ]
+              },
+              "right": {
+                "value": "paused",
+                "states": [
+                  "paused"
+                ],
+                "status": "active",
+                "highlights": [
+                  "upload.paused",
+                  "upload.uploading-PAUSE-0"
+                ]
+              },
+              "changes": [
+                "State"
+              ]
+            }
+          ]
+        ]
+      },
+      "requested": {
+        "status": "finished",
+        "checked": 8,
+        "paths": [
+          [
+            {
+              "event": null,
+              "delay": null,
+              "forcedGuard": null,
+              "left": {
+                "value": "idle",
+                "states": [
+                  "idle"
+                ],
+                "status": "active",
+                "highlights": [
+                  "upload.idle"
+                ]
+              },
+              "right": {
+                "value": "idle",
+                "states": [
+                  "idle"
+                ],
+                "status": "active",
+                "highlights": [
+                  "upload.idle"
+                ]
+              },
+              "changes": []
+            },
+            {
+              "event": "SUBMIT",
+              "delay": null,
+              "forcedGuard": null,
+              "left": {
+                "value": "uploading",
+                "states": [
+                  "uploading"
+                ],
+                "status": "active",
+                "highlights": [
+                  "upload.uploading",
+                  "upload.idle-SUBMIT-0"
+                ]
+              },
+              "right": {
+                "value": "uploading",
+                "states": [
+                  "uploading"
+                ],
+                "status": "active",
+                "highlights": [
+                  "upload.uploading",
+                  "upload.idle-SUBMIT-0"
+                ]
+              },
+              "changes": []
+            },
+            {
+              "event": "PAUSE",
+              "delay": null,
+              "forcedGuard": null,
+              "left": {
+                "value": "uploading",
+                "states": [
+                  "uploading"
+                ],
+                "status": "active",
+                "highlights": [
+                  "upload.uploading"
+                ]
+              },
+              "right": {
+                "value": "paused",
+                "states": [
+                  "paused"
+                ],
+                "status": "active",
+                "highlights": [
+                  "upload.paused",
+                  "upload.uploading-PAUSE-0"
+                ]
+              },
+              "changes": [
+                "State"
+              ]
+            }
+          ]
+        ]
+      },
+      "unexpected": {
+        "status": "finished",
+        "checked": 10,
+        "paths": []
+      },
+      "walk": {
+        "left": "before",
+        "right": "after",
+        "steps": [
+          {
+            "event": null,
+            "delay": null,
+            "forcedGuard": null,
+            "left": {
+              "value": "idle",
+              "states": [
+                "idle"
+              ],
+              "status": "active",
+              "highlights": [
+                "upload.idle"
+              ]
+            },
+            "right": {
+              "value": "idle",
+              "states": [
+                "idle"
+              ],
+              "status": "active",
+              "highlights": [
+                "upload.idle"
+              ]
+            },
+            "changes": []
+          },
+          {
+            "event": "SUBMIT",
+            "delay": null,
+            "forcedGuard": null,
+            "left": {
+              "value": "uploading",
+              "states": [
+                "uploading"
+              ],
+              "status": "active",
+              "highlights": [
+                "upload.uploading",
+                "upload.idle-SUBMIT-0"
+              ]
+            },
+            "right": {
+              "value": "uploading",
+              "states": [
+                "uploading"
+              ],
+              "status": "active",
+              "highlights": [
+                "upload.uploading",
+                "upload.idle-SUBMIT-0"
+              ]
+            },
+            "changes": []
+          },
+          {
+            "event": "PAUSE",
+            "delay": null,
+            "forcedGuard": null,
+            "left": {
+              "value": "uploading",
+              "states": [
+                "uploading"
+              ],
+              "status": "active",
+              "highlights": [
+                "upload.uploading"
+              ]
+            },
+            "right": {
+              "value": "paused",
+              "states": [
+                "paused"
+              ],
+              "status": "active",
+              "highlights": [
+                "upload.paused",
+                "upload.uploading-PAUSE-0"
+              ]
+            },
+            "changes": [
+              "State"
+            ]
+          }
+        ]
+      },
+      "testCase": "import { expect, test } from 'vitest';\nimport { createActor } from 'xstate';\nimport { uploadMachine } from './upload.machine';\n\ntest('pauses an upload', () => {\n  const actor = createActor(uploadMachine).start();\n  actor.send({ type: 'SUBMIT' });\n  actor.send({ type: 'PAUSE' });\n  expect(actor.getSnapshot().value).toEqual('paused');\n});\n",
+      "limits": {
+        "depth": 6,
+        "steps": 500,
+        "examples": 12
+      }
+    },
+    {
+      "slug": "shared-helper",
+      "file": "auth.machine.ts",
+      "title": "Shared helper",
+      "request": "Move sign-in completion into a shared helper. Behavior should not change.",
+      "question": "After a successful sign-in, does the user still go straight to home?",
+      "answer": "yes",
+      "expected": "unknown",
+      "headline": "Probably no change, but Stately can't prove it.",
+      "explanation": "Stately read completeAuth() as two guarded branches at each call site. Signing in reaches onboarding only if the branch guarded by 'signIn' === 'signUp' is forced to pass, and that comparison is never true. A test should settle it.",
+      "decision": "Run the test below before merging, or keep the targets inline.",
+      "verdict": "unknown",
+      "sources": {
+        "before": "import { setup } from 'xstate';\n\nexport const authMachine = setup({}).createMachine({\n  id: 'auth',\n  initial: 'choosing',\n  states: {\n    choosing: {\n      on: {\n        SIGN_IN: 'signingIn',\n        SIGN_UP: 'signingUp',\n      },\n    },\n    signingIn: {\n      on: {\n        SUCCESS: 'home',\n        FAIL: 'choosing',\n      },\n    },\n    signingUp: {\n      on: {\n        SUCCESS: 'onboarding',\n        FAIL: 'choosing',\n      },\n    },\n    onboarding: {\n      on: { FINISH: 'home' },\n    },\n    home: { type: 'final' },\n  },\n});\n",
+        "requested": "import { setup } from 'xstate';\n\nexport const authMachine = setup({}).createMachine({\n  id: 'auth',\n  initial: 'choosing',\n  states: {\n    choosing: {\n      on: {\n        SIGN_IN: 'signingIn',\n        SIGN_UP: 'signingUp',\n      },\n    },\n    signingIn: {\n      on: {\n        SUCCESS: 'home',\n        FAIL: 'choosing',\n      },\n    },\n    signingUp: {\n      on: {\n        SUCCESS: 'onboarding',\n        FAIL: 'choosing',\n      },\n    },\n    onboarding: {\n      on: { FINISH: 'home' },\n    },\n    home: { type: 'final' },\n  },\n});\n",
+        "after": "import { setup } from 'xstate';\n\n// Shared by every sign-in method: where to go once it succeeds.\nfunction completeAuth(flow: 'signIn' | 'signUp') {\n  return { target: flow === 'signUp' ? 'onboarding' : 'home' };\n}\n\nexport const authMachine = setup({}).createMachine({\n  id: 'auth',\n  initial: 'choosing',\n  states: {\n    choosing: {\n      on: {\n        SIGN_IN: 'signingIn',\n        SIGN_UP: 'signingUp',\n      },\n    },\n    signingIn: {\n      on: {\n        SUCCESS: completeAuth('signIn'),\n        FAIL: 'choosing',\n      },\n    },\n    signingUp: {\n      on: {\n        SUCCESS: completeAuth('signUp'),\n        FAIL: 'choosing',\n      },\n    },\n    onboarding: {\n      on: { FINISH: 'home' },\n    },\n    home: { type: 'final' },\n  },\n});\n"
+      },
+      "diff": [
+        {
+          "oldStart": 1,
+          "newStart": 1,
+          "lines": [
+            {
+              "kind": "same",
+              "text": "import { setup } from 'xstate';",
+              "old": 1,
+              "new": 1
+            },
+            {
+              "kind": "same",
+              "text": "",
+              "old": 2,
+              "new": 2
+            },
+            {
+              "kind": "add",
+              "text": "// Shared by every sign-in method: where to go once it succeeds.",
+              "old": null,
+              "new": 3
+            },
+            {
+              "kind": "add",
+              "text": "function completeAuth(flow: 'signIn' | 'signUp') {",
+              "old": null,
+              "new": 4
+            },
+            {
+              "kind": "add",
+              "text": "  return { target: flow === 'signUp' ? 'onboarding' : 'home' };",
+              "old": null,
+              "new": 5
+            },
+            {
+              "kind": "add",
+              "text": "}",
+              "old": null,
+              "new": 6
+            },
+            {
+              "kind": "add",
+              "text": "",
+              "old": null,
+              "new": 7
+            },
+            {
+              "kind": "same",
+              "text": "export const authMachine = setup({}).createMachine({",
+              "old": 3,
+              "new": 8
+            },
+            {
+              "kind": "same",
+              "text": "  id: 'auth',",
+              "old": 4,
+              "new": 9
+            }
+          ]
+        },
+        {
+          "oldStart": 13,
+          "newStart": 18,
+          "lines": [
+            {
+              "kind": "same",
+              "text": "    signingIn: {",
+              "old": 13,
+              "new": 18
+            },
+            {
+              "kind": "same",
+              "text": "      on: {",
+              "old": 14,
+              "new": 19
+            },
+            {
+              "kind": "del",
+              "text": "        SUCCESS: 'home',",
+              "old": 15,
+              "new": null
+            },
+            {
+              "kind": "add",
+              "text": "        SUCCESS: completeAuth('signIn'),",
+              "old": null,
+              "new": 20
+            },
+            {
+              "kind": "same",
+              "text": "        FAIL: 'choosing',",
+              "old": 16,
+              "new": 21
+            },
+            {
+              "kind": "same",
+              "text": "      },",
+              "old": 17,
+              "new": 22
+            }
+          ]
+        },
+        {
+          "oldStart": 19,
+          "newStart": 24,
+          "lines": [
+            {
+              "kind": "same",
+              "text": "    signingUp: {",
+              "old": 19,
+              "new": 24
+            },
+            {
+              "kind": "same",
+              "text": "      on: {",
+              "old": 20,
+              "new": 25
+            },
+            {
+              "kind": "del",
+              "text": "        SUCCESS: 'onboarding',",
+              "old": 21,
+              "new": null
+            },
+            {
+              "kind": "add",
+              "text": "        SUCCESS: completeAuth('signUp'),",
+              "old": null,
+              "new": 26
+            },
+            {
+              "kind": "same",
+              "text": "        FAIL: 'choosing',",
+              "old": 22,
+              "new": 27
+            },
+            {
+              "kind": "same",
+              "text": "      },",
+              "old": 23,
+              "new": 28
+            }
+          ]
+        }
+      ],
+      "graphs": {
+        "before": {
+          "type": "directed",
+          "initialNodeId": "auth",
+          "nodes": [
+            {
+              "type": "node",
+              "id": "auth",
+              "parentId": null,
+              "initialNodeId": "auth.choosing",
+              "label": "auth",
+              "data": {
+                "nodeId": "auth",
+                "key": "auth",
+                "type": null,
+                "initialId": "auth.choosing",
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "auth.choosing",
+              "parentId": "auth",
+              "initialNodeId": null,
+              "label": "choosing",
+              "data": {
+                "nodeId": null,
+                "key": "choosing",
+                "type": null,
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "auth.signingIn",
+              "parentId": "auth",
+              "initialNodeId": null,
+              "label": "signingIn",
+              "data": {
+                "nodeId": null,
+                "key": "signingIn",
+                "type": null,
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "auth.signingUp",
+              "parentId": "auth",
+              "initialNodeId": null,
+              "label": "signingUp",
+              "data": {
+                "nodeId": null,
+                "key": "signingUp",
+                "type": null,
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "auth.onboarding",
+              "parentId": "auth",
+              "initialNodeId": null,
+              "label": "onboarding",
+              "data": {
+                "nodeId": null,
+                "key": "onboarding",
+                "type": null,
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "auth.home",
+              "parentId": "auth",
+              "initialNodeId": null,
+              "label": "home",
+              "data": {
+                "nodeId": null,
+                "key": "home",
+                "type": "final",
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            }
+          ],
+          "edges": [
+            {
+              "type": "edge",
+              "id": "auth.choosing-SIGN_IN-0",
+              "label": "SIGN_IN",
+              "data": {
+                "guard": null,
+                "eventType": "SIGN_IN",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "auth.choosing",
+              "targetId": "auth.signingIn",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "auth.choosing-SIGN_UP-0",
+              "label": "SIGN_UP",
+              "data": {
+                "guard": null,
+                "eventType": "SIGN_UP",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "auth.choosing",
+              "targetId": "auth.signingUp",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "auth.signingIn-SUCCESS-0",
+              "label": "SUCCESS",
+              "data": {
+                "guard": null,
+                "eventType": "SUCCESS",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "auth.signingIn",
+              "targetId": "auth.home",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "auth.signingIn-FAIL-0",
+              "label": "FAIL",
+              "data": {
+                "guard": null,
+                "eventType": "FAIL",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "auth.signingIn",
+              "targetId": "auth.choosing",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "auth.signingUp-SUCCESS-0",
+              "label": "SUCCESS",
+              "data": {
+                "guard": null,
+                "eventType": "SUCCESS",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "auth.signingUp",
+              "targetId": "auth.onboarding",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "auth.signingUp-FAIL-0",
+              "label": "FAIL",
+              "data": {
+                "guard": null,
+                "eventType": "FAIL",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "auth.signingUp",
+              "targetId": "auth.choosing",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "auth.onboarding-FINISH-0",
+              "label": "FINISH",
+              "data": {
+                "guard": null,
+                "eventType": "FINISH",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "auth.onboarding",
+              "targetId": "auth.home",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            }
+          ],
+          "annotations": [],
+          "id": "root",
+          "parentId": null,
+          "layout": null,
+          "data": {
+            "profile": "@statelyai/xstate@5.30.0",
+            "context": null,
+            "implementations": {
+              "actions": [],
+              "guards": [],
+              "actors": [],
+              "delays": [],
+              "tags": []
+            },
+            "schemas": {
+              "context": null,
+              "events": null,
+              "input": null,
+              "output": null
+            },
+            "layout": null
+          }
+        },
+        "requested": {
+          "type": "directed",
+          "initialNodeId": "auth",
+          "nodes": [
+            {
+              "type": "node",
+              "id": "auth",
+              "parentId": null,
+              "initialNodeId": "auth.choosing",
+              "label": "auth",
+              "data": {
+                "nodeId": "auth",
+                "key": "auth",
+                "type": null,
+                "initialId": "auth.choosing",
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "auth.choosing",
+              "parentId": "auth",
+              "initialNodeId": null,
+              "label": "choosing",
+              "data": {
+                "nodeId": null,
+                "key": "choosing",
+                "type": null,
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "auth.signingIn",
+              "parentId": "auth",
+              "initialNodeId": null,
+              "label": "signingIn",
+              "data": {
+                "nodeId": null,
+                "key": "signingIn",
+                "type": null,
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "auth.signingUp",
+              "parentId": "auth",
+              "initialNodeId": null,
+              "label": "signingUp",
+              "data": {
+                "nodeId": null,
+                "key": "signingUp",
+                "type": null,
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "auth.onboarding",
+              "parentId": "auth",
+              "initialNodeId": null,
+              "label": "onboarding",
+              "data": {
+                "nodeId": null,
+                "key": "onboarding",
+                "type": null,
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "auth.home",
+              "parentId": "auth",
+              "initialNodeId": null,
+              "label": "home",
+              "data": {
+                "nodeId": null,
+                "key": "home",
+                "type": "final",
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "meta": {},
+                "tags": [],
+                "invokes": []
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            }
+          ],
+          "edges": [
+            {
+              "type": "edge",
+              "id": "auth.choosing-SIGN_IN-0",
+              "label": "SIGN_IN",
+              "data": {
+                "guard": null,
+                "eventType": "SIGN_IN",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "auth.choosing",
+              "targetId": "auth.signingIn",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "auth.choosing-SIGN_UP-0",
+              "label": "SIGN_UP",
+              "data": {
+                "guard": null,
+                "eventType": "SIGN_UP",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "auth.choosing",
+              "targetId": "auth.signingUp",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "auth.signingIn-SUCCESS-0",
+              "label": "SUCCESS",
+              "data": {
+                "guard": null,
+                "eventType": "SUCCESS",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "auth.signingIn",
+              "targetId": "auth.home",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "auth.signingIn-FAIL-0",
+              "label": "FAIL",
+              "data": {
+                "guard": null,
+                "eventType": "FAIL",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "auth.signingIn",
+              "targetId": "auth.choosing",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "auth.signingUp-SUCCESS-0",
+              "label": "SUCCESS",
+              "data": {
+                "guard": null,
+                "eventType": "SUCCESS",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "auth.signingUp",
+              "targetId": "auth.onboarding",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "auth.signingUp-FAIL-0",
+              "label": "FAIL",
+              "data": {
+                "guard": null,
+                "eventType": "FAIL",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "auth.signingUp",
+              "targetId": "auth.choosing",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "auth.onboarding-FINISH-0",
+              "label": "FINISH",
+              "data": {
+                "guard": null,
+                "eventType": "FINISH",
+                "transitionType": "normal",
+                "description": null,
+                "actions": [],
+                "meta": null
+              },
+              "sourceId": "auth.onboarding",
+              "targetId": "auth.home",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            }
+          ],
+          "annotations": [],
+          "id": "root",
+          "parentId": null,
+          "layout": null,
+          "data": {
+            "profile": "@statelyai/xstate@5.30.0",
+            "context": null,
+            "implementations": {
+              "actions": [],
+              "guards": [],
+              "actors": [],
+              "delays": [],
+              "tags": []
+            },
+            "schemas": {
+              "context": null,
+              "events": null,
+              "input": null,
+              "output": null
+            },
+            "layout": null
+          }
+        },
+        "after": {
+          "type": "directed",
+          "initialNodeId": "auth",
+          "nodes": [
+            {
+              "type": "node",
+              "id": "auth",
+              "parentId": null,
+              "initialNodeId": "auth.choosing",
+              "label": "auth",
+              "data": {
+                "nodeId": "auth",
+                "key": "auth",
+                "type": null,
+                "initialId": "auth.choosing",
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "invokes": [],
+                "tags": [],
+                "meta": null
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "auth.choosing",
+              "parentId": "auth",
+              "initialNodeId": null,
+              "label": "choosing",
+              "data": {
+                "nodeId": null,
+                "key": "choosing",
+                "type": null,
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "invokes": [],
+                "tags": [],
+                "meta": null
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "auth.signingIn",
+              "parentId": "auth",
+              "initialNodeId": null,
+              "label": "signingIn",
+              "data": {
+                "nodeId": null,
+                "key": "signingIn",
+                "type": null,
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "invokes": [],
+                "tags": [],
+                "meta": null
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "auth.signingUp",
+              "parentId": "auth",
+              "initialNodeId": null,
+              "label": "signingUp",
+              "data": {
+                "nodeId": null,
+                "key": "signingUp",
+                "type": null,
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "invokes": [],
+                "tags": [],
+                "meta": null
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "auth.onboarding",
+              "parentId": "auth",
+              "initialNodeId": null,
+              "label": "onboarding",
+              "data": {
+                "nodeId": null,
+                "key": "onboarding",
+                "type": null,
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "invokes": [],
+                "tags": [],
+                "meta": null
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "node",
+              "id": "auth.home",
+              "parentId": "auth",
+              "initialNodeId": null,
+              "label": "home",
+              "data": {
+                "nodeId": null,
+                "key": "home",
+                "type": "final",
+                "initialId": null,
+                "history": false,
+                "entry": [],
+                "exit": [],
+                "invokes": [],
+                "tags": [],
+                "meta": null
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            }
+          ],
+          "edges": [
+            {
+              "type": "edge",
+              "id": "auth.choosing-SIGN_IN-0",
+              "label": "SIGN_IN",
+              "sourceId": "auth.choosing",
+              "targetId": "auth.signingIn",
+              "data": {
+                "eventType": "SIGN_IN",
+                "transitionType": "normal",
+                "guard": null,
+                "actions": [],
+                "description": null,
+                "meta": null
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "auth.choosing-SIGN_UP-0",
+              "label": "SIGN_UP",
+              "sourceId": "auth.choosing",
+              "targetId": "auth.signingUp",
+              "data": {
+                "eventType": "SIGN_UP",
+                "transitionType": "normal",
+                "guard": null,
+                "actions": [],
+                "description": null,
+                "meta": null
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "auth.signingIn-SUCCESS-0",
+              "label": "SUCCESS",
+              "sourceId": "auth.signingIn",
+              "targetId": "auth.onboarding",
+              "data": {
+                "eventType": "SUCCESS",
+                "transitionType": "normal",
+                "guard": {
+                  "type": "inline:t3r87j",
+                  "code": "(flow: 'signIn' | 'signUp') => ('signIn') === 'signUp'"
+                },
+                "actions": [],
+                "description": null,
+                "meta": null
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "auth.signingIn-SUCCESS-1",
+              "label": "SUCCESS",
+              "sourceId": "auth.signingIn",
+              "targetId": "auth.home",
+              "data": {
+                "eventType": "SUCCESS",
+                "transitionType": "normal",
+                "guard": null,
+                "actions": [],
+                "description": null,
+                "meta": null
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "auth.signingIn-FAIL-0",
+              "label": "FAIL",
+              "sourceId": "auth.signingIn",
+              "targetId": "auth.choosing",
+              "data": {
+                "eventType": "FAIL",
+                "transitionType": "normal",
+                "guard": null,
+                "actions": [],
+                "description": null,
+                "meta": null
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "auth.signingUp-SUCCESS-0",
+              "label": "SUCCESS",
+              "sourceId": "auth.signingUp",
+              "targetId": "auth.onboarding",
+              "data": {
+                "eventType": "SUCCESS",
+                "transitionType": "normal",
+                "guard": {
+                  "type": "inline:qc2dn1",
+                  "code": "(flow: 'signIn' | 'signUp') => ('signUp') === 'signUp'"
+                },
+                "actions": [],
+                "description": null,
+                "meta": null
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "auth.signingUp-SUCCESS-1",
+              "label": "SUCCESS",
+              "sourceId": "auth.signingUp",
+              "targetId": "auth.home",
+              "data": {
+                "eventType": "SUCCESS",
+                "transitionType": "normal",
+                "guard": null,
+                "actions": [],
+                "description": null,
+                "meta": null
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "auth.signingUp-FAIL-0",
+              "label": "FAIL",
+              "sourceId": "auth.signingUp",
+              "targetId": "auth.choosing",
+              "data": {
+                "eventType": "FAIL",
+                "transitionType": "normal",
+                "guard": null,
+                "actions": [],
+                "description": null,
+                "meta": null
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "type": "edge",
+              "id": "auth.onboarding-FINISH-0",
+              "label": "FINISH",
+              "sourceId": "auth.onboarding",
+              "targetId": "auth.home",
+              "data": {
+                "eventType": "FINISH",
+                "transitionType": "normal",
+                "guard": null,
+                "actions": [],
+                "description": null,
+                "meta": null
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "width": 0,
+              "height": 0
+            }
+          ],
+          "annotations": [],
+          "id": "root",
+          "parentId": null,
+          "layout": null,
+          "data": {
+            "profile": "@statelyai/xstate@5.30.0",
+            "context": null,
+            "version": null,
+            "options": null,
+            "implementations": {
+              "actions": [],
+              "guards": [],
+              "actors": [],
+              "delays": [],
+              "tags": []
+            },
+            "schemas": {
+              "context": null,
+              "events": null,
+              "input": null,
+              "output": null
+            },
+            "layout": null,
+            "importMetadata": {
+              "sourceFormat": "xstate",
+              "warnings": []
+            }
+          }
+        }
+      },
+      "inferredProfiles": [
+        "@statelyai/xstate@5.30.0",
+        "@statelyai/xstate@5.30.0",
+        "@statelyai/xstate@6.0.0-alpha.51"
+      ],
+      "changed": {
+        "status": "finished",
+        "checked": 11,
+        "paths": [
+          [
+            {
+              "event": null,
+              "delay": null,
+              "forcedGuard": null,
+              "left": {
+                "value": "choosing",
+                "states": [
+                  "choosing"
+                ],
+                "status": "active",
+                "highlights": [
+                  "auth.choosing"
+                ]
+              },
+              "right": {
+                "value": "choosing",
+                "states": [
+                  "choosing"
+                ],
+                "status": "active",
+                "highlights": [
+                  "auth.choosing"
+                ]
+              },
+              "changes": []
+            },
+            {
+              "event": "SIGN_IN",
+              "delay": null,
+              "forcedGuard": null,
+              "left": {
+                "value": "signingIn",
+                "states": [
+                  "signingIn"
+                ],
+                "status": "active",
+                "highlights": [
+                  "auth.signingIn",
+                  "auth.choosing-SIGN_IN-0"
+                ]
+              },
+              "right": {
+                "value": "signingIn",
+                "states": [
+                  "signingIn"
+                ],
+                "status": "active",
+                "highlights": [
+                  "auth.signingIn",
+                  "auth.choosing-SIGN_IN-0"
+                ]
+              },
+              "changes": []
+            },
+            {
+              "event": "SUCCESS",
+              "delay": null,
+              "forcedGuard": "inline:t3r87j",
+              "left": {
+                "value": "home",
+                "states": [
+                  "home"
+                ],
+                "status": "done",
+                "highlights": [
+                  "auth.home",
+                  "auth.signingIn-SUCCESS-0"
+                ]
+              },
+              "right": {
+                "value": "onboarding",
+                "states": [
+                  "onboarding"
+                ],
+                "status": "active",
+                "highlights": [
+                  "auth.onboarding",
+                  "auth.signingIn-SUCCESS-0"
+                ]
+              },
+              "changes": [
+                "State"
+              ]
+            }
+          ]
+        ]
+      },
+      "requested": {
+        "status": "finished",
+        "checked": 8,
+        "paths": []
+      },
+      "unexpected": {
+        "status": "finished",
+        "checked": 11,
+        "paths": [
+          [
+            {
+              "event": null,
+              "delay": null,
+              "forcedGuard": null,
+              "left": {
+                "value": "choosing",
+                "states": [
+                  "choosing"
+                ],
+                "status": "active",
+                "highlights": [
+                  "auth.choosing"
+                ]
+              },
+              "right": {
+                "value": "choosing",
+                "states": [
+                  "choosing"
+                ],
+                "status": "active",
+                "highlights": [
+                  "auth.choosing"
+                ]
+              },
+              "changes": []
+            },
+            {
+              "event": "SIGN_IN",
+              "delay": null,
+              "forcedGuard": null,
+              "left": {
+                "value": "signingIn",
+                "states": [
+                  "signingIn"
+                ],
+                "status": "active",
+                "highlights": [
+                  "auth.signingIn",
+                  "auth.choosing-SIGN_IN-0"
+                ]
+              },
+              "right": {
+                "value": "signingIn",
+                "states": [
+                  "signingIn"
+                ],
+                "status": "active",
+                "highlights": [
+                  "auth.signingIn",
+                  "auth.choosing-SIGN_IN-0"
+                ]
+              },
+              "changes": []
+            },
+            {
+              "event": "SUCCESS",
+              "delay": null,
+              "forcedGuard": "inline:t3r87j",
+              "left": {
+                "value": "home",
+                "states": [
+                  "home"
+                ],
+                "status": "done",
+                "highlights": [
+                  "auth.home",
+                  "auth.signingIn-SUCCESS-0"
+                ]
+              },
+              "right": {
+                "value": "onboarding",
+                "states": [
+                  "onboarding"
+                ],
+                "status": "active",
+                "highlights": [
+                  "auth.onboarding",
+                  "auth.signingIn-SUCCESS-0"
+                ]
+              },
+              "changes": [
+                "State"
+              ]
+            }
+          ]
+        ]
+      },
+      "walk": {
+        "left": "requested",
+        "right": "after",
+        "steps": [
+          {
+            "event": null,
+            "delay": null,
+            "forcedGuard": null,
+            "left": {
+              "value": "choosing",
+              "states": [
+                "choosing"
+              ],
+              "status": "active",
+              "highlights": [
+                "auth.choosing"
+              ]
+            },
+            "right": {
+              "value": "choosing",
+              "states": [
+                "choosing"
+              ],
+              "status": "active",
+              "highlights": [
+                "auth.choosing"
+              ]
+            },
+            "changes": []
+          },
+          {
+            "event": "SIGN_IN",
+            "delay": null,
+            "forcedGuard": null,
+            "left": {
+              "value": "signingIn",
+              "states": [
+                "signingIn"
+              ],
+              "status": "active",
+              "highlights": [
+                "auth.signingIn",
+                "auth.choosing-SIGN_IN-0"
+              ]
+            },
+            "right": {
+              "value": "signingIn",
+              "states": [
+                "signingIn"
+              ],
+              "status": "active",
+              "highlights": [
+                "auth.signingIn",
+                "auth.choosing-SIGN_IN-0"
+              ]
+            },
+            "changes": []
+          },
+          {
+            "event": "SUCCESS",
+            "delay": null,
+            "forcedGuard": "inline:t3r87j",
+            "left": {
+              "value": "home",
+              "states": [
+                "home"
+              ],
+              "status": "done",
+              "highlights": [
+                "auth.home",
+                "auth.signingIn-SUCCESS-0"
+              ]
+            },
+            "right": {
+              "value": "onboarding",
+              "states": [
+                "onboarding"
+              ],
+              "status": "active",
+              "highlights": [
+                "auth.onboarding",
+                "auth.signingIn-SUCCESS-0"
+              ]
+            },
+            "changes": [
+              "State"
+            ]
+          }
+        ]
+      },
+      "testCase": "import { expect, test } from 'vitest';\nimport { createActor } from 'xstate';\nimport { authMachine } from './auth.machine';\n\ntest('goes home after signing in', () => {\n  const actor = createActor(authMachine).start();\n  actor.send({ type: 'SIGN_IN' });\n  actor.send({ type: 'SUCCESS' });\n  expect(actor.getSnapshot().value).toEqual('home');\n});\n",
+      "limits": {
+        "depth": 6,
+        "steps": 500,
+        "examples": 12
+      }
+    }
+  ]
+}
