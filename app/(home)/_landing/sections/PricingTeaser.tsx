@@ -1,6 +1,6 @@
 // §10 Pricing teaser. Tiers and lines mirror app/(home)/pricing/page.tsx.
 import { Check } from 'lucide-react';
-import Link from 'next/link';
+import Link from '@/components/SiteLink';
 import { Statechart, type Machine, type Ramp } from '../Statechart';
 import { DataTable, Section, SectionHeading } from '../shared';
 import { stackOn3, textLinkCls } from '../classes';

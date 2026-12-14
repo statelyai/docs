@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/SiteLink';
 import { pageMetadata } from '@/lib/seo';
 import { Check, ArrowRight } from 'lucide-react';
 import { Footer } from '@/components/Footer';

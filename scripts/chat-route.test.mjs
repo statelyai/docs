@@ -44,7 +44,7 @@ test('chat streams a docs search and answer through the OpenAI transport', async
       emit('response.output_item.done', { output_index: 0, item });
     } else {
       const text =
-        'Actors communicate using **events**. See [Actors](/docs/actors).';
+        'Actors communicate using **events**. See [Actors](/docs/xstate/v5/actors).';
       emit('response.output_item.added', {
         output_index: 0,
         item: { type: 'message', id: 'answer' },
@@ -123,13 +123,13 @@ test('chat streams a docs search and answer through the OpenAI transport', async
     [],
   );
   const search = events.find((event) => event.type === 'tool-output-available');
-  assert.ok(search?.output.some((result) => result.url === '/docs/actors'));
+  assert.ok(search?.output.some((result) => result.url === '/docs/xstate/v5/actors'));
   assert.match(
     events
       .filter((event) => event.type === 'text-delta')
       .map((event) => event.delta)
       .join(''),
-    /\[Actors\]\(\/docs\/actors\)/,
+    /\[Actors\]\(\/docs\/xstate\/v5\/actors\)/,
   );
   assert.equal(requests.length, 2);
   assert.ok(
@@ -141,7 +141,7 @@ test('chat streams a docs search and answer through the OpenAI transport', async
     requests[1].input.some(
       (item) =>
         item.type === 'function_call_output' &&
-        item.output.includes('/docs/actors'),
+        item.output.includes('/docs/xstate/v5/actors'),
     ),
   );
 });

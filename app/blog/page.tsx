@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/SiteLink';
 import { DocsBody, DocsPage, DocsTitle } from 'fumadocs-ui/page';
 import { blog } from '@/lib/source';
 import { pageMetadata } from '@/lib/seo';
