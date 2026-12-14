@@ -161,7 +161,7 @@ export function System() {
           </Region>
           <Region
             title="Inspection"
-            body="Attach to a running app and watch states, events, and actors as they happen. Sequence diagrams show who sent what to whom."
+            body="Watch states and events in a running app. Use OpenTelemetry traces to see inferred statecharts for agents and services."
             href="/docs/inspector"
             link="Inspector"
           >
