@@ -86,6 +86,11 @@ const config = {
         destination: '/docs/packages/mcp',
         permanent: true,
       },
+      {
+        source: '/check',
+        destination: '/docs/check-machines',
+        permanent: true,
+      },
     ];
   },
   async rewrites() {

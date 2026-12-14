@@ -1,11 +1,11 @@
-// Pre-computes the results shown on stately.ai/spot-the-change.
+// Pre-computes the results shown on stately.ai/docs/review-behavior-changes.
 //
 // The page never compares code live. Each example in
-// app/(home)/spot-the-change/_examples has three revisions of one machine:
+// content/components/spot/examples has three revisions of one machine:
 // before, requested (the change that was asked for) and after (the change
 // that was made). This script runs statelyai/viz's converter and behavior
 // search on them and commits the results as
-// app/(home)/spot-the-change/_spot/examples.generated.json.
+// content/components/spot/examples.generated.json.
 //
 // Usage: VIZ_DIR=../viz node scripts/build-spot-examples.mjs
 // VIZ_DIR is a statelyai/viz checkout with dependencies installed that has
@@ -19,10 +19,10 @@ import { fileURLToPath } from 'node:url';
 import { buildExample } from './spot-examples.lib.mjs';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const examplesDir = path.join(root, 'app/(home)/spot-the-change/_examples');
+const examplesDir = path.join(root, 'content/components/spot/examples');
 const outFile = path.join(
   root,
-  'app/(home)/spot-the-change/_spot/examples.generated.json',
+  'content/components/spot/examples.generated.json',
 );
 const vizDir = path.resolve(process.env.VIZ_DIR ?? path.join(root, '../viz'));
 const editorDir = path.join(vizDir, 'packages/editor');

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTheme } from 'next-themes';
 import { Check, CircleHelp, X } from 'lucide-react';
+import '@/app/(home)/_landing/landing.css';
 import { createStatelyEmbed, type StatelyEmbed } from '@statelyai/sdk/embed';
 import { inlineEmbedInit } from '@/content/components/inlineEmbedURL';
 import generated from './examples.generated.json';
@@ -31,10 +32,13 @@ export function CheckExamples() {
   const [slug, setSlug] = useState(SLUGS[0]);
   const example = EXAMPLES.find((entry) => entry.slug === slug) ?? EXAMPLES[0];
 
-  // A link such as /check#login opens that example.
+  // A link such as /docs/check-machines#login opens that example.
   useEffect(() => {
-    const sync = () =>
-      setSlug(exampleSlugFromHash(window.location.hash, SLUGS));
+    // Heading links on the same page leave the selection alone.
+    const sync = () => {
+      const next = exampleSlugFromHash(window.location.hash, SLUGS);
+      if (window.location.hash === `#${next}`) setSlug(next);
+    };
     sync();
     window.addEventListener('hashchange', sync);
     return () => window.removeEventListener('hashchange', sync);
@@ -46,7 +50,8 @@ export function CheckExamples() {
   };
 
   return (
-    <>
+    // Uses the site's landing tokens; `not-prose` keeps docs typography out.
+    <div className="sp not-prose">
       <div
         role="tablist"
         aria-label="Example machines"
@@ -92,7 +97,7 @@ export function CheckExamples() {
       >
         <Results key={example.slug} example={example} />
       </div>
-    </>
+    </div>
   );
 }
 

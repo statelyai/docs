@@ -1,4 +1,4 @@
-// Pure helpers for the /check page: example selection and editor handoff.
+// Pure helpers for the checker examples (/docs/check-machines): example selection and editor handoff.
 
 export const EDITOR_ORIGIN = 'https://editor.stately.ai';
 

@@ -8,8 +8,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const paths = new Set([
     '/',
     '/pricing',
-    '/check',
-    '/spot-the-change',
     '/privacy',
     '/terms',
     '/blog',

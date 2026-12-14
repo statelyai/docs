@@ -25,8 +25,8 @@ const columns: { title: string; links: FooterLink[] }[] = [
   {
     title: 'Resources',
     links: [
-      { text: 'Checker examples', href: '/check' },
-      { text: 'Spot the behavior change', href: '/spot-the-change' },
+      { text: 'Checker examples', href: '/docs/check-machines' },
+      { text: 'Spot the behavior change', href: '/docs/review-behavior-changes' },
       { text: 'Inspector', href: '/docs/inspector' },
       { text: 'Self-hosting', href: '/docs/self-hosting' },
       { text: 'llms.txt', href: '/llms.txt' },

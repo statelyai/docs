@@ -4,11 +4,14 @@ import { test } from 'node:test';
 import {
   editorImportURL,
   exampleSlugFromHash,
-} from '../app/(home)/check/_checker/source.ts';
+} from '../content/components/check/source.ts';
 
-const examplesDir = new URL('../app/(home)/check/_examples/', import.meta.url);
+const examplesDir = new URL(
+  '../content/components/check/examples/',
+  import.meta.url,
+);
 const generated = new URL(
-  '../app/(home)/check/_checker/examples.generated.json',
+  '../content/components/check/examples.generated.json',
   import.meta.url,
 );
 

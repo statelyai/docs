@@ -11,12 +11,10 @@ import {
   RotateCcw,
   TriangleAlert,
 } from 'lucide-react';
+import '@/app/(home)/_landing/landing.css';
 import { createStatelyEmbed, type StatelyEmbed } from '@statelyai/sdk/embed';
 import { inlineEmbedInit } from '@/content/components/inlineEmbedURL';
-import {
-  EDITOR_ORIGIN,
-  exampleSlugFromHash,
-} from '../../check/_checker/source';
+import { EDITOR_ORIGIN, exampleSlugFromHash } from '../check/source';
 import generated from './examples.generated.json';
 import type {
   PathStep,
@@ -74,10 +72,13 @@ export function SpotExamples() {
   const [slug, setSlug] = useState(SLUGS[0]);
   const example = EXAMPLES.find((entry) => entry.slug === slug) ?? EXAMPLES[0];
 
-  // A link such as /spot-the-change#shared-helper opens that example.
+  // A link such as /docs/review-behavior-changes#shared-helper opens that example.
   useEffect(() => {
-    const sync = () =>
-      setSlug(exampleSlugFromHash(window.location.hash, SLUGS));
+    // Heading links on the same page leave the selection alone.
+    const sync = () => {
+      const next = exampleSlugFromHash(window.location.hash, SLUGS);
+      if (window.location.hash === `#${next}`) setSlug(next);
+    };
     sync();
     window.addEventListener('hashchange', sync);
     return () => window.removeEventListener('hashchange', sync);
@@ -89,7 +90,8 @@ export function SpotExamples() {
   };
 
   return (
-    <>
+    // Uses the site's landing tokens; `not-prose` keeps docs typography out.
+    <div className="sp not-prose">
       <div
         role="tablist"
         aria-label="Examples"
@@ -121,7 +123,7 @@ export function SpotExamples() {
       >
         <Example key={example.slug} example={example} />
       </div>
-    </>
+    </div>
   );
 }
 

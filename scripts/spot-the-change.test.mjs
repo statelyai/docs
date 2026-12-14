@@ -11,11 +11,11 @@ import {
 } from './spot-examples.lib.mjs';
 
 const examplesDir = new URL(
-  '../app/(home)/spot-the-change/_examples/',
+  '../content/components/spot/examples/',
   import.meta.url,
 );
 const generatedFile = new URL(
-  '../app/(home)/spot-the-change/_spot/examples.generated.json',
+  '../content/components/spot/examples.generated.json',
   import.meta.url,
 );
 
