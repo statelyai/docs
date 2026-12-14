@@ -14,7 +14,7 @@ import {
 import '@/app/(home)/_landing/landing.css';
 import { createStatelyEmbed, type StatelyEmbed } from '@statelyai/sdk/embed';
 import { inlineEmbedInit } from '@/content/components/inlineEmbedURL';
-import { EDITOR_ORIGIN, exampleSlugFromHash } from '../check/source';
+import { EDITOR_ORIGIN, exampleSlugInHash } from '../check/source';
 import generated from './examples.generated.json';
 import type {
   PathStep,
@@ -76,8 +76,8 @@ export function SpotExamples() {
   useEffect(() => {
     // Heading links on the same page leave the selection alone.
     const sync = () => {
-      const next = exampleSlugFromHash(window.location.hash, SLUGS);
-      if (window.location.hash === `#${next}`) setSlug(next);
+      const next = exampleSlugInHash(window.location.hash, SLUGS);
+      if (next) setSlug(next);
     };
     sync();
     window.addEventListener('hashchange', sync);
@@ -434,13 +434,20 @@ function Review({
   const forced = lead?.find((step) => step.forcedGuard)?.forcedGuard;
   const code = forced ? guardCode(example.graphs.after, forced) : undefined;
   const right = guess === example.answer;
+  // The guess buttons are gone once this renders, so keep keyboard focus here.
+  const sectionRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    sectionRef.current?.focus({ preventScroll: true });
+  }, []);
   // Evidence describes the requested-versus-changed comparison.
   const comparison = example.unexpected;
 
   return (
     <section
+      ref={sectionRef}
+      tabIndex={-1}
       aria-labelledby="spot-review"
-      className="flex flex-col gap-4 rounded-[var(--sp-radius)] border bg-[var(--sp-surface)] p-5"
+      className="flex flex-col gap-4 rounded-[var(--sp-radius)] border bg-[var(--sp-surface)] p-5 outline-none"
       style={{ borderColor: color }}
     >
       <p className="text-[13px] text-[var(--sp-muted)]">

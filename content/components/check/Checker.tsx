@@ -7,7 +7,7 @@ import '@/app/(home)/_landing/landing.css';
 import { createStatelyEmbed, type StatelyEmbed } from '@statelyai/sdk/embed';
 import { inlineEmbedInit } from '@/content/components/inlineEmbedURL';
 import generated from './examples.generated.json';
-import { EDITOR_ORIGIN, editorImportURL, exampleSlugFromHash } from './source';
+import { EDITOR_ORIGIN, editorImportURL, exampleSlugInHash } from './source';
 import type { CheckExample, ProofCheck, ProofResult } from './types';
 
 declare global {
@@ -36,8 +36,8 @@ export function CheckExamples() {
   useEffect(() => {
     // Heading links on the same page leave the selection alone.
     const sync = () => {
-      const next = exampleSlugFromHash(window.location.hash, SLUGS);
-      if (window.location.hash === `#${next}`) setSlug(next);
+      const next = exampleSlugInHash(window.location.hash, SLUGS);
+      if (next) setSlug(next);
     };
     sync();
     window.addEventListener('hashchange', sync);

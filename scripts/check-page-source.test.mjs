@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import {
   editorImportURL,
-  exampleSlugFromHash,
+  exampleSlugInHash,
 } from '../content/components/check/source.ts';
 
 const examplesDir = new URL(
@@ -24,13 +24,14 @@ async function inflate(encoded) {
   return new Response(output).text();
 }
 
-test('the hash picks an example, falling back to the first', () => {
+test('the hash picks an example only when it names one', () => {
   const slugs = ['checkout', 'login'];
-  assert.equal(exampleSlugFromHash('#login', slugs), 'login');
-  assert.equal(exampleSlugFromHash('', slugs), 'checkout');
-  assert.equal(exampleSlugFromHash('#nope', slugs), 'checkout');
-  assert.equal(exampleSlugFromHash('#code=abc', slugs), 'checkout');
-  assert.equal(exampleSlugFromHash('#100%', slugs), 'checkout');
+  assert.equal(exampleSlugInHash('#login', slugs), 'login');
+  assert.equal(exampleSlugInHash('#log%69n', slugs), 'login');
+  assert.equal(exampleSlugInHash('', slugs), null);
+  assert.equal(exampleSlugInHash('#nope', slugs), null);
+  assert.equal(exampleSlugInHash('#code=abc', slugs), null);
+  assert.equal(exampleSlugInHash('#100%', slugs), null);
 });
 
 test('editor handoff carries the graph in a deflated fragment', async () => {
