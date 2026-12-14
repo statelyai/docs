@@ -22,8 +22,9 @@ Use the Stately SDK relay to inspect OTLP/HTTP JSON traces from agents and servi
    npx --yes --package=@statelyai/sdk@0.57.0 --package=ws@8 stately-sdk relay
    ```
 
-2. Set the trace exporter endpoint to `http://127.0.0.1:4242/v1/traces?r=my-room` and select `http/json` as the exporter protocol.
-3. Run the app to send a trace. Connect your Inspector viewer to the same relay and room. For a hosted session, send the session’s producer token in the exporter’s authorization header.
+2. Set the trace exporter endpoint to `http://127.0.0.1:4242/v1/traces?r=<room-id>` and select `http/json` as the protocol. Replace `<room-id>` with a random UUID v4 and keep it private.
+3. Open `http://localhost:3000/inspect?ws=ws%3A%2F%2F127.0.0.1%3A4242&r=<room-id>` in your [self-hosted Stately editor](/docs/self-hosting). Use the same room ID and replace `http://localhost:3000` with your editor's address if it differs.
+4. Run the app to send a trace.
 
 ## Install Stately Inspector
 
