@@ -38,6 +38,8 @@ test('native navigation preserves grouping and flat documentation URLs', async (
       'Actors (v5)',
       'Agents',
       'Guides (v5)',
+      'Diagram from code',
+      'State machine examples',
       'XState Store',
       'Packages',
       'Developer Tools',

@@ -1,5 +1,5 @@
 import { ArrowLeftIcon, BookOpenIcon } from 'lucide-react';
-import Link from 'next/link';
+import Link from '@/components/SiteLink';
 
 import { buttonVariants } from 'fumadocs-ui/components/ui/button';
 import { ThemedLogo } from '@/lib/ThemedLogo';

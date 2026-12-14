@@ -260,4 +260,24 @@ assert.equal(
   `<${canonicalOrigin}/docs/xstate/v5>; rel="canonical"`,
 );
 assert(markdown.headers.get('content-type')?.startsWith('text/markdown'));
+const { response: negotiated } = await get('/docs/xstate/v5', {
+  accept: 'text/markdown',
+});
+assert.equal(
+  negotiated.headers.get('link'),
+  `<${canonicalOrigin}/docs/xstate/v5>; rel="canonical"`,
+  'Negotiated Markdown keeps its canonical link',
+);
+assert(negotiated.headers.get('content-type')?.startsWith('text/markdown'));
+for (const accept of [undefined, 'text/html, text/markdown;q=0.1']) {
+  const { response } = await get('/docs/xstate/v5', accept && { accept });
+  assert(response.headers.get('content-type')?.startsWith('text/html'));
+  const link = response.headers.get('link') ?? '';
+  for (const target of ['sitemap.xml', 'llms.txt']) {
+    assert(
+      link.includes(`<${canonicalOrigin}/${target}>`),
+      `HTML (${accept ?? 'no Accept'}) links to ${target}`,
+    );
+  }
+}
 console.log(`PASS sitemap (${urls.length} unique URLs) and Markdown canonical`);
