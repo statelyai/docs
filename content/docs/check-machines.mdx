@@ -1,0 +1,23 @@
+---
+title: 'Check machines for dead ends and unreachable states'
+description: 'XState machines checked by Stately for dead ends, unreachable states and whether they can finish. See each diagram, simulate it, and follow the shortest run to each bug.'
+full: true
+---
+
+Stately explores every state a machine can reach and finds dead ends and states that can never be entered. Here are real-world machines it checked, bugs included.
+
+<CheckExamples />
+
+## What gets checked
+
+| Check | What it finds |
+| --- | --- |
+| **No state gets stuck** | States the machine can enter but never leave, other than final states, with the shortest run that gets there. |
+| **Every state can be reached** | States that no sequence of events can enter from the initial state. |
+| **A final state can be reached** | For machines with final states, confirms that at least one run finishes. |
+
+## How it works
+
+Stately reads the machine from the code without running it, then explores every configuration it can reach. Each event can happen in any state, and each guard can pass or fail every time it is evaluated, so a passing check covers every combination. Actions and inline code are not run, so results describe the machine rather than the whole app.
+
+To check your own machines, sign in to the [Stately editor](https://editor.stately.ai) or connect the [Stately MCP server](/docs/packages/mcp) to your coding agent.

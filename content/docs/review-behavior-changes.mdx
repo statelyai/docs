@@ -1,0 +1,40 @@
+---
+title: 'Review behavior changes against the request'
+description: 'Can you spot the behavior change? Compare what a change was asked to do with what it actually did, then walk both machines side by side.'
+full: true
+---
+
+A diff shows what changed in the code. It doesn't show what changed in the app's behavior, or whether that change was the one somebody asked for. That gets harder when a coding agent writes the pull request: it does what you asked, and sometimes one more thing.
+
+Stately compares three versions of a machine: before the change, the change that was asked for, and the change that was made. Anything that differs between the last two is behavior nobody requested.
+
+## Can you spot the behavior change?
+
+Each example below starts with a request and the diff a coding agent produced. Read the diff, answer the question, then see what Stately found and walk both machines event by event.
+
+<SpotExamples />
+
+## How it works
+
+Stately reads each machine from its code, then sends the same events to two machines at a time and stops at the first step where they differ. It compares:
+
+- **Before → requested**: the behavior the request was meant to change.
+- **Requested → after**: behavior that changed without being asked for. This is what a reviewer needs to see.
+
+The search goes up to six events deep, so short paths are covered and longer ones may not be. When a branch only differs if a guard is forced to pass, the result says so.
+
+Results describe the machines, not the whole app. Actions and services don't run, and no application test ran for these examples. Copy the test case to confirm a finding in your own test suite.
+
+## What the labels mean
+
+| Label | Meaning |
+| --- | --- |
+| **Requested** | Behavior that differs between the code before the change and the change that was asked for. |
+| **Unexpected** | Behavior that differs between the change that was asked for and the change that was made. |
+| **Not proven** | A helper, guard or unsupported construct kept Stately from reaching a conclusion. It says so instead of guessing. |
+| **Model result** | Found by simulating the machines from their code, within the search limits. |
+
+## Review your own changes
+
+- The [StatelyAI GitHub App](https://github.com/apps/statelyai) comments on pull requests that change your XState machines, with before and after diagrams of each behavior change. See [Work with GitHub repos](/docs/import-from-github).
+- In the [Stately editor](https://editor.stately.ai), sign in to compare two [versions](/docs/versions) of your own machines and step them side by side.

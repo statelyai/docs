@@ -5,6 +5,8 @@ import { StatechartActions } from './content/components/StatechartActions';
 import { Embed } from './content/components/Embed';
 import { YouTube } from './content/components/YouTube';
 import { Tweet } from './content/components/Tweet';
+import { CheckExamples } from './content/components/check/Checker';
+import { SpotExamples } from './content/components/spot/Spot';
 import * as Twoslash from 'fumadocs-twoslash/ui';
 import { SplitItem, SplitItems } from './components/split-items';
 
@@ -30,6 +32,8 @@ export function getMDXComponents(components?: MDXComponents): MDXComponents {
     Tweet,
     SplitItem,
     SplitItems,
+    CheckExamples,
+    SpotExamples,
     ...Twoslash,
   };
 }
