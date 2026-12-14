@@ -49,11 +49,32 @@ export function CheckExamples() {
     history.replaceState(history.state, '', `#${next}`);
   };
 
+  // Arrow keys, Home and End move between tabs (roving tabIndex).
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const onTabKey = (event: React.KeyboardEvent) => {
+    const i = SLUGS.indexOf(example.slug);
+    const n =
+      event.key === 'ArrowRight'
+        ? (i + 1) % SLUGS.length
+        : event.key === 'ArrowLeft'
+          ? (i - 1 + SLUGS.length) % SLUGS.length
+          : event.key === 'Home'
+            ? 0
+            : event.key === 'End'
+              ? SLUGS.length - 1
+              : -1;
+    if (n < 0) return;
+    event.preventDefault();
+    select(SLUGS[n]);
+    tabRefs.current[SLUGS[n]]?.focus();
+  };
+
   return (
     // Uses the site's landing tokens; `not-prose` keeps docs typography out.
     <div className="sp not-prose">
       <div
         role="tablist"
+        onKeyDown={onTabKey}
         aria-label="Example machines"
         className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
       >
@@ -66,6 +87,10 @@ export function CheckExamples() {
               type="button"
               role="tab"
               id={`example-tab-${entry.slug}`}
+              ref={(el) => {
+                tabRefs.current[entry.slug] = el;
+              }}
+              tabIndex={entry.slug === example.slug ? 0 : -1}
               aria-selected={active}
               aria-controls="example-panel"
               onClick={() => select(entry.slug)}
