@@ -12,6 +12,19 @@ Stately Inspector is a tool that allows you to inspect your application’s stat
 
 </Callout>
 
+## Inspect OpenTelemetry traces
+
+Use the Stately SDK relay to inspect OTLP/HTTP JSON traces from agents and services. The inspector infers statecharts from the spans it receives.
+
+1. Start a local relay.
+
+   ```bash
+   npx --yes --package=@statelyai/sdk@0.57.0 --package=ws@8 stately-sdk relay
+   ```
+
+2. Set the trace exporter endpoint to `http://127.0.0.1:4242/v1/traces?r=my-room` and select `http/json` as the exporter protocol.
+3. Run the app to send a trace. Connect your Inspector viewer to the same relay and room. For a hosted session, send the session’s producer token in the exporter’s authorization header.
+
 ## Install Stately Inspector
 
 To inspect applications with Stately Inspector, install [Stately Inspect](https://github.com/statelyai/inspect) from npm via `@statelyai/inspect`:

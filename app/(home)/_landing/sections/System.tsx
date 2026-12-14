@@ -162,7 +162,7 @@ export function System() {
           <Region
             title="Inspection"
             body="Watch states and events in a running app. Use OpenTelemetry traces to see inferred statecharts for agents and services."
-            href="/docs/inspector"
+            href="/docs/inspector#inspect-opentelemetry-traces"
             link="Inspector"
           >
             <div data-machine-slot="system-inspection" className="flex-1 min-h-0 flex items-center justify-center">
