@@ -1535,19 +1535,19 @@ async function main() {
   validateDocsSources(docsSources);
   const workspaceLocks = await resolveWorkspaceLocks(docsSources);
 
+  const isSelected = (project) =>
+    enabledOverride === 'all' || enabledOverride.size === 0
+      ? true
+      : enabledOverride.has(project.package);
+  // A lock being updated must sync here, so its new commit is verified
+  // before the lock is written, even when DOCS_SOURCE_IDS leaves it out.
+  const isLockTarget = (project) =>
+    updateLock &&
+    project.mode === 'workspace' &&
+    (!lockSource || project.package === lockSource);
+
   const enabledProjects = docsSources
-    .filter((project) =>
-      // A lock being updated must sync here, so its new commit is verified
-      // before the lock is written.
-      (updateLock &&
-        project.mode === 'workspace' &&
-        (!lockSource || project.package === lockSource)) ||
-      enabledOverride === 'all'
-        ? true
-        : enabledOverride.size > 0
-          ? enabledOverride.has(project.package)
-          : true,
-    )
+    .filter((project) => isSelected(project) || isLockTarget(project))
     .map((project) => ({
       ...project,
       excludedSourcePrefixes: getExcludedSourcePrefixes(project, docsSources),
@@ -1571,8 +1571,11 @@ async function main() {
   }
 
   printSyncSummary(results);
-  await writeGeneratedModule(enabledProjects);
-  await writeGeneratedNav(results, enabledProjects);
+  // Generated imports and nav cover only the selected sources, so a lock
+  // target synced just for verification is not registered as a collection.
+  const generatedProjects = enabledProjects.filter(isSelected);
+  await writeGeneratedModule(generatedProjects);
+  await writeGeneratedNav(results, generatedProjects);
 }
 
 main().catch((error) => {
