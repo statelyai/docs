@@ -66,13 +66,16 @@ const machine = setup({
       actions: sendTo('resize', { type: 'stopListening' }),
     },
     resize: {
-      actions: ({ event }) => console.log(event.type), // logs "resize"
+      actions: ({ event }) => console.log(event.type),
     },
   },
 });
 
 const actor = createActor(machine);
 actor.start();
+
+window.dispatchEvent(new Event('resize'));
+// logs "resize"
 
 actor.send({ type: 'stop' });
 // logs "Stopping listening" from callback actor
