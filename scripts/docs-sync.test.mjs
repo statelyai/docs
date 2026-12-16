@@ -351,3 +351,31 @@ test('search indexing reads public workspaces once', async () => {
     1,
   );
 });
+
+test('lock pinning options are validated before anything is written', () => {
+  const sha = 'a'.repeat(40);
+  const cases = [
+    [['--commit', sha], /only apply with --update-lock/u],
+    [['--update-lock', '--commit', sha], /--commit requires --source/u],
+    [
+      ['--update-lock', '--source', 'xstate-v6', '--commit', 'abc'],
+      /full 40-character commit SHA/u,
+    ],
+    [
+      ['--update-lock', '--source', 'missing', '--commit', sha],
+      /No workspace docs source named "missing"/u,
+    ],
+  ];
+
+  for (const [args, message] of cases) {
+    assert.throws(
+      () =>
+        execFileSync(process.execPath, ['scripts/docs-sync.mjs', ...args], {
+          cwd: rootDir,
+          encoding: 'utf8',
+          stdio: 'pipe',
+        }),
+      (error) => message.test(String(error.stderr)),
+    );
+  }
+});

@@ -17,6 +17,21 @@ const rootDir = process.cwd();
 const manifestPath = path.join(rootDir, 'docs-sources.json');
 const lockPath = path.join(rootDir, 'docs-sources.lock.json');
 const updateLock = process.argv.includes('--update-lock');
+// `--source <package>` limits `--update-lock` to one workspace source, and
+// `--commit <sha>` pins that source to a specific commit (such as the commit a
+// release was published from) instead of the tip of its configured ref.
+const lockSource = readCliOption('--source');
+const lockCommit = readCliOption('--commit');
+
+function readCliOption(name) {
+  const index = process.argv.indexOf(name);
+  if (index < 0) return undefined;
+  const value = process.argv[index + 1];
+  if (!value || value.startsWith('--')) {
+    throw new Error(`${name} requires a value.`);
+  }
+  return value;
+}
 const generatedModulePath = path.join(
   rootDir,
   'lib',
@@ -1189,11 +1204,31 @@ function resolveRemoteRef(project) {
 async function resolveWorkspaceLocks(docsSources) {
   const locks = await readDocsSourceLocks();
 
+  if ((lockSource || lockCommit) && !updateLock) {
+    throw new Error('--source and --commit only apply with --update-lock.');
+  }
+  if (lockCommit && !lockSource) {
+    throw new Error('--commit requires --source to name the source it pins.');
+  }
+  if (lockCommit && !/^[0-9a-f]{40}$/u.test(lockCommit)) {
+    throw new Error('--commit must be a full 40-character commit SHA.');
+  }
+
   if (updateLock) {
+    if (
+      lockSource &&
+      !docsSources.some(
+        (project) =>
+          project.package === lockSource && project.mode === 'workspace',
+      )
+    ) {
+      throw new Error(`No workspace docs source named "${lockSource}".`);
+    }
     for (const project of docsSources) {
       if (project.mode !== 'workspace') continue;
+      if (lockSource && project.package !== lockSource) continue;
       locks[project.package] = {
-        commit: resolveRemoteRef(project),
+        commit: lockCommit ?? resolveRemoteRef(project),
         ref: project.ref,
         source: project.source,
       };
