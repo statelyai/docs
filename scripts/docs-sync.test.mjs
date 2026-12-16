@@ -379,3 +379,24 @@ test('lock pinning options are validated before anything is written', () => {
     );
   }
 });
+
+test('a pinned commit that cannot be fetched leaves the lock unchanged', async () => {
+  const lockFile = path.join(rootDir, 'docs-sources.lock.json');
+  const before = await readFile(lockFile, 'utf8');
+
+  assert.throws(() =>
+    execFileSync(
+      process.execPath,
+      [
+        'scripts/docs-sync.mjs',
+        '--update-lock',
+        '--source',
+        'xstate-v6',
+        '--commit',
+        'b'.repeat(40),
+      ],
+      { cwd: rootDir, encoding: 'utf8', stdio: 'pipe' },
+    ),
+  );
+  assert.equal(await readFile(lockFile, 'utf8'), before);
+});

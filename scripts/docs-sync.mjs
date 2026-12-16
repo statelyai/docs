@@ -1233,8 +1233,6 @@ async function resolveWorkspaceLocks(docsSources) {
         source: project.source,
       };
     }
-
-    await writeFileIfChanged(lockPath, `${JSON.stringify(locks, null, 2)}\n`);
   }
 
   for (const project of docsSources) {
@@ -1550,6 +1548,15 @@ async function main() {
   for (const project of enabledProjects) {
     await assertProjectNamespaceAvailable(project);
     results.push(await syncProject(project));
+  }
+
+  // Record updated locks only after every enabled source synced at its new
+  // commit, so a commit that cannot be fetched never replaces a working lock.
+  if (updateLock) {
+    await writeFileIfChanged(
+      lockPath,
+      `${JSON.stringify(workspaceLocks, null, 2)}\n`,
+    );
   }
 
   printSyncSummary(results);
