@@ -1214,6 +1214,12 @@ async function resolveWorkspaceLocks(docsSources) {
     throw new Error('--commit must be a full 40-character commit SHA.');
   }
 
+  if (updateLock && process.env.DOCS_USE_LOCAL_WORKSPACES === '1') {
+    throw new Error(
+      '--update-lock cannot verify commits while DOCS_USE_LOCAL_WORKSPACES=1.',
+    );
+  }
+
   if (updateLock) {
     if (
       lockSource &&
@@ -1531,6 +1537,11 @@ async function main() {
 
   const enabledProjects = docsSources
     .filter((project) =>
+      // A lock being updated must sync here, so its new commit is verified
+      // before the lock is written.
+      (updateLock &&
+        project.mode === 'workspace' &&
+        (!lockSource || project.package === lockSource)) ||
       enabledOverride === 'all'
         ? true
         : enabledOverride.size > 0

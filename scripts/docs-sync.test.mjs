@@ -400,3 +400,31 @@ test('a pinned commit that cannot be fetched leaves the lock unchanged', async (
   );
   assert.equal(await readFile(lockFile, 'utf8'), before);
 });
+
+test('a pinned commit is verified even when its source is filtered out', async () => {
+  const lockFile = path.join(rootDir, 'docs-sources.lock.json');
+  const before = await readFile(lockFile, 'utf8');
+  const args = [
+    'scripts/docs-sync.mjs',
+    '--update-lock',
+    '--source',
+    'xstate-v6',
+    '--commit',
+    'b'.repeat(40),
+  ];
+
+  for (const env of [
+    { DOCS_SOURCE_IDS: 'sdk' },
+    { DOCS_USE_LOCAL_WORKSPACES: '1' },
+  ]) {
+    assert.throws(() =>
+      execFileSync(process.execPath, args, {
+        cwd: rootDir,
+        encoding: 'utf8',
+        stdio: 'pipe',
+        env: { ...process.env, ...env },
+      }),
+    );
+    assert.equal(await readFile(lockFile, 'utf8'), before);
+  }
+});
