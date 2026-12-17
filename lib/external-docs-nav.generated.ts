@@ -474,6 +474,10 @@ export const externalDocsNav = [
         "url": "/docs/xstate/v6/listen-and-subscribe"
       },
       {
+        "title": "Ask and reply",
+        "url": "/docs/xstate/v6/ask"
+      },
+      {
         "title": "Actor systems",
         "url": "/docs/xstate/v6/systems"
       },

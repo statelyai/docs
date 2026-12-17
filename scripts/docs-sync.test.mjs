@@ -351,3 +351,124 @@ test('search indexing reads public workspaces once', async () => {
     1,
   );
 });
+
+test('lock pinning options are validated before anything is written', () => {
+  const sha = 'a'.repeat(40);
+  const cases = [
+    [['--commit', sha], /only apply with --update-lock/u],
+    [['--update-lock', '--commit', sha], /--commit requires --source/u],
+    [
+      ['--update-lock', '--source', 'xstate-v6', '--commit', 'abc'],
+      /full 40-character commit SHA/u,
+    ],
+    [
+      ['--update-lock', '--source', 'missing', '--commit', sha],
+      /No workspace docs source named "missing"/u,
+    ],
+  ];
+
+  for (const [args, message] of cases) {
+    assert.throws(
+      () =>
+        execFileSync(process.execPath, ['scripts/docs-sync.mjs', ...args], {
+          cwd: rootDir,
+          encoding: 'utf8',
+          stdio: 'pipe',
+        }),
+      (error) => message.test(String(error.stderr)),
+    );
+  }
+});
+
+test('a pinned commit that cannot be fetched leaves the lock unchanged', async () => {
+  const lockFile = path.join(rootDir, 'docs-sources.lock.json');
+  const before = await readFile(lockFile, 'utf8');
+
+  assert.throws(() =>
+    execFileSync(
+      process.execPath,
+      [
+        'scripts/docs-sync.mjs',
+        '--update-lock',
+        '--source',
+        'xstate-v6',
+        '--commit',
+        'b'.repeat(40),
+      ],
+      { cwd: rootDir, encoding: 'utf8', stdio: 'pipe' },
+    ),
+  );
+  assert.equal(await readFile(lockFile, 'utf8'), before);
+});
+
+test('a pinned commit is verified even when its source is filtered out', async () => {
+  const lockFile = path.join(rootDir, 'docs-sources.lock.json');
+  const before = await readFile(lockFile, 'utf8');
+  const args = [
+    'scripts/docs-sync.mjs',
+    '--update-lock',
+    '--source',
+    'xstate-v6',
+    '--commit',
+    'b'.repeat(40),
+  ];
+
+  for (const env of [
+    { DOCS_SOURCE_IDS: 'sdk' },
+    { DOCS_USE_LOCAL_WORKSPACES: '1' },
+  ]) {
+    assert.throws(() =>
+      execFileSync(process.execPath, args, {
+        cwd: rootDir,
+        encoding: 'utf8',
+        stdio: 'pipe',
+        env: { ...process.env, ...env },
+      }),
+    );
+    assert.equal(await readFile(lockFile, 'utf8'), before);
+  }
+});
+
+test('a lock target outside DOCS_SOURCE_IDS is verified but not generated', async (t) => {
+  const lockFile = path.join(rootDir, 'docs-sources.lock.json');
+  const generatedModules = [
+    lockFile,
+    path.join(rootDir, 'lib', 'external-docs-nav.generated.ts'),
+    path.join(rootDir, 'lib', 'external-docs.generated.ts'),
+  ];
+  const originalModules = await Promise.all(
+    generatedModules.map((file) => readFile(file, 'utf8')),
+  );
+  t.after(async () => {
+    await Promise.all(
+      generatedModules.map((file, index) =>
+        writeFile(file, originalModules[index], 'utf8'),
+      ),
+    );
+  });
+  const pinned = JSON.parse(originalModules[0])['xstate-v6'].commit;
+
+  execFileSync(
+    process.execPath,
+    [
+      'scripts/docs-sync.mjs',
+      '--update-lock',
+      '--source',
+      'xstate-v6',
+      '--commit',
+      pinned,
+    ],
+    {
+      cwd: rootDir,
+      encoding: 'utf8',
+      stdio: 'pipe',
+      env: { ...process.env, DOCS_SOURCE_IDS: 'sdk' },
+    },
+  );
+
+  const [, generatedNav, generatedModule] = await Promise.all(
+    generatedModules.map((file) => readFile(file, 'utf8')),
+  );
+  assert.doesNotMatch(generatedModule, /xstate-v6/u);
+  assert.doesNotMatch(generatedNav, /"route": "xstate\/v6"/u);
+});

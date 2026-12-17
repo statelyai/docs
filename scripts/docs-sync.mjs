@@ -17,6 +17,21 @@ const rootDir = process.cwd();
 const manifestPath = path.join(rootDir, 'docs-sources.json');
 const lockPath = path.join(rootDir, 'docs-sources.lock.json');
 const updateLock = process.argv.includes('--update-lock');
+// `--source <package>` limits `--update-lock` to one workspace source, and
+// `--commit <sha>` pins that source to a specific commit (such as the commit a
+// release was published from) instead of the tip of its configured ref.
+const lockSource = readCliOption('--source');
+const lockCommit = readCliOption('--commit');
+
+function readCliOption(name) {
+  const index = process.argv.indexOf(name);
+  if (index < 0) return undefined;
+  const value = process.argv[index + 1];
+  if (!value || value.startsWith('--')) {
+    throw new Error(`${name} requires a value.`);
+  }
+  return value;
+}
 const generatedModulePath = path.join(
   rootDir,
   'lib',
@@ -1189,17 +1204,41 @@ function resolveRemoteRef(project) {
 async function resolveWorkspaceLocks(docsSources) {
   const locks = await readDocsSourceLocks();
 
+  if ((lockSource || lockCommit) && !updateLock) {
+    throw new Error('--source and --commit only apply with --update-lock.');
+  }
+  if (lockCommit && !lockSource) {
+    throw new Error('--commit requires --source to name the source it pins.');
+  }
+  if (lockCommit && !/^[0-9a-f]{40}$/u.test(lockCommit)) {
+    throw new Error('--commit must be a full 40-character commit SHA.');
+  }
+
+  if (updateLock && process.env.DOCS_USE_LOCAL_WORKSPACES === '1') {
+    throw new Error(
+      '--update-lock cannot verify commits while DOCS_USE_LOCAL_WORKSPACES=1.',
+    );
+  }
+
   if (updateLock) {
+    if (
+      lockSource &&
+      !docsSources.some(
+        (project) =>
+          project.package === lockSource && project.mode === 'workspace',
+      )
+    ) {
+      throw new Error(`No workspace docs source named "${lockSource}".`);
+    }
     for (const project of docsSources) {
       if (project.mode !== 'workspace') continue;
+      if (lockSource && project.package !== lockSource) continue;
       locks[project.package] = {
-        commit: resolveRemoteRef(project),
+        commit: lockCommit ?? resolveRemoteRef(project),
         ref: project.ref,
         source: project.source,
       };
     }
-
-    await writeFileIfChanged(lockPath, `${JSON.stringify(locks, null, 2)}\n`);
   }
 
   for (const project of docsSources) {
@@ -1496,14 +1535,19 @@ async function main() {
   validateDocsSources(docsSources);
   const workspaceLocks = await resolveWorkspaceLocks(docsSources);
 
+  const isSelected = (project) =>
+    enabledOverride === 'all' || enabledOverride.size === 0
+      ? true
+      : enabledOverride.has(project.package);
+  // A lock being updated must sync here, so its new commit is verified
+  // before the lock is written, even when DOCS_SOURCE_IDS leaves it out.
+  const isLockTarget = (project) =>
+    updateLock &&
+    project.mode === 'workspace' &&
+    (!lockSource || project.package === lockSource);
+
   const enabledProjects = docsSources
-    .filter((project) =>
-      enabledOverride === 'all'
-        ? true
-        : enabledOverride.size > 0
-          ? enabledOverride.has(project.package)
-          : true,
-    )
+    .filter((project) => isSelected(project) || isLockTarget(project))
     .map((project) => ({
       ...project,
       excludedSourcePrefixes: getExcludedSourcePrefixes(project, docsSources),
@@ -1517,9 +1561,21 @@ async function main() {
     results.push(await syncProject(project));
   }
 
+  // Record updated locks only after every enabled source synced at its new
+  // commit, so a commit that cannot be fetched never replaces a working lock.
+  if (updateLock) {
+    await writeFileIfChanged(
+      lockPath,
+      `${JSON.stringify(workspaceLocks, null, 2)}\n`,
+    );
+  }
+
   printSyncSummary(results);
-  await writeGeneratedModule(enabledProjects);
-  await writeGeneratedNav(results, enabledProjects);
+  // Generated imports and nav cover only the selected sources, so a lock
+  // target synced just for verification is not registered as a collection.
+  const generatedProjects = enabledProjects.filter(isSelected);
+  await writeGeneratedModule(generatedProjects);
+  await writeGeneratedNav(results, generatedProjects);
 }
 
 main().catch((error) => {

@@ -260,6 +260,22 @@ Use `pnpm docs:lock` intentionally to advance workspace sources to the latest
 commit on their configured ref. Normal builds only consume the recorded commit,
 so a branch update cannot silently change a deployment.
 
+To advance one source, pass `--source <package>`; to pin it to a specific
+commit instead of the tip of its ref, also pass `--commit <sha>`:
+
+```sh
+node scripts/docs-sync.mjs --update-lock --source xstate-v6 --commit <sha>
+```
+
+XState docs follow releases automatically. Every hour, the `Sync XState docs`
+workflow reads statelyai/xstate's public GitHub releases. When the latest
+`xstate@6.*` release on the ref that `docs-sources.json` tracks is newer than the
+pinned commit, it pins `xstate-v6` to that release's commit and opens or updates
+a pull request on the `docs-sync/xstate-v6` branch. Merge it to deploy. It never
+moves the pin backward, and it needs no token from statelyai/xstate. Run the
+workflow by hand from the Actions tab to sync right away, or pass a commit to
+pin that commit, including an older one to roll back.
+
 ### Routing and Flattening
 
 Workspace sources preserve their relative hierarchy under `route`. When
