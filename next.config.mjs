@@ -91,6 +91,11 @@ const config = {
         destination: '/docs/check-machines',
         permanent: true,
       },
+      {
+        source: '/mermaid',
+        destination: 'https://editor.stately.ai/mermaid',
+        permanent: false,
+      },
     ];
   },
   async rewrites() {
