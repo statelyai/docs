@@ -67,7 +67,9 @@ export function Loop() {
           <div data-edge-id="review-evidence" className="min-w-0 lg:col-start-1 lg:col-span-2 lg:row-start-3 lg:mt-12">
             <StateNode title={<h3 className={nodeTitleCls}>Review the evidence</h3>} className="h-full">
               <p className="px-3 pb-3 text-[14px] leading-relaxed text-[var(--sp-muted)]">
-                Review the source citations behind the model. Run application tests to confirm how the code behaves. <TextLink href="/docs/packages/mcp">MCP docs</TextLink>
+                Review the source citations behind the model. Run application tests to confirm how the code behaves.{' '}
+                <TextLink href="/docs/review-behavior-changes">Try a behavior review</TextLink> or see how{' '}
+                <TextLink href="/docs/check-machines">machine checks</TextLink> find dead ends and unreachable states.
               </p>
             </StateNode>
           </div>
