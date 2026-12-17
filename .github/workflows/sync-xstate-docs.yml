@@ -38,12 +38,6 @@ jobs:
           # The sync PR targets the default branch, so start from it even when
           # the workflow is run by hand from another branch.
           ref: ${{ github.event.repository.default_branch }}
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - uses: pnpm/action-setup@v4
-      - run: pnpm install --frozen-lockfile --ignore-scripts
-
       - name: Find the commit to pin
         id: target
         env:
@@ -91,6 +85,17 @@ jobs:
           fi
           echo "Syncing XState docs to $tag ($release_commit)."
           echo "commit=$release_commit" >> "$GITHUB_OUTPUT"
+
+      # Install only when there is something to sync, so most hourly runs
+      # finish in seconds.
+      - uses: actions/setup-node@v4
+        if: steps.target.outputs.skip != 'true'
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+        if: steps.target.outputs.skip != 'true'
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+        if: steps.target.outputs.skip != 'true'
 
       - name: Pin the docs source
         if: steps.target.outputs.skip != 'true'
