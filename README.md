@@ -267,13 +267,14 @@ commit instead of the tip of its ref, also pass `--commit <sha>`:
 node scripts/docs-sync.mjs --update-lock --source xstate-v6 --commit <sha>
 ```
 
-XState docs follow releases automatically. After statelyai/xstate publishes
-packages, its Publish workflow dispatches an `xstate-release` event with the
-released commit. The `Sync XState docs` workflow pins `xstate-v6` to that commit
-and opens or updates a pull request on the `docs-sync/xstate-v6` branch. Merge
-it to deploy. Run the workflow by hand from the Actions tab to resync, with an
-optional commit. Releases from a ref other than the one `docs-sources.json`
-tracks are ignored.
+XState docs follow releases automatically. Every hour, the `Sync XState docs`
+workflow reads statelyai/xstate's public GitHub releases. When the latest
+`xstate@*` release on the ref that `docs-sources.json` tracks is newer than the
+pinned commit, it pins `xstate-v6` to that release's commit and opens or updates
+a pull request on the `docs-sync/xstate-v6` branch. Merge it to deploy. It never
+moves the pin backward, and it needs no token from statelyai/xstate. Run the
+workflow by hand from the Actions tab to sync right away, or pass a commit to
+pin that commit, including an older one to roll back.
 
 ### Routing and Flattening
 
