@@ -269,7 +269,7 @@ node scripts/docs-sync.mjs --update-lock --source xstate-v6 --commit <sha>
 
 XState docs follow releases automatically. Every hour, the `Sync XState docs`
 workflow reads statelyai/xstate's public GitHub releases. When the latest
-`xstate@*` release on the ref that `docs-sources.json` tracks is newer than the
+`xstate@6.*` release on the ref that `docs-sources.json` tracks is newer than the
 pinned commit, it pins `xstate-v6` to that release's commit and opens or updates
 a pull request on the `docs-sync/xstate-v6` branch. Merge it to deploy. It never
 moves the pin backward, and it needs no token from statelyai/xstate. Run the

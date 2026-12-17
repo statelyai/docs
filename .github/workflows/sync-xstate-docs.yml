@@ -30,6 +30,8 @@ jobs:
     env:
       SOURCE: xstate-v6
       BRANCH: docs-sync/xstate-v6
+      # v5 releases are also cut from `next`, so match only v6 release tags.
+      RELEASE_TAG_PREFIX: xstate@6.
     steps:
       - uses: actions/checkout@v4
         with:
@@ -56,7 +58,7 @@ jobs:
 
           configured_ref=$(jq -er --arg source "$SOURCE" '.[] | select(.package == $source) | .ref' docs-sources.json)
           tag=$(gh api "repos/statelyai/xstate/releases?per_page=100" \
-            --jq "[.[] | select(.draft | not) | select(.tag_name | startswith(\"xstate@\")) | select(.target_commitish == \"$configured_ref\")][0].tag_name // empty")
+            --jq "[.[] | select(.draft | not) | select(.tag_name | startswith(\"$RELEASE_TAG_PREFIX\")) | select(.target_commitish == \"$configured_ref\")][0].tag_name // empty")
           if [ -z "$tag" ]; then
             echo "::notice::No xstate release found on '$configured_ref'; nothing to sync."
             echo "skip=true" >> "$GITHUB_OUTPUT"
@@ -69,6 +71,11 @@ jobs:
             # Only move forward: skip a release that is already pinned or older
             # than the pinned commit.
             status=$(gh api "repos/statelyai/xstate/compare/$pinned...$release_commit" --jq .status)
+            if [ "$status" = diverged ]; then
+              echo "::warning::$tag is not on the history of the pinned commit $pinned, so it was not synced. Run this workflow by hand with a commit to move the pin back onto the release history."
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
             if [ "$status" != ahead ]; then
               echo "XState docs already include $tag ($status); nothing to sync."
               echo "skip=true" >> "$GITHUB_OUTPUT"
