@@ -182,7 +182,9 @@ const snapshot = store.getSnapshot();
 - `context` is the current store data. This is the property you will read most of the time.
 - `status` is `'active'` for a store created with the configuration shown above, and it stays `'active'` as the store updates. The shared snapshot type also allows `'done'`, `'error'` and `'stopped'`, matching other XState actors, but a configuration-created store does not enter those statuses on its own. Custom store logic can return them.
 - `output` is the final output of a finished actor. A store does not produce output, so this is `undefined`.
-- `error` is `undefined` for a configuration-created store. If a transition throws, the error is thrown to the caller and the snapshot is not updated by that transition. If an effect triggers a transition that throws, the snapshot update from the earlier transition remains. Wrap `trigger` or `send` calls in `try`/`catch` and do not read `snapshot.error` to detect these errors. Custom store logic that returns an `'error'` status can set this property.
+- `error` is `undefined` for a configuration-created store. Custom store logic that returns an `'error'` status can set this property.
+
+If a transition throws, the error is thrown to the caller instead of being stored in `snapshot.error`, and that transition does not update the snapshot. Wrap synchronous `trigger` or `send` calls in `try`/`catch` to handle it. Errors in async effects happen after the call returns, so handle them inside the effect. If a queued `enqueue.trigger` transition throws, the calling transition is not committed either. Effects run after the commit, so if an effect triggers a throwing transition, the earlier update remains.
 
 ## Schemas
 
