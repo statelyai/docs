@@ -401,10 +401,14 @@ const store = createStore({
   on: {
     fetchData: (context, event, enqueue) => {
       enqueue.effect(async () => {
-        const result = await fetch('/api/data');
-        const data = await result.json();
+        try {
+          const result = await fetch('/api/data');
+          const data = await result.json();
 
-        store.trigger.dataLoaded({ data });
+          store.trigger.dataLoaded({ data });
+        } catch (error) {
+          console.error(error);
+        }
       });
       return context;
     },
