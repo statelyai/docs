@@ -1,4 +1,4 @@
-// Results of statelyai/viz `POST /api/proof` (packages/editor/src/app/api/proof),
+// Results of statelyai/viz `proveXStateSource` (packages/editor/src/proof),
 // pre-computed for each example by scripts/build-check-examples.mjs.
 
 export type ProofOutcome = 'holds' | 'broken' | 'not-checked';
