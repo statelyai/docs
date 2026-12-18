@@ -6,7 +6,7 @@ Next.js and Fumadocs site for Stately's product and package documentation.
 
 <!-- runtime and development command matching package.json#engines, packageManager, and scripts.dev -->
 
-Requires Node.js 24 and pnpm 11.
+Requires Node.js 26.15.1 or later (26.x) and pnpm 11.
 
 ```bash
 pnpm install
