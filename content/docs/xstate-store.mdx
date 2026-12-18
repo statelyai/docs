@@ -165,6 +165,25 @@ store.can.increment({ by: 11 });
 
 Returning `undefined` (or void `return;`) from a transition marks the event as not allowed. Returning the same context object is still allowed, and transitions that enqueue effects, emitted events, or triggered events are allowed.
 
+## Store snapshots
+
+`store.getSnapshot()` returns a snapshot of the store. Subscribers receive the same snapshot shape whenever the store updates:
+
+```ts
+const snapshot = store.getSnapshot();
+// {
+//   context: { count: 2 },
+//   status: 'active',
+//   output: undefined,
+//   error: undefined
+// }
+```
+
+- `context` is the current store data. This is the property you will read most of the time.
+- `status` is `'active'` while the store is running. It can also be `'done'`, `'error'` or `'stopped'`, matching the snapshot shape used by other XState actors.
+- `output` is the final output of a finished actor. A store does not produce output, so this is `undefined`.
+- `error` holds the error when `status` is `'error'`. Otherwise, it is `undefined`.
+
 ## Schemas
 
 XState Store v4 supports [Standard Schema](https://standardschema.dev/) compatible schema libraries. Schemas define the store's runtime-readable contract: the shape of its context, accepted event payloads, and emitted event payloads.
