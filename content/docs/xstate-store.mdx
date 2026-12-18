@@ -403,6 +403,9 @@ const store = createStore({
       enqueue.effect(async () => {
         try {
           const result = await fetch('/api/data');
+          if (!result.ok) {
+            throw new Error(`Request failed with status ${result.status}`);
+          }
           const data = await result.json();
 
           store.trigger.dataLoaded({ data });
