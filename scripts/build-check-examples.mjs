@@ -37,7 +37,15 @@ try {
   await writeFile(input, JSON.stringify(examples));
   execFileSync(
     'pnpm',
-    ['--filter', '@statelyai/editor', '--silent', 'prove-examples', input, outFile],
+    [
+      '--filter',
+      '@statelyai/editor',
+      '--fail-if-no-match',
+      '--silent',
+      'prove-examples',
+      input,
+      outFile,
+    ],
     { cwd: vizDir, stdio: 'inherit' },
   );
 } finally {
