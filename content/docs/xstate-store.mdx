@@ -180,9 +180,9 @@ const snapshot = store.getSnapshot();
 ```
 
 - `context` is the current store data. This is the property you will read most of the time.
-- `status` is `'active'` while the store is running. It can also be `'done'`, `'error'` or `'stopped'`, matching the snapshot shape used by other XState actors.
+- `status` is `'active'` for a store created with the configuration shown above, and it stays `'active'` as the store updates. The shared snapshot type also allows `'done'`, `'error'` and `'stopped'`, matching other XState actors, but a configuration-created store does not enter those statuses on its own. Custom store logic can return them.
 - `output` is the final output of a finished actor. A store does not produce output, so this is `undefined`.
-- `error` holds the error when `status` is `'error'`. Otherwise, it is `undefined`.
+- `error` is `undefined` for a configuration-created store. If a transition throws, the error is thrown to the caller and the snapshot is left unchanged, so handle it with `try`/`catch` around the `trigger` or `send` call instead of reading `snapshot.error`. Custom store logic that returns an `'error'` status can set this property.
 
 ## Schemas
 
