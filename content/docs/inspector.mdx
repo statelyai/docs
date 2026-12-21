@@ -34,10 +34,10 @@ For the Node.js example, use Node.js 22.4 or later and run your app as an ES mod
 
 3. Connect your app. In Node.js, `connect()` reads `STATELY_INSPECT_URL` from the environment. In a browser app, pass the framework-prefixed URL the CLI wrote as the `url` option. For XState, pass the inspection callback when you create an actor.
 
-   ```ts
+   ```js
    import { connect } from '@statelyai/sdk/connect';
    import { createActor } from 'xstate';
-   import { machine } from './machine';
+   import { machine } from './machine.js';
 
    const stately = connect({ name: 'Checkout' });
    const actor = createActor(machine, { inspect: stately.inspect }).start();
