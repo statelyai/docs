@@ -15,30 +15,24 @@ const paymentDescription =
 
 /* ---------- inspection: the editor attached to a running checkout actor ---------- */
 
-const inspectionAlt =
-  'The editor inspecting a running checkout actor. The payment state is active with a double outline; the CHECKOUT transition it just took is highlighted. The inspection panel shows state payment, context orderId order-42, items 3, total 4200, the CHECKOUT event, and the actions reserveInventory and startPayment.';
-
-/** Two slices of one inspection screenshot: the canvas column and the inspection panel, per theme. */
 function Inspection() {
-  const slice = (part: 'canvas' | 'panel', theme: 'dark' | 'light', w: number) => (
-    <img
-      src={`/landing-page/inspection-${part}-${theme}.png`}
-      width={w}
-      height={1040}
-      alt=""
-      loading="lazy"
-      className={`block h-auto ${part === 'canvas' ? 'w-[44%]' : 'w-[56%]'} ${theme === 'dark' ? 'hidden dark:block' : 'dark:hidden'}`}
-    />
-  );
   return (
     <figure className="m-0 w-full max-w-[22rem] overflow-hidden rounded-[var(--sp-radius)] border border-[var(--sp-border)]">
-      <div className="flex">
-        {slice('canvas', 'dark', 400)}
-        {slice('canvas', 'light', 400)}
-        {slice('panel', 'dark', 512)}
-        {slice('panel', 'light', 512)}
-      </div>
-      <figcaption className="sr-only">{inspectionAlt}</figcaption>
+      {(['light', 'dark'] as const).map((theme) => (
+        <img
+          key={theme}
+          src={`/landing-page/inspection-checkout-${theme}.png`}
+          width={1204}
+          height={1366}
+          alt=""
+          loading="lazy"
+          className={`h-auto w-full ${theme === 'dark' ? 'hidden dark:block' : 'block dark:hidden'}`}
+        />
+      ))}
+      <figcaption className="sr-only">
+        The Inspector shows the checkout actor in the payment state. The Events panel lists
+        the initial cart state and the CHECKOUT event that moved the actor to payment.
+      </figcaption>
     </figure>
   );
 }
