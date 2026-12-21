@@ -165,6 +165,27 @@ store.can.increment({ by: 11 });
 
 Returning `undefined` (or void `return;`) from a transition marks the event as not allowed. Returning the same context object is still allowed, and transitions that enqueue effects, emitted events, or triggered events are allowed.
 
+## Store snapshots
+
+`store.getSnapshot()` returns a snapshot of the store. Subscribers receive the same snapshot shape whenever the store updates:
+
+```ts
+const snapshot = store.getSnapshot();
+// {
+//   context: { count: 2 },
+//   status: 'active',
+//   output: undefined,
+//   error: undefined
+// }
+```
+
+- `context` is the current store data. This is the property you will read most of the time.
+- `status` is `'active'` for a store created with the configuration shown above, and it stays `'active'` as the store updates. The shared snapshot type also allows `'done'`, `'error'` and `'stopped'`, matching other XState actors, but a configuration-created store does not enter those statuses on its own. Custom store logic can return them.
+- `output` is the final output of a finished actor. A store does not produce output, so this is `undefined`.
+- `error` is `undefined` for a configuration-created store. Custom store logic that returns an `'error'` status can set this property.
+
+If a transition throws, the error is thrown to the caller instead of being stored in `snapshot.error`, and that transition does not update the snapshot. Wrap synchronous `trigger` or `send` calls in `try`/`catch` to handle it. Errors in async effects happen after the call returns, so handle them inside the effect. If a queued `enqueue.trigger` transition throws, the calling transition is not committed either. Effects run after the commit, so if an effect triggers a throwing transition, the earlier update remains.
+
 ## Schemas
 
 XState Store v4 supports [Standard Schema](https://standardschema.dev/) compatible schema libraries. Schemas define the store's runtime-readable contract: the shape of its context, accepted event payloads, and emitted event payloads.
@@ -380,10 +401,17 @@ const store = createStore({
   on: {
     fetchData: (context, event, enqueue) => {
       enqueue.effect(async () => {
-        const result = await fetch('/api/data');
-        const data = await result.json();
+        try {
+          const result = await fetch('/api/data');
+          if (!result.ok) {
+            throw new Error(`Request failed with status ${result.status}`);
+          }
+          const data = await result.json();
 
-        store.trigger.dataLoaded({ data });
+          store.trigger.dataLoaded({ data });
+        } catch (error) {
+          console.error(error);
+        }
       });
       return context;
     },
