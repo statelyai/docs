@@ -12,6 +12,39 @@ Stately Inspector is a tool that allows you to inspect your application’s stat
 
 </Callout>
 
+## Start a live inspection session
+
+Use the Stately CLI and SDK to see states, events, and transitions from multiple development processes in one inspector.
+
+1. Run the CLI from your app directory.
+
+   ```bash
+   npx statelyai inspect
+   ```
+
+   The CLI opens the inspector and writes the connection URL to a Git-ignored development env file. Load the file when you start each process. The URL contains a producer token. Keep it out of source control and use it only in development.
+
+2. Install the SDK in your app.
+
+   ```bash
+   npm install @statelyai/sdk
+   ```
+
+3. Connect your app. In Node.js, `connect()` reads `STATELY_INSPECT_URL` from the environment. In a browser app, pass the framework-prefixed URL the CLI wrote as the `url` option. For XState, pass the inspection callback when you create an actor.
+
+   ```ts
+   import { connect } from '@statelyai/sdk/connect';
+   import { createActor } from 'xstate';
+   import { machine } from './machine';
+
+   const stately = connect({ name: 'Checkout' });
+   const actor = createActor(machine, { inspect: stately.inspect }).start();
+   ```
+
+   For other libraries, call `stately.actor(id, state)` to register an entity and `stately.state(id, state, event)` when it changes state.
+
+4. Exercise the app and run `npx statelyai inspect status` to see the recorded states and transitions. Run `npx statelyai inspect stop` to revoke the session and remove its environment entries.
+
 ## Inspect OpenTelemetry traces
 
 Use the Stately SDK relay to inspect OTLP/HTTP JSON traces from agents and services. The inspector infers statecharts from the spans it receives.
