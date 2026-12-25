@@ -47,7 +47,7 @@ const columns: { title: string; links: FooterLink[] }[] = [
 const legal: FooterLink[] = [
   { text: 'Privacy', href: '/privacy' },
   { text: 'Terms', href: '/terms' },
-  { text: 'Code of conduct', href: '/code-of-conduct' },
+  { text: 'Code of conduct', href: 'https://github.com/statelyai/xstate/blob/main/CODE_OF_CONDUCT.md' },
 ];
 
 const linkCls = 'text-[var(--sp-muted)] hover:text-[var(--sp-fg)] transition-colors';

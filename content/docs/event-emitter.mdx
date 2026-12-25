@@ -9,7 +9,7 @@ State machines and other types of actor logic in XState have the ability to emit
 With state machines, you can emit events using the `emit(event)` action creator.
 
 ```ts
-import { setup, emit } from 'xstate';
+import { createActor, setup, emit } from 'xstate';
 
 const machine = setup({
   actions: {

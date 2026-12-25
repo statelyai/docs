@@ -73,7 +73,7 @@ actor.subscribe((snapshot) => {
 You can read the output type from any actor using `OutputFrom<typeof actor>`:
 
 ```ts
-import type { OutputFrom } from 'xstate';
+import { createActor, type OutputFrom } from 'xstate';
 import { machine } from './machine';
 
 const actor = createActor(machine);

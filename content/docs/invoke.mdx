@@ -89,7 +89,9 @@ Actors can also be invoked on the _root_ of the machine, and they will be active
 
 ```ts
 import { fromEvent } from 'rxjs';
-import { fromEventObservable } from 'xstate';
+import { createMachine, fromEventObservable } from 'xstate';
+import type { EventObject, Subscribable } from 'xstate';
+
 const interactiveMachine = createMachine({
   // [!code highlight:5]
   invoke: {
@@ -965,8 +967,9 @@ const userMachine = setup({
 ### Cheatsheet: invoke an actor on the root of the machine
 
 ```ts
-import { createMachine } from 'xstate';
-import { fromEventObservable, fromEvent } from 'rxjs';
+import { createMachine, fromEventObservable } from 'xstate';
+import type { EventObject, Subscribable } from 'xstate';
+import { fromEvent } from 'rxjs';
 
 const interactiveMachine = createMachine({
   // [!code highlight:5]

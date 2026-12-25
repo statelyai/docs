@@ -173,19 +173,20 @@ const machine = createMachine({
 Another case where it helpful to use `assertEvent` is when specifying `input` for an invoked actor. The `event` received could be any one of the events received by that actor. In order for TypeScript to recognize the event type and its properties, you can use `assertEvent` to narrow down the event type.
 
 ```ts
-import { createMachine, assertEvent } from 'xstate';
+import { setup, fromPromise, assertEvent } from 'xstate';
 
-const machine = createMachine({
+const machine = setup({
   types: {
     events: {} as
       | { type: 'messageSent'; message: string }
       | { type: 'incremented'; count: number },
   },
   actors: {
-    someActor: fromPromise<void, { message: string }>(({ input }) => {
+    someActor: fromPromise<void, { message: string }>(async ({ input }) => {
       // actor implementation
     }),
-  }
+  },
+}).createMachine({
   // ...
   states: {
     someState: {

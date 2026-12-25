@@ -46,7 +46,7 @@ Typically, a state machine will have multiple [finite states](finite-states) tha
 When the machine reaches the `'red'` parent state, it will also be in the `'red.walk'` state, as it is specified in the `initial` property of the `'red'` state.
 
 ```ts
-import { createMachine } from 'xstate';
+import { createActor, createMachine } from 'xstate';
 
 const trafficLightMachine = createMachine({
   // [!code highlight:1]
