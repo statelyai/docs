@@ -695,6 +695,20 @@ async function rewriteEntryBody(
       break;
     }
 
+    // A sibling package whose README is published as its own docs index.
+    if (!replacementTarget) {
+      const siblingUrl = project.siblingReadmeUrls?.get(resolvedPath);
+      if (siblingUrl) replacementTarget = `${siblingUrl}${suffix}`;
+    }
+
+    // Snapshot sources are private, so readers cannot open links to their other
+    // files. Keep the link text only.
+    if (!replacementTarget && project.mode === 'snapshot' && !open.startsWith('![')) {
+      const label = open.slice(1, -2);
+      rewritten = rewritten.replace(fullMatch, () => label);
+      continue;
+    }
+
     if (!replacementTarget) {
       if (isMarkdownPath(resolvedPath)) {
         replacementTarget = `${getSourceUrl(repo, resolvedPath, sourceRef)}${suffix}`;
@@ -1074,6 +1088,22 @@ function getExcludedSourcePrefixes(docsSource, allSources) {
         : candidate.sourceSubpath,
     )
     .filter(Boolean);
+}
+
+function getSiblingReadmeUrls(docsSource, allSources) {
+  return new Map(
+    allSources
+      .filter(
+        (candidate) =>
+          candidate.package !== docsSource.package &&
+          candidate.repo === docsSource.repo &&
+          candidate.sourceSubpath,
+      )
+      .map((candidate) => [
+        `${candidate.sourceSubpath}/README.md`,
+        getProjectDocsUrl(candidate, 'index'),
+      ]),
+  );
 }
 
 function validateDocsSources(docsSources) {
@@ -1551,6 +1581,7 @@ async function main() {
     .map((project) => ({
       ...project,
       excludedSourcePrefixes: getExcludedSourcePrefixes(project, docsSources),
+      siblingReadmeUrls: getSiblingReadmeUrls(project, docsSources),
       sourceRef: workspaceLocks[project.package]?.commit ?? project.ref,
     }));
 
