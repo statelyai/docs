@@ -334,6 +334,10 @@ export const externalDocsNav = [
         "url": "/docs/xstate/v6/persist-and-restore-actors"
       },
       {
+        "title": "Version machines and migrate snapshots",
+        "url": "/docs/xstate/v6/machine-versions"
+      },
+      {
         "title": "Expose actors to browser agents",
         "url": "/docs/xstate/v6/webmcp"
       },
