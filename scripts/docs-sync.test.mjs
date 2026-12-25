@@ -226,6 +226,16 @@ test('workspace docs use locked checkouts and available source-owned navigation'
   );
 });
 
+test('snapshots of private sources do not link readers to private files', async () => {
+  for (const source of ['cli', 'mcp', 'sdk']) {
+    const page = await readFile(
+      path.join(rootDir, 'external-docs', source, 'docs', 'index.md'),
+      'utf8',
+    );
+    assert.doesNotMatch(page, /\]\(https:\/\/github\.com\/statelyai\/viz\//u);
+  }
+});
+
 test('XState Effect docs appear in the mounted workspace navigation', async (t) => {
   const generatedModules = [
     path.join(rootDir, 'lib', 'external-docs-nav.generated.ts'),

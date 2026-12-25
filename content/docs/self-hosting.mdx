@@ -19,6 +19,7 @@ Install dependencies, build the app, and start the default no-auth deployment:
 
 ```bash
 pnpm install
+export NEXT_PUBLIC_BASE_URL=http://localhost:3000
 AUTH_PROVIDER=none EDITOR_SYNC_AUTH_REQUIRED=false AI_ENABLED=false pnpm build:app
 AUTH_PROVIDER=none EDITOR_SYNC_AUTH_REQUIRED=false AI_ENABLED=false pnpm start -H 0.0.0.0
 ```
@@ -77,16 +78,16 @@ For cross-origin host apps, add the host origin to `API_ALLOWED_ORIGINS` and set
 
 ## Configuration
 
-| Variable                            | Required                           | Suggested pilot value   | Purpose                                                                                                                                               |
-| ----------------------------------- | ---------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_BASE_URL`              | Yes                                | `http://localhost:3000` | Public URL for the editor app. This origin is also allowed to call editor APIs.                                                                       |
-| `API_ALLOWED_ORIGINS`               | No                                 | Local dev origins       | Comma-separated origins allowed to call editor APIs.                                                                                                  |
-| `AUTH_PROVIDER`                     | No                                 | `none`                  | `none` allows all validated requests. `stately` verifies Stately API keys. Unset means Stately auth in production and allow-all in local development. |
-| `OAUTH_ISSUER`                      | When `AUTH_PROVIDER` is not `none` | unset                   | OAuth issuer people sign in with. Without it, a production server with sign-in enabled returns errors instead of editor pages.                        |
-| `EDITOR_SYNC_AUTH_REQUIRED`         | No                                 | `false`                 | API-key gate for `/api/editor-sync/*`. Set to `true` if those endpoints should require a token.                                                       |
-| `AI_ENABLED`                        | No                                 | `false`                 | Set to `false` to disable AI routes.                                                                                                                  |
-| `OPENAI_API_KEY`                    | Only when AI is enabled            | unset                   | Required by the current AI route when `AI_ENABLED` is not `false`.                                                                                    |
-| `NEXT_PUBLIC_LIVEBLOCKS_PUBLIC_KEY` | Only for default comments          | unset                   | Enables standalone comments with a public Liveblocks key. Embed integrations can pass comments config instead.                                        |
+| Variable                            | Required                  | Suggested pilot value   | Purpose                                                                                                                                               |
+| ----------------------------------- | ------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_BASE_URL`              | Yes                       | `http://localhost:3000` | Public URL for the editor app. This origin is also allowed to call editor APIs.                                                                       |
+| `API_ALLOWED_ORIGINS`               | No                        | Local dev origins       | Comma-separated origins allowed to call editor APIs.                                                                                                  |
+| `AUTH_PROVIDER`                     | No                        | `none`                  | `none` turns off API authentication. `stately` verifies Stately API keys. Unset uses Stately verification in production and accepts any non-empty token in local development. |
+| `OAUTH_ISSUER`                      | Unless `AUTH_PROVIDER=none` | unset                 | OAuth issuer that signs people in to the standalone editor. In production, editor pages return an error without it. |
+| `EDITOR_SYNC_AUTH_REQUIRED`         | No                        | `false`                 | API-key gate for `/api/editor-sync/*`. Set to `true` if those endpoints should require a token.                                                       |
+| `AI_ENABLED`                        | No                        | `false`                 | Set to `false` to disable AI routes.                                                                                                                  |
+| `OPENAI_API_KEY`                    | Only when AI is enabled   | unset                   | Required by the current AI route when `AI_ENABLED` is not `false`.                                                                                    |
+| `NEXT_PUBLIC_LIVEBLOCKS_PUBLIC_KEY` | Only for default comments | unset                   | Enables standalone comments with a public Liveblocks key. Embed integrations can pass comments config instead.                                        |
 
 ## Deployment modes
 
@@ -118,11 +119,11 @@ Use Stately API-key validation when the editor should validate requests itself:
 
 ```bash
 AUTH_PROVIDER=stately
-OAUTH_ISSUER=https://your-oauth-issuer.example.com
+OAUTH_ISSUER=https://auth.example.com
 EDITOR_SYNC_AUTH_REQUIRED=true
 ```
 
-`OAUTH_ISSUER` is required in this mode. People who open the editor sign in there first.
+`OAUTH_ISSUER` signs people in to the standalone editor.
 
 Host apps should pass `apiKey` to `createStatelyEmbed()`, or requests must carry a valid bearer token.
 
@@ -141,6 +142,7 @@ For a token-gated deployment:
 ```bash
 EDITOR_SYNC_AUTH_REQUIRED=true
 AUTH_PROVIDER=stately
+OAUTH_ISSUER=https://auth.example.com
 ```
 
 The default request body limit is 2 MB. Override it with:
@@ -192,7 +194,7 @@ Comments are optional. For embed integrations, pass a `comments` object to `embe
 
 - Set `NEXT_PUBLIC_BASE_URL` to the externally reachable HTTPS URL.
 - Set `API_ALLOWED_ORIGINS` to only the host app origins that should call editor APIs.
-- Decide whether auth is handled by the editor (`AUTH_PROVIDER=stately`) or by a reverse proxy (`AUTH_PROVIDER=none` behind the proxy).
+- Decide whether auth is handled by the editor (`AUTH_PROVIDER=stately` with `OAUTH_ISSUER`) or by a reverse proxy (`AUTH_PROVIDER=none` behind the proxy).
 - Disable AI with `AI_ENABLED=false` unless the deployment has an approved AI provider and `OPENAI_API_KEY`.
 - Decide whether comments are disabled, Liveblocks-hosted, or pointed at a self-hosted Liveblocks-compatible endpoint.
 - Store edited machines through the host app by handling SDK `save` or `change` events.
