@@ -40,6 +40,16 @@ The agent reads your code, writes the features, and saves them to your project. 
 
 To keep the docs next to your code, run [`statelyai open`](/docs/packages/cli#open) in your checkout. It reads and writes `.statelyai/spec.json`, so changes to your docs go through the same pull requests as your code.
 
+If your docs are already in a Stately project, copy them into the repository first. Replace `<project>` with the project’s ID or URL:
+
+```bash
+npx statelyai login
+npx statelyai spec export --project <project> --format json --out feature-docs.json
+npx statelyai spec import feature-docs.json --storage local
+```
+
+Imported entries need to be reviewed again. The two copies don’t sync, so later changes in one don’t appear in the other.
+
 If your `.gitignore` lists `.statelyai/`, Git skips that file. Run `git add -f .statelyai/spec.json` once to start tracking it.
 
 ## Read them
@@ -70,6 +80,8 @@ Reviewing tells you that someone agrees with a rule. Tests tell you that the app
 A feature is **Verified** when every one of its rules passed its tests at the documented commit. You can generate those tests from a feature’s flow.
 
 First, [keep your feature docs in your repository](#keep-them-in-your-repository), because the tests are written from `.statelyai/spec.json`. The flow also needs to be an XState v6 machine in your code. If a feature doesn’t have one, choose **Make a flow** on it and give the prompt to your coding agent.
+
+The tests use the `xstate` package installed in your repository, so it has to be v6 too. If the rest of your app uses v5, installing v6 replaces it. Upgrade before you start, or try this on a branch.
 
 Then:
 
