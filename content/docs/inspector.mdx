@@ -54,11 +54,11 @@ Use the Stately SDK relay to inspect OTLP/HTTP JSON traces from agents and servi
 1. Start a local relay.
 
    ```bash
-   npx --yes --package=@statelyai/sdk@0.57.0 --package=ws@8 stately-sdk relay
+   npx -p @statelyai/sdk -p ws stately-sdk relay
    ```
 
 2. Set the trace exporter endpoint to `http://127.0.0.1:4242/v1/traces?r=<room-id>` and select `http/json` as the protocol. Replace `<room-id>` with a random UUID v4 and keep it private.
-3. Open `http://localhost:3000/inspect?ws=ws%3A%2F%2F127.0.0.1%3A4242&r=<room-id>` in your [self-hosted Stately editor](/docs/self-hosting). Use the same room ID and replace `http://localhost:3000` with your editor's address if it differs.
+3. Open `https://editor.stately.ai/inspect?ws=ws%3A%2F%2F127.0.0.1%3A4242&r=<room-id>` with the same room ID. With a [self-hosted Stately editor](/docs/self-hosting), use its address instead of `https://editor.stately.ai`.
 4. Run the app to send a trace.
 
 ## Install Stately Inspector
@@ -68,6 +68,8 @@ To inspect applications with Stately Inspector, install [Stately Inspect](https:
 ```bash
 npm install @statelyai/inspect
 ```
+
+This package opens its own inspector page in a popup or iframe. It does not join the [live inspection sessions](#start-a-live-inspection-session) that `npx statelyai inspect` starts.
 
 Then import the relevant inspector creator into your app. The creator is used to create an inspector (e.g., a browser or WebSocket inspector) that you can use to either connect to XState actors and/or manually send inspection events to Stately Inspector:
 
@@ -107,7 +109,7 @@ You can pass the following options to the browser inspector:
 - `serialize` - a function that takes an inspection event and allows you to serialize it before sending it to the Stately Inspector.
 - `autoStart` - whether to automatically start the inspector. Defaults to `true`.
   - If `autoStart: false`, you can start the inspector by calling `inspector.start()`.
-- `url` - the URL of the Stately Inspector to open. Defaults to `https://stately.ai/inspector`.
+- `url` - the URL of the Stately Inspector to open. Defaults to `https://stately.ai/inspect`.
 - `iframe` - the `<iframe>` element to use for the inspector. Defaults to `null`.
 
 **Example usage:**
