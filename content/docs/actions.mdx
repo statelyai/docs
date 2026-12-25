@@ -29,6 +29,9 @@ const feedbackMachine = setup({
     },
     showConfetti: () => {
       // ...
+    },
+    exitAction: () => {
+      // ...
     }
   }
 }).createMachine({
@@ -46,7 +49,7 @@ const feedbackMachine = setup({
       exit: [
         { type: 'exitAction' }
       ]
-    }
+    },
     thanks: {
       entry: [
         { type: 'showConfetti' }
@@ -276,7 +279,7 @@ The `assign(...)` action is a special action that assigns data to the state cont
 Assignments can be an object of key-value pairs where the keys are `context` keys and the values are either static values or expressions that return the new value:
 
 ```ts
-import { setup, assign } from 'xstate';
+import { createActor, setup, assign } from 'xstate';
 
 const countMachine = setup({
   types: {
@@ -358,7 +361,7 @@ import { createMachine, raise } from 'xstate';
 const machine = createMachine({
   // ...
   // [!code highlight:1]
-  entry: raise({ type: 'someEvent', data: 'someData' });
+  entry: raise({ type: 'someEvent', data: 'someData' }),
 });
 ```
 
@@ -390,7 +393,7 @@ const machine = createMachine({
     { type: 'someEvent' },
     // [!code highlight:1]
     { delay: 1000 }
-  );
+  ),
 });
 ```
 
@@ -496,7 +499,7 @@ Prefer `sendTo(...)`: pass actor refs (such as the parent actor ref) to other ac
 <summary>Example using input:</summary>
 
 ```ts
-import { createMachine, sendTo } from 'xstate';
+import { createActor, createMachine, sendTo } from 'xstate';
 
 const childMachine = createMachine({
   context: ({ input }) => ({
@@ -748,7 +751,7 @@ const machine = createMachine({
 The `stopChild(...)` action stops a child actor. Actors can only be stopped from their parent actor:
 
 ```ts
-import { createMachine, stopChild } from 'xstate';
+import { createMachine, fromPromise, stopChild } from 'xstate';
 
 const machine = createMachine({
   context: ({ spawn }) => ({

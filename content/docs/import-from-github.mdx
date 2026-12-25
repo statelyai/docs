@@ -19,10 +19,11 @@ You can work with the state machines in your GitHub repositories without copying
 
 1. Open the [Stately editor](https://editor.stately.ai).
 2. Open the **New machine** menu and choose **Import from GitHub**.
-3. Paste the public repository URL and name the lifecycle to map. Add a folder to keep the scan focused.
-4. Choose **Preview lifecycle**, then save the machine to a project.
+3. Choose the **Lifecycle (AI)** tab.
+4. Paste the public repository URL and name the lifecycle to map. Add a folder to keep the scan focused.
+5. Choose **Preview lifecycle**, then save the machine to a project.
 
-Stately reads XState machines directly, and it can infer lifecycles from status fields in code that doesn’t use XState. See [Turn your code into an interactive state machine diagram](/docs/state-machine-diagram-from-code). For private repositories, [edit machines in your checkout](#edit-machines-in-your-repository) instead.
+Stately infers the lifecycle from the code that changes a status field, so the code doesn’t need to use XState. See [Turn your code into an interactive state machine diagram](/docs/state-machine-diagram-from-code). For private repositories, [edit machines in your checkout](#edit-machines-in-your-repository) instead.
 
 ### GitHub URL shortcut
 
@@ -54,7 +55,13 @@ When you save in the editor, the CLI writes the changes back to your source file
 
 [Install the StatelyAI GitHub App](https://github.com/apps/statelyai) on your repositories. When a pull request changes a state machine, the app comments with the states and transitions that changed and before and after diagrams.
 
-Public repositories are free. Private repositories need a [Pro](studio-pro-plan) or [Team](studio-team-plan) plan.
+Public repositories are free. Private repositories need a [Pro](studio-pro-plan) or [Team](studio-team-plan) plan linked to the installation:
+
+1. Install the app. GitHub returns you to Stately.
+2. Sign in with your Pro or Team account and authorize Stately on GitHub. You must own the account or organization the app is installed on.
+3. Choose **Link to my plan**.
+
+The link lasts 35 days. To renew it, open the app’s **Configure** page on GitHub and authorize Stately again.
 
 ## Moving from GitHub Sync
 

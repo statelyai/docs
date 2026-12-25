@@ -66,6 +66,7 @@ show the prompt without hover. The page scrolls over the embed until the viewer
 activates it. Moving the pointer outside or clicking the host page restores the overlay.
 On touch devices, an active frame that fills the viewport shows **Stop interacting**
 to restore page scrolling.
+See click to interact.
 
 Use `createStatelyInteractionGate(iframe)` to apply the same behavior to an
 existing iframe while keeping its URL, including public `/viz` embeds. Browsers
@@ -139,7 +140,7 @@ For same-site OAuth embeds without an API key, the sign-in prompt reports
 `unauthenticated` through `onError` and reveals the iframe. Keep it mounted;
 initialization remains queued until sign-in completes and the editor is ready.
 Source conversion failures notify `onError` and reveal the editor's error screen.
-Protocol incompatibility also reveals the frame and reports the
+Protocol incompatibility also restores the frame's visibility and reports the
 failure to the host.
 
 
@@ -425,7 +426,7 @@ The inspector also accepts read-only `documents`, panel configuration, initial
 `setTheme(theme)`, `setViewMode(mode)`, and `setSettings(settings)` to control the
 viewer without restarting inspection. `on('loaded', ...)` reports a usable
 viewer separately from relay `ready`; `on('capabilityDenied', ...)` reports
-blocked viewer actions.
+blocked viewer actions. See inspector controls.
 
 If you already have the actor reference, `inspector.attach(actor)` subscribes to
 its system and backfills actors that are already running.
@@ -641,7 +642,7 @@ npx statelyai open
 
 `export` converts through the configured editor API without opening a browser.
 Use `--out` to write an artifact, `--check` to compare it in CI, or `--json` for
-structured content and warnings. See the [CLI on npm](https://www.npmjs.com/package/statelyai).
+structured content and warnings. See the [CLI export reference](/docs/packages/cli#export).
 
 `statelyai diff` ignores entity IDs and presentation-only layout or color
 fields, so `--fail-on-changes` can gate CI on machine semantics.
@@ -672,6 +673,7 @@ lock/reset icons; disclosure while locked does not mark the layout edited. Use
 to keep simulation in the canvas and disable validation badges/computation.
 Initialize nested states
 with `presentation: { type: 'overlay', overlay: {}, defaultChildStateDisplay: 'inline' }`.
+See granular embed controls.
 
 ## Support
 
@@ -695,7 +697,8 @@ This loader format has its own contract: transition `actions` must be arrays, hi
 The optional `@statelyai/sdk/source-coverage` entry extracts source outcomes,
 instruments trusted v6 models and projects witnessed coverage onto a Viz graph.
 It keeps refusal paths and separate return sites visible, including branches
-sharing a destination.
+sharing a destination. See source transition coverage
+for SDK usage, execution adapters and completeness contract.
 
 ## Session highlights and simulation
 
@@ -710,6 +713,9 @@ updates. MCP `open_stately_editor` accepts the same `session` object. A supplied
 `highlights` list replaces all groups; `[]` clears them. The optional legend is
 hidden by default. Diagnostics identify skipped entities, stopped replays, and
 adjusted simulation positions.
+
+See session presentation for examples,
+replay semantics, and embed protocol messages.
 
 ## Self-hosting
 

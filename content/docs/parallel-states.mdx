@@ -188,21 +188,24 @@ import { createMachine } from 'xstate';
 
 const machine = createMachine({
   // ...
+  initial: 'active',
   states: {
-    type: 'parallel',
-    states: {
-      one: {
-        /* ... */
+    active: {
+      type: 'parallel',
+      states: {
+        one: {
+          /* ... */
+        },
+        two: {
+          /* ... */
+        },
+        three: {
+          /* ... */
+        },
       },
-      two: {
-        /* ... */
+      onDone: {
+        // Taken when all regions have reached their final states
       },
-      three: {
-        /* ... */
-      },
-    },
-    onDone: {
-      // Taken when all regions have reached their final states
     },
   },
 });
