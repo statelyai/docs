@@ -409,7 +409,8 @@ Event observable actor logic is described by an observable stream of [event obje
 Sending events to event observable actors will have no effect.
 
 ```ts
-import { setup, fromEventObservable } from 'xstate';
+import { createActor, setup, fromEventObservable } from 'xstate';
+import type { EventObject, Subscribable } from 'xstate';
 import { fromEvent } from 'rxjs';
 
 const mouseClickLogic = fromEventObservable(

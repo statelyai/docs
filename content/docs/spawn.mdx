@@ -151,7 +151,7 @@ const machine = setup({
 Stopping a child actor does _not_ remove it from `context`. To remove it from context, use the [`assign(...)` action creator](./context):
 
 ```ts
-import { setup, stopChild } from 'xstate';
+import { assign, setup, stopChild } from 'xstate';
 
 const machine = setup({
   // ...

@@ -73,7 +73,7 @@ const feedbackMachine = createMachine({
   states: {
     // ...
     form: {
-      invoke: formMachine,
+      invoke: { src: formMachine },
     },
   },
 });
@@ -194,7 +194,7 @@ const feedbackMachine = createMachine({
   states: {
     // ...
     form: {
-      invoke: formMachine,
+      invoke: { src: formMachine },
     },
   },
 });

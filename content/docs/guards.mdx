@@ -61,24 +61,26 @@ import { createMachine } from 'xstate';
 
 const feedbackMachine = createMachine({
   // ...
-  prompt: {
-    on: {
-      // [!code highlight:15]
-      'feedback.provide': [
-        // Taken if 'sentimentGood' guard evaluates to `true`
-        {
-          guard: 'sentimentGood',
-          target: 'thanks',
-        },
-        // Taken if none of the above guarded transitions are taken
-        // and if 'sentimentBad' guard evaluates to `true`
-        {
-          guard: 'sentimentBad',
-          target: 'form',
-        },
-        // Default transition
-        { target: 'form' },
-      ],
+  states: {
+    prompt: {
+      on: {
+        // [!code highlight:15]
+        'feedback.provide': [
+          // Taken if 'sentimentGood' guard evaluates to `true`
+          {
+            guard: 'sentimentGood',
+            target: 'thanks',
+          },
+          // Taken if none of the above guarded transitions are taken
+          // and if 'sentimentBad' guard evaluates to `true`
+          {
+            guard: 'sentimentBad',
+            target: 'form',
+          },
+          // Default transition
+          { target: 'form' },
+        ],
+      },
     },
   },
 });
@@ -171,7 +173,7 @@ import { and } from 'xstate';
 
 on: {
   event: {
-    guard: and(['isValid', 'isAuthorized']);
+    guard: and(['isValid', 'isAuthorized']),
   }
 }
 ```
@@ -185,7 +187,7 @@ import { and, or } from 'xstate';
 
 on: {
   event: {
-    guard: and(['isValid', or(['isAuthorized', 'isGuest'])]);
+    guard: and(['isValid', or(['isAuthorized', 'isGuest'])]),
   }
 }
 ```
@@ -201,7 +203,7 @@ import { stateIn } from 'xstate';
 
 on: {
   event: {
-    guard: stateIn('#state1');
+    guard: stateIn('#state1'),
   },
   anotherEvent: {
     guard: stateIn({ form: 'submitting' })
@@ -307,24 +309,26 @@ import { createMachine } from 'xstate';
 
 const feedbackMachine = createMachine({
   // ...
-  prompt: {
-    on: {
-      // [!code highlight:15]
-      'feedback.provide': [
-        // Taken if 'sentimentGood' guard evaluates to `true`
-        {
-          guard: 'sentimentGood',
-          target: 'thanks',
-        },
-        // Taken if none of the above guarded transitions are taken
-        // and if 'sentimentBad' guard evaluates to `true`
-        {
-          guard: 'sentimentBad',
-          target: 'form',
-        },
-        // Default transition
-        { target: 'form' },
-      ],
+  states: {
+    prompt: {
+      on: {
+        // [!code highlight:15]
+        'feedback.provide': [
+          // Taken if 'sentimentGood' guard evaluates to `true`
+          {
+            guard: 'sentimentGood',
+            target: 'thanks',
+          },
+          // Taken if none of the above guarded transitions are taken
+          // and if 'sentimentBad' guard evaluates to `true`
+          {
+            guard: 'sentimentBad',
+            target: 'form',
+          },
+          // Default transition
+          { target: 'form' },
+        ],
+      },
     },
   },
 });
@@ -338,7 +342,7 @@ import { createMachine, and } from 'xstate';
 const loginMachine = createMachine({
   on: {
     event: {
-      guard: and(['isValid', 'isAuthorized']);
+      guard: and(['isValid', 'isAuthorized']),
     }
   }
 });
@@ -352,7 +356,7 @@ import { createMachine, and, or } from 'xstate';
 const loginMachine = createMachine({
   on: {
     event: {
-      guard: and(['isValid', or(['isAuthorized', 'isGuest'])]);
+      guard: and(['isValid', or(['isAuthorized', 'isGuest'])]),
     }
   }
 });

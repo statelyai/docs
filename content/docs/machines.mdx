@@ -89,7 +89,7 @@ Machine implementations are the language-specific code that is executed but is n
 The default implementations can be provided in a `setup({...})` function when creating a machine, and then you can reference those implementations using JSON-serializable strings and/or objects, such as `{ type: 'doSomething' }`.
 
 ```ts
-import { setup } from 'xstate';
+import { createActor, setup } from 'xstate';
 
 const feedbackMachine = setup({
   // Default implementations
@@ -509,7 +509,7 @@ For best results, use the latest TypeScript version. [Read more about XState and
 The best way to provide strong typing for your machine is to use the `setup(...)` function and/or the `.types` property.
 
 ```ts
-import { setup, fromPromise } from 'xstate';
+import { assign, setup, fromPromise } from 'xstate';
 
 const someAction = () => {
   /* ... */
@@ -583,7 +583,7 @@ const machine = createMachine({
 ### Cheatsheet: setup a machine with implementations
 
 ```ts
-import { setup } from 'xstate';
+import { setup, fromPromise } from 'xstate';
 
 const machine = setup({
   actions: {

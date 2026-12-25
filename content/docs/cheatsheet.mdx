@@ -275,7 +275,7 @@ const machine = setup({
         toggle: {
           target: 'inactive',
           // [!code highlight:1]
-          actions: [{ type: 'notify' }],
+          actions: [{ type: 'notify', params: { message: 'Deactivated' } }],
         },
       },
     },
@@ -591,25 +591,25 @@ const machine = setup({
   types: {
     context: {} as {
       count: number;
-    };
+    },
     events: {} as
-      | { type: 'inc'; }
+      | { type: 'inc' }
       | { type: 'dec' }
-      | { type: 'incBy'; amount: number };
+      | { type: 'incBy'; amount: number },
     actions: {} as
       | { type: 'notify'; params: { message: string } }
-      | { type: 'handleChange' };
+      | { type: 'handleChange' },
     guards: {} as
       | { type: 'canBeToggled' }
-      | { type: 'isAfterTime'; params: { time: string } };
+      | { type: 'isAfterTime'; params: { time: string } },
     children: {} as {
-      promise1: 'someSrc';
-      promise2: 'someSrc';
-    };
-    delays: 'shortTimeout' | 'longTimeout';
-    tags: 'tag1' | 'tag2';
-    input: number;
-    output: string;
+      promise1: 'promiseLogic';
+      promise2: 'promiseLogic';
+    },
+    delays: {} as 'shortTimeout' | 'longTimeout',
+    tags: {} as 'tag1' | 'tag2',
+    input: {} as number,
+    output: {} as string,
   },
   actors: {
     promiseLogic

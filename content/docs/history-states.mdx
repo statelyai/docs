@@ -97,7 +97,7 @@ import { createMachine } from 'xstate';
 
 const machine = createMachine({
   // ...
-  initialState: 'firstState',
+  initial: 'firstState',
   states: {
     hist: {
       type: 'history',
