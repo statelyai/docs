@@ -1,17 +1,20 @@
-import { createClientSearch } from '@/lib/client-search.mjs';
+import { createSearchLoader } from '@/lib/client-search.mjs';
 
 export type SearchRequest = { id: number; query: string };
 
-const search = fetch('/docs/search-index.json')
-  .then((res) => {
-    if (!res.ok) throw new Error(`Search index request failed: ${res.status}`);
-    return res.json();
-  })
-  .then(createClientSearch);
+const loadSearch = createSearchLoader(async () => {
+  const res = await fetch('/docs/search-index.json');
+  if (!res.ok) throw new Error(`Search index request failed: ${res.status}`);
+  return res.json();
+});
+
+// Start downloading as soon as the worker starts. Queries report failures.
+loadSearch().catch(() => {});
 
 self.onmessage = async ({ data }: MessageEvent<SearchRequest>) => {
   try {
-    self.postMessage({ id: data.id, results: (await search)(data.query) });
+    const search = await loadSearch();
+    self.postMessage({ id: data.id, results: search(data.query) });
   } catch (error) {
     self.postMessage({ id: data.id, error: String(error) });
   }
