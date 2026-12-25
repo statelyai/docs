@@ -62,26 +62,6 @@ export function Footer() {
               <ThemedLogo />
             </a>
             <p className="mt-4 text-[var(--sp-muted)]">Stately maps how software behaves.</p>
-            <form action="/registry/api/newsletter/signup" method="post" target="_blank" className="mt-6">
-              <label htmlFor="footer-email" className="block font-medium text-[var(--sp-fg)]">
-                Get updates by email
-              </label>
-              <div className="mt-2 flex gap-2">
-                <input
-                  type="email"
-                  name="email"
-                  id="footer-email"
-                  required
-                  autoComplete="email"
-                  placeholder="you@company.com"
-                  className="min-w-0 flex-1 h-9 rounded-[var(--sp-radius)] border border-[var(--sp-border-strong)] bg-transparent px-3 text-[var(--sp-fg)] placeholder:text-[var(--sp-muted-2)] focus:outline-none focus-visible:border-[var(--sp-ring)] focus-visible:ring-2 focus-visible:ring-[var(--sp-primary)]/30"
-                />
-                <input type="hidden" value="1" name="embed" />
-                <button type="submit" className="sp-btn sp-btn-primary !min-h-9 !px-3.5 cursor-pointer">
-                  Subscribe
-                </button>
-              </div>
-            </form>
           </div>
           {columns.map((c) => (
             <nav key={c.title} aria-label={c.title}>
