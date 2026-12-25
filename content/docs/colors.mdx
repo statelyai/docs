@@ -5,19 +5,11 @@ title: Colors
 import machine_3b1987cf from '@/public/viz-snapshots/3b1987cf-4346-4a10-bb03-2c9f0c363bda.json';
 import machine_34da5c64 from '@/public/viz-snapshots/34da5c64-3aed-455d-883b-8b6d5ac4c9d5.json';
 
-import { Info, Star } from 'lucide-react';
-
 You can highlight your machine’s state and event nodes with colors. You can use colors however you like; some ideas include:
 
 - Color coding groups or types of states or events
 - Emphasizing success or error states
 - Making your machines match your brand
-
-<Callout>
-
-Colors are a premium feature of Stately Studio. [Check out the features on our Pro plan](studio-pro-plan), [Team plan](studio-team-plan), [Enterprise plan](studio-enterprise-plan) or [upgrade your existing plan](https://stately.ai/registry/billing).
-
-</Callout>
 
 <Embed machine={machine_3b1987cf} name="Video player" />
 
@@ -27,26 +19,14 @@ A note on accessibility: not everyone perceives color the same way, and as many 
 
 </Callout>
 
-## Change the color of a state or event
+## Change a color
 
-All states and events have a default color. In dark mode, the default color is grey. In light mode, the default color is white.
+1. Select a state or transition. To color several at once, hold <kbd>Shift</kbd> and select more.
+2. Choose the color circle in its toolbar and pick a color.
 
-When you hover over the color options, a preview of the color will be shown on the selected state or event.
+You can also change the color in the **Details** panel, or right-click and choose **Color**.
 
-Colors are faded out in Simulate mode to make the current state and possible events easier to distinguish.
-
-### On the canvas
-
-1. Select the state or event whose color you want to change.
-2. Choose the circular color swatch in the center of the Edit menu to open the **Color state** or **Color event** options.
-3. Choose your desired color from the available color options.
-
-### Use the details panel
-
-1. Select the state or event whose color you want to change.
-2. Open the <Info size={18} /> **Details** panel from the right tool menu.
-3. Choose the circular color swatch in the top right of the <Info size={18} /> **Details** panel to open the **Color state** or **Color event** options.
-4. Choose your desired color from the available color options.
+To have the editor pick colors for you, press <kbd>Command</kbd>/<kbd>Ctrl</kbd> + <kbd>K</kbd> and choose **Apply suggested colors**.
 
 ## Available colors
 

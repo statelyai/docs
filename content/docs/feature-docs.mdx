@@ -1,0 +1,95 @@
+---
+title: Feature docs
+description: 'Document what your app does: its features, the stories behind them, and the rules each one follows, linked to diagrams you can run and the code they came from.'
+---
+
+Feature docs describe what your app does for the people who use it. They list each feature, how to get to it, and the rules it follows. A coding agent writes the first draft from your code, and you review it.
+
+They are docs about behavior. When you refactor a module, the docs stay the same. When checkout starts rejecting expired cards, they change.
+
+<a href="https://editor.stately.ai/examples/shop/features">
+  <strong>Open the sample shop’s feature docs</strong>
+</a>
+
+![Feature docs for a sample shop. The Checkout feature is open, with its walkthrough on the left and a diagram of the checkout flow on the right.](./assets/editor/feature-docs.png)
+
+## What’s in a feature
+
+| Part             | What it tells you                                                                             |
+| ---------------- | --------------------------------------------------------------------------------------------- |
+| **Summary**      | What you can do with the feature, and where to start.                                         |
+| **Walkthrough**  | Each step you can take, in plain language. Start the simulation to run it on the diagram.      |
+| **Stories**      | Who uses the feature and why, with an example to try.                                         |
+| **Rules**        | What the app should do, written as Given, When, Then.                                         |
+| **Sources**      | The files and lines each feature came from, at a specific commit.                             |
+
+Not every feature needs a diagram. A feature with steps, such as checkout or sign-in, gets one. A settings page might only have rules.
+
+## Create feature docs for your app
+
+You need a coding agent, such as Claude Code, Cursor, or Codex, and your app’s repository.
+
+1. In the [Stately editor](https://editor.stately.ai), open your project’s menu and choose **Features**.
+2. Choose **Connect Stately to your assistant** and follow the steps to add the [Stately MCP server](/docs/packages/mcp).
+3. Choose **Copy onboarding prompt**.
+4. Open your repository in your coding agent and paste the prompt.
+
+The agent reads your code, writes the features, and saves them to your project. Then review them on the Features page.
+
+### Keep them in your repository
+
+To keep the docs next to your code, run [`statelyai open`](/docs/packages/cli#open) in your checkout. It reads and writes `.statelyai/spec.json`, so changes to your docs go through the same pull requests as your code.
+
+## Read them
+
+- **List** shows one feature at a time, next to its diagram.
+- **Guide** puts everything on one page, like a help article. Choose **Print or save as PDF** to share it with someone who doesn’t use Stately.
+
+![The Guide view of the sample shop, with a table of contents grouped by shopper, guest, and store admin.](./assets/editor/feature-docs-guide.png)
+
+Search and filters help you find a feature by name, category, or the kind of person who uses it. Each feature has its own link.
+
+## Review them
+
+An agent can misread code, so everything it writes starts out unreviewed. Open a rule and choose **Looks right** or **Not accurate**.
+
+| Status           | Meaning                                              |
+| ---------------- | ---------------------------------------------------- |
+| **Generated**    | Written from your code. Nobody has checked it yet.   |
+| **Reviewed**     | A person agreed that it describes the app.           |
+| **Not accurate** | A person said it doesn’t describe the app.           |
+
+**Review changes** compares the docs with your last saved baseline, so you can see what changed since you last looked.
+
+## Check them against your app
+
+Reviewing tells you that someone agrees with a rule. Tests tell you that the app follows it.
+
+A feature is **Verified** when every one of its rules passed its tests at the documented commit. You can generate those tests from the feature’s flow:
+
+1. In your repository, run `npx statelyai spec tests`. It writes a test for each path through the flow.
+2. Fill in the adapter file it creates, which tells the tests how to use your app.
+3. Run `npx statelyai spec verify`. The results show up in your feature docs.
+
+If a rule fails its tests, the feature says so. If the code has changed since the tests ran, the result is marked stale. [See the CLI docs](/docs/packages/cli) for all the options.
+
+## Keep them up to date
+
+You have two ways to update feature docs when the code changes.
+
+- **Ask your agent:** open **More actions**, choose **Update from code**, and paste the prompt into your coding agent.
+- **Update them after each merge:** on a [Pro](/docs/studio-pro-plan) or [Team](/docs/studio-team-plan) plan, the [StatelyAI GitHub App](https://github.com/apps/statelyai) updates the docs when a pull request merges into your default branch.
+
+To set up the second one, add your project’s ID to `statelyai.json` in the repository, then [install the app and link it to your plan](/docs/import-from-github#review-pull-requests). The app reads your code and never pushes to it. Entries it rewrites go back to **Generated** until someone reviews them, and a feature whose code is gone is marked **Possibly removed** for you to decide.
+
+To turn it off, add this to `statelyai.json`:
+
+```json
+{
+  "docs": { "refresh": false }
+}
+```
+
+## Export them
+
+**More actions** can download the docs as Markdown, Gherkin, or JSON.

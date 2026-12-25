@@ -4,9 +4,7 @@ title: Notes
 
 import machine_7879be19 from '@/content/machines/7879be19-d267-4e75-9a7d-6a870d540257.json';
 
-import { PlusSquare } from 'lucide-react';
-
-You can use notes to annotate your machine, positioned anywhere inside your machine. Notes are useful for information or comments you want to add to your machine that are only visible inside Stately Studio and not included when you export as code.
+You can use notes to annotate your machine, positioned anywhere inside your machine. Notes are useful for information or comments you want to add to your machine that are only visible in Stately and not included when you export XState code.
 
 <Embed machine={machine_7879be19} name="Annotated dog walk machine" />
 
@@ -18,16 +16,14 @@ Unlike [**descriptions**](descriptions), notes don’t need to be connected to a
 
 </Callout>
 
-## Add notes to your machine
+## Add a note
 
-You can add notes anywhere on your machine from **Design** and **Simulate** mode, but you can only edit them in **Design** mode.
+- Right-click the canvas and choose **Add note**.
+- Or press <kbd>N</kbd>.
 
-Notes are unrelated to a state or transition. Still, their layout position is connected to the closest root or parent state when you create them, which helps give your notes enough space in the auto layout.
-
-- Use the <PlusSquare size={18} /> plus icon button in the canvas tools and choose **Note**.
-- Right-click anywhere on the canvas and choose **Add note**.
+Notes don’t belong to a state or transition. Drag them wherever they’re useful.
 
 ### Edit and delete notes
 
-- Double-click or use the <kbd>Enter</kbd> key to edit the contents of a note.
-- Use the <kbd>Backspace</kbd> key to delete the selected note.
+- Double-click a note, or select it and press <kbd>Enter</kbd>, to edit it.
+- Select a note and press <kbd>Backspace</kbd> to delete it.

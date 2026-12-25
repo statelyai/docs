@@ -1,28 +1,17 @@
 ---
 title: Stately Studio
+description: 'Stately Studio is where you make diagrams that run: design state machines, simulate them, document features, and keep it all in step with your code.'
 ---
 
-import { HelpCircle, GraduationCap, MoreHorizontal, ThemedImage } from 'lucide-react';
+Stately Studio is a visual editor for diagrams that run. You design how something behaves, simulate it, and use the same model in your code and your docs.
 
-Stately Studio is a suite of tools for building app logic, including the Editor, [developer tools for XState](developer-tools), and much more coming soon.
-
-<a href="https://state.new?utm_source=stately-docs&utm_medium=referral&utm_campaign=studio-docs">
-  <h2>🚀 Open Stately Studio (state.new)</h2>
+<a href="https://editor.stately.ai">
+  <strong>Open the Stately editor</strong>
 </a>
-{/* 
-<p>
-  <ThemedImage
-    alt="A dog walk machine open in Stately Studio's editor. The dog walk machine has cute puppy images for each state, showing a dog walking and running. The speed up event is selected, and information and options for that transition is shown in an inspector panel on the right."
-    sources={{
-      light: '/studio.png',
-      dark: '/studio-dm.png',
-    }}
-  />
-</p> */}
 
-![A dog walk machine open in Stately Studio's editor. The dog walk machine has cute puppy images for each state, showing a dog walking and running. The speed up event is selected, and information and options for that transition is shown in an inspector panel on the right.](./assets/studio.png)
+![The Stately editor with an order checkout machine on the canvas and its details panel open.](./assets/editor/overview.png)
 
-You can use [Stately Studio’s editor](#stately-studios-editor) to model your logic using state machines and statecharts visually; no code required! Collaborate on your machines with coworkers and friends with [shared projects in teams](#projects-and-teams). Use the [XState VS Code extension](xstate-vscode-extension) to use the editor with your codebase inside your code editor, or [export](export-as-code) your code from Stately Studio into your codebase.
+New here? [Build your first machine](editor-quick-start) in about five minutes. If you used the previous editor, see [what’s different](editor-changes).
 
 <Callout>
 
@@ -30,71 +19,28 @@ What are state machines and statecharts? We’re glad you asked! [Check out our 
 
 </Callout>
 
-## Stately Studio’s editor
+## What you can do
 
-Stately Studio’s editor supports everything you need to visually build state machines and statecharts. The editor currently has two modes; [**Design** mode](design-mode) for creating your machines and [**Simulate** mode](simulate-mode) for simulating how your machine works.
+- **Start from what you have.** [Import](import-from-code) XState, Mermaid, workflow code, and more, or [describe what you want](generate-flow) and let Stately Agent draw it.
+- **Edit visually.** Work on the [canvas](design-mode), in a list, or in the code.
+- **Run it.** [Simulate](simulate-mode) the machine, try the awkward cases, and [find every path](generate-test-paths) through it.
+- **Document your app.** [Feature docs](feature-docs) describe what your app does, with diagrams you can run.
+- **Use it in your code.** [Export](export-as-code) to XState and other formats, or edit the machines in your repository with [`statelyai open`](/docs/packages/cli#open).
+- **Review changes.** The [StatelyAI GitHub App](import-from-github#review-pull-requests) shows how a pull request changes your app’s behavior.
+- **Work with coding agents.** The [MCP server](/docs/packages/mcp) and [skills](skills) let your agent read, draw, and check machines.
 
-<Callout>
+## Just have a Mermaid diagram?
 
-[Learn how to use Stately in our quick introduction video (7m36s)](https://www.youtube.com/watch?v=EzYIerEutgk).
+The [Mermaid editor](mermaid-editor) lets you edit Mermaid as code or on a canvas, without an account.
 
-</Callout>
+## Projects and teams
 
-### Quick start tutorials
+Machines live in [projects](projects). On a [paid plan](https://stately.ai/pricing) you can keep projects private, and with the [Team plan](studio-team-plan) you can work on them together. [Read more about teams](teams).
 
-You can access quick start tutorials from the blue <HelpCircle size={12} /> Help button in the editor.
+## Discover machines
 
-When you first visit the Editor, you’ll be shown two short videos (7m36s) as a quick start guide. You can access these videos again anytime from:
-
-- Editor menu > Help > <GraduationCap size={12} /> **Learn Stately**.
-- The <HelpCircle size={12} /> Help button > <GraduationCap size={12} /> **Learn Stately**.
-
-### Projects and teams
-
-{/* <p>
-  <ThemedImage
-    alt="Stately Studio Projects page for the Voyager team, showing a list of four projects, one with public machines, two with private machines, and one with unlisted machines."
-    sources={{
-      light: '/projects.png',
-      dark: '/projects-dm.png',
-    }}
-  />
-</p> */}
-
-![Stately Studio Projects page for the Voyager team, showing a list of four projects, one with public machines, two with private machines, and one with unlisted machines.](./assets/projects.png)
-
-As a [premium user](https://stately.ai/pricing), you can create and join teams in Stately Studio to share your machines and collaborate on private team projects. [Read more about Projects](projects) and [Teams](teams).
-
-{/* <p>
-  <ThemedImage
-    alt="Stately Studio Team page for the Voyager team, showing Captain Janeway with the owner and Admin role, Commander Chakotay with an Admin role, Lieutenant Tuvok, Lieutenant Torres, and Lieutenant Paris with Editor roles, and Ensign Kim with a Viewer role."
-    sources={{
-      light: '/teams.png',
-      dark: '/teams-dm.png',
-    }}
-  />
-</p> */}
-
-![Stately Studio Team page for the Voyager team, showing Captain Janeway with the owner and Admin role, Commander Chakotay with an Admin role, Lieutenant Tuvok, Lieutenant Torres, and Lieutenant Paris with Editor roles, and Ensign Kim with a Viewer role.](./assets/teams.png)
-
-### Discover machines
-
-Are you seeking inspiration for your machine? Or do you want to learn from how somebody else models their machines? The [Discover page](https://stately.ai/registry/discover) lists all the public machines created with Stately Studio. [Read more about the Discover page](discover).
-
-{/* <p>
-  <ThemedImage
-    alt="Stately Studio Discover page showing the search results for “auth”, filtered by editor machines under 10 states, showing 173 results."
-    sources={{
-      light: '/discover.png',
-      dark: '/discover-dm.png',
-    }}
-  />
-</p> */}
-
-![Stately Studio Discover page showing the search results for "auth", filtered by editor machines under 10 states, showing 173 results.](./assets/discover.png)
+Are you looking for ideas? The [Discover page](https://stately.ai/registry/discover) lists all the public machines people have made with Stately. [Read more about the Discover page](discover).
 
 ## Our roadmap
 
-Do you want to request a feature in Stately Studio? [Check out our roadmap](https://feedback.stately.ai) to post your feature ideas and upvote other features. Our roadmap also shows you the features we have planned and those already in progress.
-
-You can also keep up with the Stately team’s work in progress at our regular [office hour live streams](https://youtube.com/statelyai).
+Do you want to request a feature? [Check out our roadmap](https://feedback.stately.ai) to post your ideas and upvote others.

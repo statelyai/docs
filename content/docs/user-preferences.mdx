@@ -1,39 +1,26 @@
 ---
 title: User preferences
+description: 'Change the color mode, the default look of new states, and other settings in the Stately editor.'
 ---
 
-import machine_e99b8c7d from '@/content/machines/e99b8c7d-7dc3-44a5-a8d3-984223ff33f7.json';
+Choose the **Settings** button at the bottom of the panel buttons, or press <kbd>Command</kbd>/<kbd>Ctrl</kbd> + <kbd>,</kbd>.
 
-import { Sun, Moon, Sparkle } from 'lucide-react';
+## Who a setting applies to
 
-We have some simple user preferences to help you customize Stately Studio to fit your needs.
+Settings have three levels. Choose one at the top of the panel:
+
+- **User** applies to you, in every project.
+- **Project** applies to every machine in the project.
+- **Machine** applies to this machine only.
 
 ## Light mode and dark mode
 
-You can choose whether you prefer light mode or dark mode, and Stately Studio will remember your setting. You must be signed in to choose your preferred mode.
+Under **User**, open **Appearance** and choose a **Color mode**.
 
-<Embed machine={machine_e99b8c7d} name="Light mode and dark mode machine" />
+You can also press <kbd>Command</kbd>/<kbd>Ctrl</kbd> + <kbd>K</kbd> and choose **Switch to light mode** or **Switch to dark mode**.
 
-Switch between the light and dark mode setting here in the docs to preview the machine, above, switching between light and dark mode in Stately Studio.
+## Other settings
 
-### Switch between light and dark mode
-
-1. Use your avatar button in the top right of Stately Studio to open the user menu.
-2. Use the setting to either <Sun size={18}/> **Switch to light mode** or <Moon size={18}/> **Switch to dark mode**.
-
-<Callout>
-
-We plan to set light mode and dark mode according to your operating system preferences in the future. Please [upvote this feature in our roadmap](https://feedback.stately.ai/editor/p/automatic-lightdark-mode-based-on-system-preferences) if it’s a priority for you.
-
-</Callout>
-
-## Translucency
-
-Events are translucent in the Stately Studio canvas to make it easier to distinguish overlapping events and transitions. You can choose to turn translucency off if you prefer.
-
-### Enable and disable translucency
-
-1. Use your avatar button in the top right of Stately Studio to open the user menu.
-2. Use the setting to either <Sparkle size={18}/> **Disable translucency** or <Sparkle size={18}/> **Enable translucency**.
-
-Translucency is not yet supported in Safari.
+- **Appearance** also has the default look of states and transitions, and whether imported machines are colored automatically.
+- **Layout** controls how the editor [arranges machines](autolayout).
+- **Validation** controls which problems the editor reports.

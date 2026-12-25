@@ -1,8 +1,31 @@
 ---
-title: 'Context and meta in Stately’s editor'
-description: 'Learn how to use context and meta information for your state machines in Stately’s editor.'
+title: 'Context, input, and meta in Stately’s editor'
+description: 'Set a machine’s context, describe the data its events carry, and add meta to states in Stately’s editor.'
 ---
 
-- Coming soon… setting initial context values
-- Coming soon… updating context with assign
-- Coming soon… JS/TS export
+## Context
+
+[Context](context) is the data a machine remembers, such as how many times it has retried.
+
+1. Select an empty part of the canvas, so nothing is selected.
+2. Open **Details**.
+3. Use **Context schemas** to say what data there is, and **Initial context** to set what it starts with.
+
+To change context while the machine runs, add an [assign action](/docs/actions/#assign-action) to a transition or state.
+
+## Event data
+
+Events can carry data, such as the email address someone typed. In the same panel, use **Event schemas** to describe it. You can also select a transition and choose **Edit event schema…**.
+
+The [simulation](simulate-mode) uses the schemas to suggest payloads and check the ones you enter.
+
+## Input and output
+
+**Input** is what a machine needs to start, and **Output** is what it gives back when it finishes. Both are in the machine’s **Details**. [Read more about input](input).
+
+## Meta
+
+Meta is extra information about a state or transition that doesn’t change how the machine works, such as a link to a design.
+
+1. Select a state or transition.
+2. Open **Details** and use **Meta**.

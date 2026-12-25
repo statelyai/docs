@@ -1,43 +1,52 @@
 ---
-title: 'Design mode'
-description: 'Tour the features in Stately editor’s Design mode, including a guide to all the panels and how to use the editor.'
+title: 'Tour the editor'
+description: 'Find your way around the Stately editor: the sidebar, panels, canvas, and toolbar, and what each one is for.'
 ---
 
-import { ClipboardCheck, Code, Database, History, Info, ListTree, Play, UploadCloud, HelpCircle } from 'lucide-react';
+Here’s what you see when you open a machine in the [Stately editor](https://editor.stately.ai).
 
-Design your state machine flows in Design Mode.
+![The Stately editor with a state selected. The sidebar is on the left, then the panel buttons, the details panel, and the canvas.](./assets/editor/details.png)
 
-You can add new [states](states) by double-clicking anywhere on the canvas, and add [transitions and events](transitions) from the handles on each side of the states.
+## Sidebar
 
-{/* <p>
-  <ThemedImage
-    alt="Numbered screenshot of Stately editor’s Design mode features. Described by list below."
-    sources={{
-      light: '/design-mode-signed-in.png',
-      dark: '/design-mode-signed-in-dm.png',
-    }}
-  />
-</p> */}
+The sidebar on the far left lists your projects and their machines. From here you can create, find, rename, move, and version machines. Every project and machine has a menu with more actions. [Read more about projects](projects).
 
-![Numbered screenshot of Stately editor’s Design mode features. Described by list below.](./assets/design-mode-signed-in.png)
+## Panels
 
-1. **Editor menu**: access common Stately shortcuts and view options.
-2. **Left drawer switch**: open and close the left drawer which contains the machines list.
-3. Current [project](projects).
-4. Current machine.
-5. <Code size={18} /> **Code** panel.
-6. <ListTree size={18} /> **Structure** panel.
-7. **Share** button: Open the share options.
-8. <Play size={18} /> [**Simulate**](simulate-mode).
-9. <UploadCloud size={18} /> **Deploy** (no longer available).
-10. <Info size={18} /> **Details** panel for the currently selected machine, state,
-    or transition.
-11. <Code size={18} /> **Events** schema panel.
-12. <Database size={18} /> [**Context**](context) schema panel.
-13. <ClipboardCheck size={18} /> [**Tests**](/docs/generate-test-paths) panel.
-14. Canvas: where your state machine is designed and displayed.
-15. [Canvas tools](canvas-view-controls).
-16. <History size={18} /> Current [version](versions) displayed on the canvas.
-17. [Project visibility](projects).
-18. [Canvas view controls](canvas-view-controls).
-19. <HelpCircle size={18} /> Help button: open and close the help drawer.
+The column of buttons beside the sidebar opens panels:
+
+| Panel               | What it’s for                                                                                                                                     |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Structure**       | An outline of every state and transition. Select one to find it on the canvas.                                                                    |
+| **Implementations** | The [code behind](sources) actions, guards, actors, and delays.                                                                                    |
+| **Code**            | The machine’s source. Edit it, then choose **Apply to canvas**.                                                                                   |
+| **Details**         | Everything about the selected state or transition. With nothing selected, it shows the machine’s [context, events, and input](editor-context-and-meta). |
+| **Validations**     | Problems in the machine, such as a state nothing leads to.                                                                                         |
+| **More panels**     | [Simulation](simulate-mode), [Graph](generate-test-paths), [Layout](autolayout), and others.                                                      |
+
+## Canvas
+
+The canvas is where you draw. Rounded rectangles are states, and arrows are transitions, labeled with the event that causes them.
+
+- Double-click the canvas to add a state.
+- Select a state and drag from one of its handles to connect it to another.
+- Select a state or transition to see its toolbar, with color, edit, and add buttons.
+- Right-click anything for everything you can do with it.
+
+The palette on the left of the canvas adds states, events, actions, guards, and invoked actors.
+
+[Read more about states and transitions](editor-states-and-transitions).
+
+## Toolbar
+
+The controls at the bottom of the canvas are for getting around and running the machine: zoom, select and pan, **Simulate**, and **Switch to list view**. [Read more about the canvas controls](canvas-view-controls).
+
+## List view
+
+**Switch to list view** shows the machine as a list of states with their transitions. It’s a good way to read a big machine, and you can edit it there too.
+
+![The order checkout machine in list view. Each state has its transitions listed under it.](./assets/editor/list-view.png)
+
+## Find any command
+
+Press <kbd>Command</kbd>/<kbd>Ctrl</kbd> + <kbd>K</kbd> to search every command, state, and event. If you can’t find a button, look here first.
