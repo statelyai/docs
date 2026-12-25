@@ -55,6 +55,10 @@ export default function PricingPage() {
                     href: '/docs/export-as-code',
                   },
                   {
+                    text: 'Color states and transitions',
+                    href: '/docs/colors',
+                  },
+                  {
                     text: '200 AI credits / month',
                     subtext: 'Generate and modify state machines using AI',
                     href: '/docs/generate-flow',
@@ -120,8 +124,9 @@ export default function PricingPage() {
                     href: '/docs/figma',
                   },
                   {
-                    text: 'Color states and transitions',
-                    href: '/docs/colors',
+                    text: 'Upload assets',
+                    subtext: 'Images for your states and transitions',
+                    href: '/docs/assets',
                   },
                   {
                     text: 'Export to JavaScript and TypeScript',
