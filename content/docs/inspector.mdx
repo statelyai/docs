@@ -54,7 +54,8 @@ Use the Stately SDK relay to inspect OTLP/HTTP JSON traces from agents and servi
 1. Start a local relay.
 
    ```bash
-   npx -p @statelyai/sdk -p ws stately-sdk relay
+   npm install @statelyai/sdk ws
+   npx stately-sdk relay
    ```
 
 2. Set the trace exporter endpoint to `http://127.0.0.1:4242/v1/traces?r=<room-id>` and select `http/json` as the protocol. Replace `<room-id>` with a random UUID v4 and keep it private.
