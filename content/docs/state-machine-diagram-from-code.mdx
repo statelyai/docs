@@ -12,7 +12,7 @@ You can generate a diagram of those rules from your code with Stately. The diagr
 This guide takes about ten minutes. You need:
 
 - A Stately account
-- A GitHub repository with an entity that has a status field, such as an order, payment or subscription
+- A public GitHub repository with an entity that has a status field, such as an order, payment or subscription
 
 ## Generate the diagram
 
@@ -24,8 +24,9 @@ Most code tracks state with a field and scattered writes. Stately reads the code
 
 1. Open the [Stately editor](https://editor.stately.ai).
 2. Open the **New machine** menu and choose **Import from GitHub**.
-3. Paste the repository URL and name the lifecycle to map, such as `Order status`. Add a folder, such as `services/orders`, to keep the scan focused.
-4. Choose **Preview lifecycle**.
+3. Choose the **Lifecycle (AI)** tab.
+4. Paste the repository URL and name the lifecycle to map, such as `Order status`. Add a folder, such as `services/orders`, to keep the scan focused.
+5. Choose **Preview lifecycle**.
 
 Each transition in the preview cites the file and lines that cause it, pinned to the commit Stately read. Select a transition to open its source.
 
@@ -82,9 +83,9 @@ Save the machine to a project, then:
 
 ## Keep the diagram current on every pull request
 
-A diagram is only useful while it matches the code. [Install the StatelyAI GitHub App](https://github.com/apps/statelyai) on your repository, and it comments on each pull request that changes a machine. The comment lists the added, removed and changed states and transitions, any new behavior findings, before and after diagrams, and a link to an interactive diff of the two revisions. Public repositories are free; private repositories need a Pro or Team plan.
+A diagram is only useful while it matches the code. [Install the StatelyAI GitHub App](https://github.com/apps/statelyai) on your repository, and it comments on each pull request that changes a machine. The comment lists the added, removed and changed states and transitions, any new behavior findings, before and after diagrams, and a link to an interactive diff of the two revisions. Public repositories are free; private repositories need a Pro or Team plan [linked to the installation](/docs/import-from-github#review-pull-requests).
 
-The app reviews XState machines that are checked in to the repository. A lifecycle inferred from status writes, like the order example above, is not re-inferred on each pull request. Import it again when that code changes, or check the machine in as XState so every pull request reviews it.
+The app reviews XState machines that are checked in to the repository. It can also track a lifecycle that doesn’t use XState, like the order example above. When a pull request touches one, the comment lists it under **Lifecycles Stately can track**. Tick its checkbox, and tracking starts when that pull request merges into the default branch. After that, each pull request that changes the lifecycle’s file shows what changed in its behavior. Only people with write access to the repository can start tracking.
 
 ## Static diagrams compared with Stately
 

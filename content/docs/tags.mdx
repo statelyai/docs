@@ -46,7 +46,7 @@ For best results, use the latest TypeScript version. [Read more about XState and
 You can strongly type the `tags` of your machine in the `types.tags` property of the machine setup.
 
 ```ts
-import { setup } from 'xstate';
+import { createActor, setup } from 'xstate';
 
 const machine = setup({
   types: {

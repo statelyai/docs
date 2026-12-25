@@ -67,9 +67,11 @@ const userFetcherActor = createActor(userFetcher, {
   },
 }).start();
 
-userFetcherActor.onDone((data) => {
-  console.log(data);
-  // logs the user data for userId 123
+userFetcherActor.subscribe((snapshot) => {
+  if (snapshot.status === 'done') {
+    console.log(snapshot.output);
+    // logs the user data for userId 123
+  }
 });
 ```
 
@@ -78,14 +80,14 @@ userFetcherActor.onDone((data) => {
 ```ts
 import { createActor, fromTransition } from 'xstate';
 
-const counter = fromTransition((state, event)) => {
+const counter = fromTransition((state, event) => {
   if (event.type === 'INCREMENT') {
     return { count: state.count + 1 };
   }
   return state;
 }, ({ input }: { input: { startingCount?: number } }) => ({
   count: input.startingCount ?? 0,
-});
+}));
 
 const counterActor = createActor(counter, {
   // [!code highlight:23]
@@ -146,7 +148,7 @@ const feedbackActor = createActor(feedbackMachine, {
 You can provide input to invoked actors via the `input` property of the `invoke` configuration:
 
 ```ts
-import { createActor, setup } from 'xstate';
+import { createActor, fromPromise, setup } from 'xstate';
 
 const feedbackMachine = setup({
   actors: {
@@ -170,12 +172,12 @@ const feedbackMachine = setup({
 The `invoke.input` property can be a static input value or a function that returns the input value. The function will be called with an object that contains the current `context` and `event`:
 
 ```ts
-import { createActor, setup } from 'xstate';
+import { createActor, fromPromise, setup } from 'xstate';
 
 const feedbackMachine = setup({
   actors: {
     // [!code highlight:3]
-    fetchUser: fromPromise(({ input }) => {
+    fetchUser: fromPromise(({ input }: { input: { userId: string } }) => {
       return fetch(`/users/${input.userId}`).then((res) => res.json());
     }),
   },
@@ -199,7 +201,7 @@ const feedbackMachine = setup({
 You can provide input to spawned actors via the `input` property of the `spawn` configuration:
 
 ```ts
-import { createActor, setup, type AnyActorRef } from 'xstate';
+import { assign, fromPromise, setup, type AnyActorRef } from 'xstate';
 
 const feedbackMachine = setup({
   types: {
@@ -207,7 +209,7 @@ const feedbackMachine = setup({
       userId: string;
       feedback: string;
       rating: number;
-      emailRef: AnyActorRef;
+      emailRef: AnyActorRef | null;
     },
   },
   actors: {
@@ -329,12 +331,12 @@ const machine = setup({
     input: {} as {
       userId: string;
       defaultRating: number;
-    };
+    },
     context: {} as {
       userId: string;
       feedback: string;
       rating: number;
-    };
+    },
   },
 }).createMachine({
   context: ({ input }) => ({

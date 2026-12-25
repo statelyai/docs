@@ -175,7 +175,7 @@ export const toggleMachine = createMachine({
 [Guards](guards) are used to conditionally allow or disallow transitions.
 
 ```ts
-import { assign, createMachine } from 'xstate';
+import { assign, createActor, createMachine } from 'xstate';
 
 export const toggleMachine = createMachine({
   id: 'toggle',

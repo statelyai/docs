@@ -503,13 +503,15 @@ You can [generate test paths from your state machines in Stately Studio](generat
 
 ## Path deduplication
 
-When using simple paths, you may get many paths where shorter paths are prefixes of longer ones. The `deduplicatePaths` utility removes redundant paths:
+When using simple paths, you may get many paths where shorter paths are prefixes of longer ones. Test models remove these redundant paths by default:
 
 ```ts
-import { getSimplePaths, deduplicatePaths } from 'xstate/graph';
+import { createTestModel } from 'xstate/graph';
 
-const allPaths = getSimplePaths(machine);
-const uniquePaths = deduplicatePaths(allPaths);
+const model = createTestModel(machine);
+
+const uniquePaths = model.getSimplePaths();
+const allPaths = model.getSimplePaths({ allowDuplicatePaths: true });
 
 // Removes paths that are prefixes of longer paths
 // e.g., [A→B] is removed if [A→B→C] exists

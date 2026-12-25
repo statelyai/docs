@@ -1136,11 +1136,11 @@ const storeLogic = fromStore({
   context: { count: 0, incremented: false /* ... */ },
   on: {
     // [!code highlight:5]
-    inc: {
-      count: (context, event) => context.count + 1,
-      // Static values do not need to be wrapped in a function
+    inc: (context, event) => ({
+      ...context,
+      count: context.count + 1,
       incremented: true,
-    },
+    }),
   },
 });
 
