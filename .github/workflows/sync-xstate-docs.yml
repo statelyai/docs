@@ -59,9 +59,10 @@ jobs:
             exit 0
           fi
           release_commit=$(gh api "repos/statelyai/xstate/commits/$(jq -rn --arg t "$tag" '$t|@uri')" --jq .sha)
-          # The release commit must be on the tracked branch's history.
+          # The release commit must be on the tracked branch's history, so the
+          # branch is ahead of it unless the release is its latest commit.
           on_ref=$(gh api "repos/statelyai/xstate/compare/$release_commit...$configured_ref" --jq .status)
-          if [ "$on_ref" != behind ] && [ "$on_ref" != identical ]; then
+          if [ "$on_ref" != ahead ] && [ "$on_ref" != identical ]; then
             echo "::warning::$tag ($release_commit) is not on '$configured_ref', so it was not synced."
             echo "skip=true" >> "$GITHUB_OUTPUT"
             exit 0
