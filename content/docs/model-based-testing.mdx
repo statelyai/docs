@@ -16,7 +16,7 @@ Take a checkout flow. You might write one end-to-end test for a successful payme
 
 <DocsSourceGate sourceId="xstate-v6">
 
-- XState v6 beta uses [`@xstate/test@beta`](/docs/xstate/v6/model-based-testing). The checkout example below uses this version.
+- XState v6 beta uses [`@statelyai/test@beta`](/docs/xstate/v6/model-based-testing). The checkout example below uses this version.
 
 </DocsSourceGate>
 
@@ -43,7 +43,7 @@ A [state machine](/docs/state-machines-and-statecharts) describes the states a f
 Install XState v6 and XState Test. Both use the beta release tag in this example.
 
 ```sh
-npm install -D xstate@beta @xstate/test@beta
+npm install -D xstate@beta @statelyai/test@beta
 ```
 
 ```js
@@ -115,7 +115,7 @@ The `sut` option connects the system under test to the model. The event handlers
 ```js
 // checkout.test.mjs
 import { test } from 'node:test';
-import { assertTestCoverage, testPaths } from '@xstate/test/paths';
+import { assertTestCoverage, testPaths } from '@statelyai/test/paths';
 import { checkoutModel } from './checkout.model.mjs';
 import { createCheckout } from './checkout.mjs';
 
