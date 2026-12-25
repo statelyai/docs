@@ -40,6 +40,8 @@ The agent reads your code, writes the features, and saves them to your project. 
 
 To keep the docs next to your code, run [`statelyai open`](/docs/packages/cli#open) in your checkout. It reads and writes `.statelyai/spec.json`, so changes to your docs go through the same pull requests as your code.
 
+If your `.gitignore` lists `.statelyai/`, Git skips that file. Run `git add -f .statelyai/spec.json` once to start tracking it.
+
 ## Read them
 
 - **List** shows one feature at a time, next to its diagram.
