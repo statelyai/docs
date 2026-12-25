@@ -177,7 +177,7 @@ import { createActor, fromPromise, setup } from 'xstate';
 const feedbackMachine = setup({
   actors: {
     // [!code highlight:3]
-    fetchUser: fromPromise(({ input }) => {
+    fetchUser: fromPromise(({ input }: { input: { userId: string } }) => {
       return fetch(`/users/${input.userId}`).then((res) => res.json());
     }),
   },
@@ -201,7 +201,7 @@ const feedbackMachine = setup({
 You can provide input to spawned actors via the `input` property of the `spawn` configuration:
 
 ```ts
-import { createActor, fromPromise, setup, type AnyActorRef } from 'xstate';
+import { assign, fromPromise, setup, type AnyActorRef } from 'xstate';
 
 const feedbackMachine = setup({
   types: {
@@ -209,7 +209,7 @@ const feedbackMachine = setup({
       userId: string;
       feedback: string;
       rating: number;
-      emailRef: AnyActorRef;
+      emailRef: AnyActorRef | null;
     },
   },
   actors: {

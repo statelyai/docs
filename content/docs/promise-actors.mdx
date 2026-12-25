@@ -113,6 +113,8 @@ promiseActor.subscribe((snapshot) => {
     // logs { id: '123', /* other user data */ }
   }
 });
+
+promiseActor.start();
 ```
 
 You can also use `toPromise(...)` to convert any actor, including promise actors, to a promise. This is useful if you want to `await` the `output` of an actor:
