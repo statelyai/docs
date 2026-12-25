@@ -65,11 +65,18 @@ An agent can misread code, so everything it writes starts out unreviewed. Open a
 
 Reviewing tells you that someone agrees with a rule. Tests tell you that the app follows it.
 
-A feature is **Verified** when every one of its rules passed its tests at the documented commit. You can generate those tests from the feature’s flow:
+A feature is **Verified** when every one of its rules passed its tests at the documented commit. You can generate those tests from a feature’s flow.
 
-1. In your repository, run `npx statelyai spec tests`. It writes a test for each path through the flow.
-2. Fill in the adapter file it creates, which tells the tests how to use your app.
-3. Run `npx statelyai spec verify`. The results show up in your feature docs.
+First, [keep your feature docs in your repository](#keep-them-in-your-repository), because the tests are written from `.statelyai/spec.json`. The flow also needs to be an XState v6 machine in your code. If a feature doesn’t have one, choose **Make a flow** on it and give the prompt to your coding agent.
+
+Then:
+
+1. Install the test packages: `npm install xstate@beta` and `npm install --save-dev @xstate/test@beta @playwright/test`.
+2. Run `npx statelyai spec tests`. It writes tests for the paths through each flow.
+3. Fill in the adapter file it creates, which tells the tests how to use your app.
+4. Start your app. If it isn’t at `http://localhost:3000/`, set `STATELY_BASE_URL` to its address.
+5. Run `npx statelyai spec verify`. It saves the results to `.statelyai/spec.json`.
+6. Run `npx statelyai open` to see the results in your feature docs.
 
 If a rule fails its tests, the feature says so. If the code has changed since the tests ran, the result is marked stale. [See the CLI docs](/docs/packages/cli) for all the options.
 
