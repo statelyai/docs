@@ -740,7 +740,7 @@ const embed = createStatelyEmbed({
 For inspection, run your own relay and pass its URL explicitly:
 
 ```bash
-npx @statelyai/sdk relay
+npx -p @statelyai/sdk -p ws stately-sdk relay
 ```
 
 ```ts

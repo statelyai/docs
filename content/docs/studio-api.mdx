@@ -6,7 +6,7 @@ You can use the Studio's REST API to access your projects and machines in any of
 
 Some things you can do with the API include:
 
-- Exporting machines to your desired language/format (e.g: TypeScript, JavaScript, JSON, etc.)
+- Converting machines to another format, such as XState, SCXML, Mermaid, or D2
 - Fetching information about your desired machines
 - Fetching information about your projects
 - Fetching a specific version of a machine
@@ -17,13 +17,13 @@ API access is a premium feature of Stately Studio. [Check out the features on ou
 
 </Callout>
 
-## Authentication: Generating an API key
+## Create an API key
 
-All requests to the Studio must be authenticated with an API key.
-You can generate an API key for one of two scopes:
+Requests to your projects and machines need an API key. The key can access all the projects and machines in your account.
 
-- **Project**: This key will have access to all the machines in a specific project.
-- **Account**: This key will have access to all the projects and machines in your account.
+1. Open your account menu and select **API keys**, or go to [API key settings](https://stately.ai/registry/user/my-settings?tab=API+Key).
+2. Create an API key.
+3. Copy the key and store it in a safe place.
 
 <Callout>
 
@@ -31,62 +31,30 @@ It's important to keep your API key secret. If you believe your API key has been
 
 </Callout>
 
-### Generating a project-wide API key
+## Make a request
 
-To generate an API key for a **project**, open any machine in the project you're interested in. Then, click on the "Deploy" button in the top right corner of the editor page. In the modal that appears, click "Create API Key", and make sure to copy it and store it in a safe place.
+Send the key as a bearer token:
 
-{/* <p>
-  <ThemedImage
-    alt="A GIF of the Studio's deploy modal, with the 'Create API Key' button highlighted."
-    sources={{
-      light: '/generate-project-token-light.gif',
-      dark: '/generate-project-token-dark.gif',
-    }}
-  />
+```bash
+curl https://editor.stately.ai/api/v1/projects \
+  -H "Authorization: Bearer $STATELY_API_KEY"
+```
 
-</p> */}
+In JavaScript or TypeScript, use the [Stately SDK](/docs/packages/sdk#resource-api-client):
 
-![A GIF of the Studio's deploy modal, with the 'Create API Key' button highlighted.](./assets/generate-project-token-light.gif)
+```ts
+import { createStatelyClient } from '@statelyai/sdk';
 
-### Generating an account-wide API key
+const studio = createStatelyClient({
+  credential: { type: 'api_key', token: process.env.STATELY_API_KEY! },
+});
 
-Generating an API key for an **account** can be done from the user's settings. In Settings, select the API Key tab, and click "Create API Key". Make sure to copy it and store it in a safe place.
+const projects = await studio.projects.list();
+const machine = await studio.machines.get('machine-id');
+```
 
-{/* <p>
-  <ThemedImage
-    alt=" A GIF of the Studio's settings page, with the 'Create API Key' button highlighted."
-    sources={{
-      light: '/generate-account-token-light.gif',
-      dark: '/generate-account-token-dark.gif',
-    }}
-  />
+## API reference
 
-</p> */}
+The [API reference](https://editor.stately.ai/api/v1/docs) lists every endpoint with its parameters and responses, and can send test requests. Add your API key under **Authentication** first. The same document is available as [OpenAPI JSON](https://editor.stately.ai/api/v1/openapi.json).
 
-![A GIF of the Studio's settings page, with the 'Create API Key' button highlighted.](./assets/generate-account-token-light.gif)
-
-## Making requests: Accessing the OpenAPI(Swagger) documentation
-
-The easiest way to get started with the Studio API is to use the [OpenAPI(Swagger) documentation](https://stately.ai/registry/openapi). This documentation provides a list of all the available endpoints, their parameters, and the expected responses.
-
-### Authorizing requests
-
-To test the API, you can must first authenticate with your API key, using the "Authorize" button in the top right corner of the page.
-
-{/* <p>
-  <ThemedImage
-    alt="A GIF of the Studio's OpenAPI documentation, with the 'Authorize' button highlighted."
-    sources={{
-      light: '/swagger-auth.gif',
-      dark: '/swagger-auth.gif',
-    }}
-  />
-
-</p> */}
-
-![A GIF of the Studio's OpenAPI documentation, with the 'Authorize' button highlighted.](./assets/swagger-auth.gif)
-
-### Testing endpoints
-
-Once authenticated, you can test any of the endpoints by clicking on them and filling in the required parameters. The parameters come from the URL of the machine, machine version, or project. Open a machine or project in the Studio and copy the IDs from the URL in your browser's address bar.
-Then, use the "Try it out" button to make a request to the endpoint. The response will be displayed below the request parameters.
+Find project and machine IDs in their URLs. Open a machine or project in the Studio and copy the ID from your browser's address bar.
