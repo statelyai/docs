@@ -1,22 +1,30 @@
 ---
-title: Autolayout
+title: Layout
+description: 'Arrange a machine automatically, choose which way it flows, and adjust the spacing.'
 ---
 
-import { Wand } from 'lucide-react';
+The editor can arrange a machine for you. It does this when you import one, and you can do it again at any time.
 
-Autolayout chooses an optimal layout for your machine to make it easier to read and understand. When you import a machine, autolayout will be applied automatically. Otherwise, you can autolayout your machine anytime using the <Wand size={18} /> **Autolayout** button.
+## Lay out the diagram
 
-## Autolayout from the editor menu
+- Press <kbd>L</kbd> to lay out what you’re looking at.
+- Press <kbd>Shift</kbd> + <kbd>L</kbd> to lay out every level of the machine.
+- Or right-click the canvas and choose one of the **Layout** options.
 
-1. Open the editor menu from the Stately icon in the top left of Stately Studio.
-2. Choose <Wand size={18} /> **Autolayout** to lay out your machine.
+If a diagram gets messy, the editor may suggest laying it out with a button above the canvas controls.
 
-## Autolayout from the context menu
+You can undo a layout like any other change.
 
-1. Right-click anywhere on the canvas to open the context menu.
-2. Choose <Wand size={18} /> **Autolayout** to lay out your machine.
+## Lay out part of the diagram
 
-## Autolayout from the zoom menu
+Right-click a state and choose **Layout siblings** to arrange only the states around it.
 
-1. Select the current zoom level from the bottom right of Stately Studio to open the zoom menu.
-2. Choose <Wand size={18} /> **Autolayout** to lay out your machine.
+## Change how it’s arranged
+
+Open **More panels** and choose **Layout** to pick a layout strategy, a direction, and the spacing.
+
+To set the direction for one parent state, select it and use **Direction** in the **Details** panel.
+
+## Keep things where they are
+
+Choose **Lock editing** in the canvas toolbar to avoid moving things by accident while you look around.

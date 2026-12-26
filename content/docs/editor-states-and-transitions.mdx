@@ -6,8 +6,6 @@ description: 'Learn how to use states and transitions, including parent states, 
 import machine_61fa1504 from '@/content/machines/61fa1504-a92c-4730-a87d-3ee9dd5d6e33.json';
 import machine_50c0ee06 from '@/content/machines/50c0ee06-8297-4b79-95d1-b1abf779d757.json';
 
-import { MoreHorizontal, Plus, Info, AlertTriangle, Star, Code, PlayCircle } from 'lucide-react';
-
 # States and transitions
 
 State machines help us model how a process goes from state to state when an event occurs. At their most basic, state machines are made up of these states, events, and the transitions between them.
@@ -37,13 +35,13 @@ In Stately’s editor, you can also add [descriptions](descriptions), [colors](c
 
 ### Create a state
 
-- Double-click anywhere on the canvas to create a new state there.
-- Select an existing state and use <Plus size={18} /> **child state** to add a new state inside.
+- Double-click the canvas to add a state there.
+- Press <kbd>S</kbd>. With a state selected, this adds one beside it.
+- Select a state and use one of its handles to add a connected state.
 
 #### Delete a state
 
-- Use the <MoreHorizontal size={18} /> triple dot menu or _right-click_ on a selected state, and choose **Delete** to delete the selected state.
-- Use the <kbd>Backspace</kbd> key to delete the selected state.
+Select the state and press <kbd>Backspace</kbd>, or right-click it and choose **Delete**.
 
 ### Parent and child states
 
@@ -51,30 +49,25 @@ States can contain more states, also known as child states. These child states a
 
 To add a child state:
 
-- Select an existing state and use <Plus size={18} /> **child state** to add a new state inside.
-- If a state already contains child states, you can double-click inside the parent state to create another child state.
-- Copy a state or group of states and transitions, and paste them onto their new parent state.
-- Reparent a child state by selecting the child and choosing a new parent state from inside the state <Info size={18} /> **Details** panel.
+- Select a state and press <kbd>Shift</kbd> + <kbd>S</kbd>.
+- Select a state, choose **+** in its toolbar, then **Child state**.
+- Copy states, select the new parent, and press <kbd>Command</kbd>/<kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>V</kbd> to paste them inside it.
+
+To move a state into a different parent, right-click it and choose **Change parent**, or use **Parent** in the **Details** panel.
 
 ### Initial states
 
-When a state machine starts, it enters the **initial state** first. In Stately’s editor, the filled circle with an arrow icon represents the initial state.
+When a state machine starts, it enters the **initial state** first. In Stately’s editor, the filled circle with an arrow marks the initial state.
 
 Machines can only have one top-level initial state. Each parent state has its own initial state. If you have unreachable states, it might be because there is no initial state. [Read more about initial states](initial-states).
 
-To set a state as the initial state:
-
-- Use the <MoreHorizontal size={18} /> triple dot menu or _right-click_ a state and choose Mark as initial state.
-- Select the parent state, open the state <Info size={18} /> **Details** panel, and choose the desired initial state from the **Initial state** menu.
+To make a state the initial state, right-click it and choose **Mark as initial**, or turn on **Initial state** in the **Details** panel.
 
 ### Final states
 
 When a machine reaches the final state, it can no longer receive any events, and anything running inside it is canceled and cleaned up.
 
-To turn a state into a final state:
-
-- Use the <MoreHorizontal size={18} /> triple dot menu or _right-click_ a state, and from **State type**, choose **Final state**.
-- Select the state, open the state <Info size={18} /> **Details** panel, and choose the **Final** state option.
+To make a state final, right-click it, choose **Change type**, then **Final**. You can also use **State type** in the **Details** panel.
 
 If you want your machine to transition from a parent state when its final child state is reached, use a [state done event](#state-done-event).
 
@@ -82,21 +75,21 @@ If you want your machine to transition from a parent state when its final child 
 
 In statecharts, a parallel state is a state that has multiple child states (also known as **regions**) that are all active at the same time. [Read more about parallel states](parallel-states). A dashed line borders each region.
 
-To turn a parent state into a parallel state:
-
-- Use the <MoreHorizontal size={18} /> triple dot menu or _right-click_ a parent state, and from **State type**, choose **Parallel state**.
-- Select the parent state, open the state <Info size={18} /> **Details** panel, and choose the **Parallel** state option.
+To make a parent state parallel, right-click it, choose **Change type**, then **Parallel**. You can also use **State type** in the **Details** panel.
 
 ### History states
 
 A history state remembers the last child state that was active before its parent state was exited. When a transition from outside the parent state targets a history state, the remembered child state is entered. [Read more about history states](history-states).
 
-- Use the <MoreHorizontal size={18} /> triple dot menu or _right-click_ a state, and from **State type**, choose **History state**.
-- Select the parent state, open the state <Info size={18} /> **Details** panel, and choose the **History** state option.
+To make a history state, right-click a state, choose **Change type**, then **History**. You can also use **State type** in the **Details** panel.
+
+### Choice states
+
+A choice state picks where to go next without waiting for an event. Use one when several transitions lead to the same decision. To make one, set the state’s type to **Choice**.
 
 ### Unreachable states
 
-A <AlertTriangle size={18}/> warning icon indicates an unreachable state. The state is unreachable because it isn’t connected to the [initial state](#initial-states) by a [transition](#transitions-and-events).
+If nothing leads to a state, the editor marks it with a warning and lists it in the **Validations** panel. Connect it to the rest of the machine with a [transition](#transitions-and-events), or delete it.
 
 ## Transitions and events
 
@@ -109,77 +102,59 @@ There are a few different types of transitions:
 - **Normal** transitions are triggered by an event.
 - [**Guarded transitions**](#add-guards) are triggered by an event, but only if a specified condition is met.
 - [**Delayed transitions**](#delayed-after-transitions) (also known as _after_ transitions) are triggered by an internal XState event, but only after a specified time interval.
-- [**Eventless transitions**](#eventless-always-transitions) (also known as _always_ transitions) are triggered by a timer or other condition, and don’t have an event.
+- [**Eventless transitions**](#eventless-always-transitions) (also known as _always_ transitions) are taken automatically, without waiting for an event.
 
 <Embed machine={machine_50c0ee06} title="Demoing transitions" />
 
 ### Create a transition and event
 
-- Click a handle on any state to create a transition, event, and target state.
-- Drag from a source state’s handle to the target state’s handle to connect them with a transition and event.
+- Select a state and drag from one of its handles to another state.
+- Select a handle to create a transition and a new state together.
+- Press <kbd>T</kbd> to choose the event and the target from a list.
 
 #### Delete a transition
 
-Deleting a state will also delete any transitions with that state as a source.
+Select the transition and press <kbd>Backspace</kbd>, or right-click it and choose **Delete**.
 
-- Use the <MoreHorizontal size={18} /> triple dot menu or _right-click_ on a selected transition, and choose **Delete** to delete the selected transition.
-- Use the <kbd>Backspace</kbd> key to delete the selected transition.
+Deleting a state also deletes the transitions connected to it.
 
 ### Changing transition source and target
 
-- Use the <MoreHorizontal size={18} /> triple dot menu or _right-click_ the transition and choose **Switch source and target**.
-- Drag the transition handle from one state to a different state.
-- Select a transition, open the transition <Info size={18} /> **Details** panel from the right tool menu, and choose a new source or target state from the dropdown menus.
+- Drag either end of the transition to a different state.
+- Choose a new **Source** or **Target** in the **Details** panel.
+- To turn it around, right-click it and choose **Switch source and target**.
 
 ### Delayed (after) transitions
 
 **Delayed transitions** are transitions that only happen after a set amount of time. If another event occurs before the end of the timer, the transition doesn’t complete. [Read more about delayed transitions](delayed-transitions).
 
-In Stately’s editor, delayed transitions are labeled “after.” Delayed transitions have a default time interval of 500ms (0.5 seconds).
+In Stately’s editor, delayed transitions are labeled “after” with their delay.
 
-To make a transition into a delayed transition:
+- **Add one:** select a state, choose **+** in its toolbar, then **Timed transition**. It starts with a delay of one second.
+- **Change an existing transition:** right-click it, choose **Event type**, then **After**.
+- **Set the delay:** edit it on the transition. You can type a number of milliseconds or use the name of a delay you wrote in [Implementations](sources).
 
-- Use the <MoreHorizontal size={18} /> triple dot menu or _right-click_ a transition, and from **Event type**, choose **After**.
-- Select an event, open the transition <Info size={18} /> **Details** panel from the right tool menu, and choose **After** from the **Trigger** dropdown menus.
-
-Your delay time interval will be displayed in a human-readable format on hover. For example, 15000ms will be displayed as 15 seconds.
-
-To set the delay interval:
-
-- Use the text input on the delayed transition to specify the interval in milliseconds (ms).
-- Select the transition delayed transition, open the transition <Info size={18} /> **Details** panel from the right tool menu, and specify the interval in milliseconds (ms) in the **Delay** text input.
-
-To make a delayed transition into a regular transition, use the <MoreHorizontal size={18} /> triple dot menu or _right-click_ a transition, and from **Event type**, choose **Event**.
+To go back to a normal event, right-click the transition, choose **Event type**, then **Named**.
 
 ### Eventless (always) transitions
 
 **Eventless transitions** are transitions that are *always* taken when the transition is enabled. In Stately’s editor, eventless transitions are labeled “always.” [Read more about eventless transitions](eventless-transitions).
 
-To make a transition into an eventless transition:
-
-- Use the <MoreHorizontal size={18} /> triple dot menu or _right-click_ a transition, and from **Event type**, choose **Always**.
-- Select an event, open the transition <Info size={18} /> **Details** panel from the right tool menu, and choose **Always** from the **Trigger** dropdown menus.
-
-To make an eventless transition into a regular transition, use the <MoreHorizontal size={18} /> triple dot menu or _right-click_ a transition, and from **Event type**, choose **Event**.
+To make a transition eventless, right-click it, choose **Event type**, then **Always**. To go back, choose **Named**.
 
 ### State done event
 
 Use a state done event to transition from a parent state when its final child state is reached. [Read more about state done events](state-done-events).
 
-To turn an event into a state done event:
-
-- Use the <MoreHorizontal size={18} /> triple dot menu or _right-click_ an event, and from **Event type**, choose **State Done event**.
-
-To make a state done event into a regular transition, use the <MoreHorizontal size={18} /> triple dot menu or _right-click_ a transition, and from **Event type**, choose **Event**.
+When you add a transition from a parent state, you can choose its done event from the list of events.
 
 ### Self-transitions
 
 A **self-transition** is when a state transitions back to itself, and is useful for changing context and/or executing actions without changing the finite state. You can also use self-transitions to restart a state. [Read more about self-transitions](/docs/transitions/#self-transitions).
 
-To create a self-transition:
+To create a self-transition, select a state and press <kbd>E</kbd>, or right-click an existing transition and choose **Make self-transition**.
 
-- Use the <MoreHorizontal size={18} /> triple dot menu or _right-click_ an existing event, and choose **Make self transition**. The transition will be connected back to the source state.
-- Select an existing event, open the transition <Info size={18} /> **Details** panel from the right tool menu, and choose the same state from the source and target dropdown menus.
+By default, a self-transition doesn’t run the state’s exit and entry actions again. If you want it to, right-click it and choose **Enable re-entry**.
 
 ## Add guards
 
@@ -187,16 +162,10 @@ A **guarded transition** is a transition that is only enabled if its condition i
 
 In Stately’s editor, guards are numbered in the order they are checked and labeled with “if” or “else if” along with their condition. Multiple guards on the same events are connected with a dotted line.
 
-To add a guard:
+To add a guard, select a transition and press <kbd>G</kbd>, or use **Guard** in the **Details** panel.
 
-- Select a transition and use the <Plus size={18} /> **Add guard** to add a new guard to the transition. Use the text input to add the guard’s condition.
-- Use the <MoreHorizontal size={18} /> triple dot menu or _right-click_ a transition and use **Add guard** to add a guard to the transition. Use the text input to add the guard’s condition.
-- Select an existing transition, open the transition <Info size={18} /> **Details** panel from the right tool menu, and enter the guard’s condition into the **Guard** text input.
+To change the order they’re checked in, right-click the transition and choose **Reorder**.
 
-To reorder guards:
+To remove a guard, select it and press <kbd>Backspace</kbd>.
 
-- Use the <MoreHorizontal size={18} /> triple dot menu or _right-click_ the guarded transition, and from the **Reorder guards** menu, choose **Move up** or **Move down**.
-
-To delete a guard, remove its condition from the text input.
-
-You can add implementation code to your guards from the <Code size={18}/> **[Sources](sources)** panel.
+You can write the code for your guards in the [Implementations](sources) panel.

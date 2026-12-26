@@ -1,33 +1,31 @@
 ---
-title: Generate test paths
+title: Find paths through a machine
+description: 'List the shortest or simple paths through a machine, then run any of them in the simulation.'
 ---
 
-import { ClipboardCheck } from 'lucide-react';
+A path is a series of events that takes a machine from its initial state to another state. The editor can find them for you, which is useful for spotting cases you forgot and for deciding what to test.
 
-You can generate test path code for your state machines from the <ClipboardCheck size={18}/> **Tests** panel, which you can use to implement tests in your code. Both setup code and test code for each path are generated.
+## Find paths
 
-This feature is in beta and [we’d love your feedback](https://feedback.stately.ai).
+1. Open **More panels** and choose **Graph**.
+2. Choose which paths to find:
+   - **Shortest paths** finds the quickest way to reach each state.
+   - **Simple paths** finds every way to get there that doesn’t repeat a state.
+3. Choose **Generate**.
+
+Select a path to see it, or open it in the [simulation](simulate-mode) to step through it.
+
+The search follows the machine’s structure. A path can depend on a guard or an event’s data, so run the important ones to check they’re really possible.
+
+## Test your app with paths
+
+- **From feature docs:** if you use [feature docs](feature-docs#check-them-against-your-app), `statelyai spec tests` writes Playwright tests that play each path against your app.
+- **From your own tests:** use [`@xstate/graph`](graph) to generate the same kinds of paths in code.
 
 <Callout>
 
-**Generate test paths** is a premium feature of Stately Studio. [Check out the features on our Pro plan](studio-pro-plan), [Team plan](studio-team-plan), [Enterprise plan](studio-enterprise-plan) or [upgrade your existing plan](https://stately.ai/registry/billing).
+The previous editor had a **Tests** panel that generated Playwright test code from a machine. The new editor finds the paths but doesn’t generate that code.
 
 </Callout>
 
-## Path generation strategy
-
-You can choose between two path generation strategies:
-
-- **Shortest path**: Generate paths that cover the shortest possible paths through your state machine and minimize the number of actions required to test functionality.
-- **Simplest path**: Generate paths that cover the simple paths, without repeated states, through your state machine and help verify that basic functionality is working as expected.
-
-## Testing frameworks
-
-Generate test paths currently supports [Playwright](https://playwright.dev/) and custom testing framework formats. We plan to add more testing frameworks (including Puppeteer, Cypress, and even other languages) in the future.
-
-## Options
-
-- **Reduce duplicate paths** generates fewer paths that also cover other paths.
-- **Prefer transition coverage** generates paths that cover all transitions in your state machine.
-- **Highlight paths** enables highlighting the paths on the canvas when you hover over its test path description.
-- **AI-generated test titles** (experimental) generates more readable test titles based on your state machine. AI-generated test titles send your state machine to OpenAI to generate the titles.
+You can also [check a machine](check-machines) for states it can get stuck in.

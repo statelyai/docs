@@ -1,49 +1,54 @@
 ---
-title: Generate with AI
+title: Create with AI
+description: 'Describe a flow and let Stately Agent draw it, or ask it to change, explain, and fix a machine you already have.'
 ---
 
-import { Sparkles, History } from 'lucide-react';
-
-**Generate with AI** is an experimental feature that helps you auto-create machines from text descriptions. You can generate a flow for a new machine or use the flow description to describe how you want to modify your current flow.
+**Stately Agent** is the AI assistant in the [Stately editor](https://editor.stately.ai). It can draw a machine from a description, change one you already have, and answer questions about it.
 
 <Callout>
 
-**Generate with AI** uses AI credits. The [Free plan](studio-community-plan) includes 200 credits a month, the [Pro plan](studio-pro-plan) includes 1,000, and the [Team plan](studio-team-plan) includes 4,000 shared credits. [Upgrade your existing plan](https://stately.ai/registry/billing) to get more.
+Stately Agent uses AI credits. The [Free plan](studio-community-plan) includes 200 credits a month, the [Pro plan](studio-pro-plan) includes 1,000, and the [Team plan](studio-team-plan) includes 4,000 shared credits. [Upgrade your existing plan](https://stately.ai/registry/billing) to get more.
 
 </Callout>
 
 Your AI credits reset at the beginning of each calendar month.
 
-There are many reasons you might want to generate your flows, including:
+## Create a machine
 
-- You have a complex machine in mind and want to get started quickly
-- You want an example of a state machine for a particular flow
-- You’re new and want to get an idea of how you can model state machines
+1. Choose **New machine…**.
+2. Type a description instead of code.
+3. Check the result and save it.
 
-<YouTube id="wjZE39wCZXo" />
+Include what can go wrong as well as what should happen. For example:
 
-## Generate a new flow
+```text
+A password reset. The user enters their email and gets a link that expires
+after 30 minutes. If the link has expired, they can ask for a new one.
+After three wrong attempts, lock the form for ten minutes.
+```
 
-Generating a new flow will overwrite your current machine with an all-new flow created from your text description.
+## Change a machine
 
-1. Choose <Sparkles size={18} /> **Generate with AI** when creating a new machine or use the <Sparkles size={18} /> sparkles icon button in the canvas tools to open the generate flow dialog.
-2. Enter a text description of the flow you want to generate in as much detail as possible, and use the **Generate** button to generate your flow.
+Open **Stately Agent** and say what you want to change. You can also press <kbd>Command</kbd>/<kbd>Ctrl</kbd> + <kbd>K</kbd>, type your request, and choose **Ask Stately Agent**.
 
-When you generate an all-new flow, only your prompt text is sent to OpenAI.
+- “Add a retry to every state that calls the API”
+- “What happens if the payment fails twice?”
+- “Show me the shortest paths to the final state”
 
-## Generate from current flow
+Changes appear on the canvas, and you can undo them like any other edit.
 
-1. Use the <Sparkles size={18} /> sparkles icon button in the canvas tools to open the generate flow dialog.
-2. Ensure **Generate from current flow** is selected to modify your current machine.
-3. Enter a text description of the flow you want to generate in as much detail as possible, and use the **Generate** button to generate your flow.
+## Fix problems
 
-When you use **Generate from current flow**, we share your machine definition with OpenAI to help build the response.
+When the **Validations** panel lists a problem, you can ask Stately Agent to fix it from there.
 
-## View history
+## Check the result
 
-You can view a history of text descriptions used to generate flows for the current machine. Use the **View history** button inside the **Generate flow** dialog to find your **Prompt history**.
+Stately Agent can misunderstand you. [Simulate](simulate-mode) the machine and try the cases you care about. [Save a version](versions) before a big change, so you can compare the two.
 
-- Use **Open flow** to preview the [version](versions) of the machine generated from the selected prompt.
-- Use **Copy to prompt** to copy the selected prompt into the text description area of the **Generate flow** dialog.
+## What gets sent
 
-A new [version](versions) is auto-saved every time you generate a flow. Use the <History size={18} /> **Versions** panel and switch the **Show auto-saved versions** toggle on to browse auto-saved versions of your current machine.
+Stately uses OpenAI’s models. When you ask Stately Agent to work on a machine, your request and the machine are sent to OpenAI.
+
+## Use your own coding agent
+
+You can also draw and edit machines from Claude Code, Cursor, Codex, and other agents with the [Stately MCP server](/docs/packages/mcp) and [skills](skills).

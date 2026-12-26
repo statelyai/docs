@@ -1,0 +1,61 @@
+---
+title: Build your first machine
+description: 'Make a diagram you can run in the Stately editor: create a machine, add states and transitions, simulate it, and share or export it.'
+---
+
+A diagram in the Stately editor is a working state machine. You can draw it, run it, find the paths through it, and take it into your code. This guide goes through all of that in about five minutes.
+
+![The Stately editor with an order checkout machine on the canvas and its details panel open.](./assets/editor/overview.png)
+
+<Callout>
+
+Don’t have an account yet? You can try the canvas in the [Mermaid editor](/docs/mermaid-editor) without signing in.
+
+</Callout>
+
+## 1. Create a machine
+
+1. Open [editor.stately.ai](https://editor.stately.ai) and sign in. Your **Drafts** project opens.
+2. Choose **New machine…**.
+3. Pick a starting point:
+   - **Examples** has ready-made machines, such as **Order checkout**, **Authentication flow**, and **ReAct agent**.
+   - Paste code you already have. The dialog reads XState, Mermaid, JSON, YAML, and [other formats](/docs/import-from-code).
+   - **Create blank machine** starts from nothing.
+
+To follow along, choose **Examples**, then **Order checkout**.
+
+![The Create machine dialog, with a box to paste code into and a button to create a blank machine.](./assets/editor/create-machine.png)
+
+## 2. Change it
+
+- **Add a state:** double-click the canvas, or press <kbd>S</kbd>.
+- **Connect two states:** drag from one of the handles on a selected state to another state. You can also press <kbd>T</kbd> and choose an event and a target.
+- **Rename anything:** right-click it and choose **Rename**.
+- **Edit the rest:** select a state or transition and open **Details**. That’s where descriptions, actions, guards, tags, and colors live.
+- **Tidy up:** press <kbd>L</kbd> to lay out the diagram.
+
+Try it: add a `cancelled` state, then connect `shipping` to it with a `CANCEL` event.
+
+## 3. Run it
+
+Choose **Simulate** in the toolbar at the bottom of the canvas. The active state is outlined, and the events you can send are highlighted.
+
+Select `CHECKOUT`, `SUBMIT`, then `DECLINED`. You’re now in the state where the payment failed. Step back, send `PAID` instead, and you have a second run that branched off from the first.
+
+![The order checkout machine in simulation, with the cart state active and the CHECKOUT event highlighted.](./assets/editor/simulate.png)
+
+[Read more about simulation](/docs/simulate-mode).
+
+## 4. Use it
+
+- **Share it:** choose **Share** at the top of the editor. [Read more about sharing](/docs/url).
+- **Put it in your code:** open the machine’s menu in the sidebar and choose **Export code**. You can export XState, plus Mermaid, JSON, SCXML, and more. [Read more about exporting](/docs/export-as-code).
+- **Put it in a document:** export a PNG or SVG, or [embed the live diagram](/docs/embed).
+
+## Where to go next
+
+- [Tour the editor](/docs/design-mode)
+- [States and transitions](/docs/editor-states-and-transitions)
+- [Document what your app does with feature docs](/docs/feature-docs)
+- [Get a diagram on every pull request](/docs/import-from-github#review-pull-requests)
+- [What’s different from the previous editor](/docs/editor-changes)

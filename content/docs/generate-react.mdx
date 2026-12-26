@@ -1,29 +1,18 @@
 ---
 title: Generate React app
+description: 'How to use a machine from Stately in a React app.'
 ---
 
-import { Code } from 'lucide-react';
+<Callout type="warning">
 
-**Generate React app** is an experimental feature that helps you generate a basic React app from your state machine.
-
-In the <Code size={18} /> **Code** panel, use **Generate React app** to generate the files required to run a React app using your state machine. You can copy the code from the generated files, or use **Open Sandbox** to open your generated React app in CodeSandbox. You can also [use the **Enhance app** button](#enhance-app) to generate a React UI using Stately AI.
-
-Generate React app generates code for use with [XState V5](xstate). [Read about how to migrate from XState V4 to V5](/docs/migration).
-
-<Callout>
-
-**Enhance app** uses [AI credits](generate-flow). [Upgrade your existing plan](https://stately.ai/registry/billing) to get more.
+**Generate React app** and **Enhance app** were part of the previous editor. The new Stately editor doesn’t have them.
 
 </Callout>
 
-Your AI credits reset at the beginning of each calendar month.
+You can still get from a machine to a React app quickly:
 
-## Enhance app
+1. Open the machine’s menu in the sidebar and choose **Export code**.
+2. Choose **XState** and the version you use.
+3. Use the setup code for React in the export dialog, or copy the coding agent prompt and let your agent build the UI around the machine.
 
-Use the **Enhance app** button to generate an enhanced user interface after generating your React app. Once generated, the dropdown menu in the top right of the modal gives you options to preview three different versions of your enhanced app, as well as the default app generated before the enhancement.
-
-<Callout>
-
-When you use **Enhance app**, your state machine and generated React app are sent to OpenAI to generate the enhanced app.
-
-</Callout>
+[Read more about exporting](export-as-code), or see how to use machines with [`@xstate/react`](xstate-react).

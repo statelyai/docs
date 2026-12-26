@@ -1,42 +1,50 @@
 ---
-title: 'Simulate mode'
-description: 'Tour the features in Stately editor’s Simulate mode, including a guide to all the panels and how to simulate your machines.'
+title: 'Simulate a machine'
+description: 'Run a machine in the Stately editor: send events, go back and try another path, skip timers, and save what happened.'
 ---
 
 import machine_e5fbd908 from '@/content/machines/e5fbd908-42af-440f-8d11-91ca16a4fbda.json';
 
-import { Play, ListOrderedIcon, RefreshCcw, AlertCircle } from 'lucide-react';
+Simulation runs your machine on the canvas, so you can see what it does before you write or change any code. Choose **Simulate** in the canvas toolbar to start.
 
-You can simulate your machine as if it were live using the <Play size={18}/> **Simulate** button. Your machine will start in the initial state, and any possible events that can be triggered are highlighted in blue.
+The machine starts in its initial state. Active states are outlined, and the events you can send are highlighted.
 
 <Embed machine={machine_e5fbd908} name="Simulate mode" mode="Simulate" />
 
-## Simulate events
+## Send events
 
-Press any available event to walk through your machine on the canvas or using the event buttons in the <ListOrderedIcon size={12} /> **Simulation controls** panel. Use <RefreshCcw size={12}/> **Reset** in the canvas tools to return to the initial state and clear the [event log](#event-log).
+Select a highlighted event on the canvas to send it. If the event needs data, you can enter a payload first.
 
-<Callout type="warning">
+![The order checkout machine in simulation, with the cart state active and the CHECKOUT event highlighted.](./assets/editor/simulate.png)
 
-Simulate mode is disabled if your machine contains errors. States and events with errors are marked with an <AlertCircle size={12} /> error icon in **Design** mode. Hover over any error icon to find out more about the error. Fix all the errors to enable Simulate mode.
+Open the **Simulation** panel from **More panels** to see the events you can send and the history of what happened.
 
-</Callout>
+### Guards
+
+The simulator checks guards against the current context and event, and shows which branch it will take. To take a different branch anyway, choose **Force** beside it.
+
+If a guard calls code outside the machine, the simulator can’t work out the answer. You choose which way it goes.
 
 ### Simulate eventless (always) events
 
-[Eventless (always) events](/docs/editor-states-and-transitions#eventless-always-transitions) will be triggered instantly upon entering their source state unless they’re guarded with a condition.
+[Eventless transitions](/docs/editor-states-and-transitions#eventless-always-transitions) are taken as soon as the machine enters their source state, unless a guard stops them.
 
 ### Simulate delayed (after) events
 
-[Delayed (after) events](/docs/editor-states-and-transitions#delayed-after-transitions) will be taken automatically after completing the timer.
+[Delayed transitions](/docs/editor-states-and-transitions#delayed-after-transitions) are taken when their timer finishes. You don’t have to wait: change the clock speed, or jump to the next timer.
 
-## Event log
+## Go back and try something else
 
-All triggered events are recorded, in order, in the <ListOrderedIcon size={12} /> **Simulation controls** panel, along with their target state. Press any event in the log panel list to return to that event. Press any state in the log panel list to return to that state.
+Step backward and forward with the arrows in the toolbar, or select a step in the history.
 
-Use <RefreshCcw size={12}/> **Reset** to return to the initial state and clear the event log.
+If you go back to an earlier step and send a different event, the simulator starts a new branch. The first run is still there, and you can switch between them. This makes it easy to compare “the payment went through” with “the payment failed”.
 
-<Callout>
+**Restart** goes back to the initial state and clears the branches. **Stop** takes you back to editing.
 
-[Live simulation mode](live-simulation) ([premium feature](studio-pro-plan)) helps you share your simulated machine with your team without screen sharing or screenshots.
+## Save a simulation
 
-</Callout>
+From the simulation options you can export a session to a file and import it later, or copy it as Markdown steps to paste into a bug report or a ticket.
+
+## Find paths automatically
+
+The editor can also work out the paths for you. [Find paths through a machine](generate-test-paths), then open one in the simulation.

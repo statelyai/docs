@@ -1,0 +1,50 @@
+---
+title: What’s different in the new editor
+description: 'Where to find things if you used the previous Stately Studio editor, and what the new editor doesn’t have yet.'
+---
+
+The Stately editor at [editor.stately.ai](https://editor.stately.ai) replaces the previous Stately Studio editor. This page is for people who already know the old one.
+
+## Your existing machines
+
+Your account, projects, teams, and machines are the same ones. Machines you made in the previous editor open in the new one.
+
+The first time you save an edit, the machine is converted to the new format. Past versions keep the format they were saved in. If you need the original, open the project menu and look for **View original editor version**.
+
+## Where things went
+
+| In the previous editor              | In the new editor                                                                                                             |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Design and Simulate modes           | One editor. Choose **Simulate** in the canvas toolbar to start, and **Stop** to go back. [Simulation](/docs/simulate-mode)     |
+| Machines list in the left drawer    | The sidebar, which can show all your projects. [Projects](/docs/projects)                                                      |
+| Editor menu                         | <kbd>Command</kbd>/<kbd>Ctrl</kbd> + <kbd>K</kbd> to search every command, or the machine’s menu in the sidebar                |
+| **Sources** panel                   | **Implementations** panel. [Implementations](/docs/sources)                                                                    |
+| **Events** and **Context** panels   | **Details**, with nothing selected. [Context, input, and meta](/docs/editor-context-and-meta)                                  |
+| **Tests** panel                     | **Graph** panel, which finds paths you can run in the simulation. [Find paths](/docs/generate-test-paths)                      |
+| **Version history** panel           | The machine’s menu and its history in the sidebar. [Version history](/docs/versions)                                           |
+| Code panel with export formats      | **Code** edits the source. **Export code** in the machine’s menu converts it. [Export](/docs/export-as-code)                   |
+| Autolayout button                   | <kbd>L</kbd>, or **Layout** in the canvas menu. [Layout](/docs/autolayout)                                                     |
+| Generate with AI                    | **Stately Agent**. [Create with AI](/docs/generate-flow)                                                                       |
+
+## What’s new
+
+- [Mermaid editor](/docs/mermaid-editor): edit the code or the diagram, and the other follows.
+- [Feature docs](/docs/feature-docs): what your app does, linked to diagrams you can run.
+- [Simulation](/docs/simulate-mode) with branches, timers you can skip, and sessions you can export.
+- [More formats](/docs/import-from-code) to import, including durable workflows such as Temporal and Inngest.
+- [System diagrams](/docs/projects#see-the-whole-system) that show how your machines and services fit together.
+- XState v6 beta. New blank machines use it by default, and you can choose v5 from the menu at the top of the editor.
+- List view, for reading and editing a machine without the canvas.
+
+## What the new editor doesn’t have
+
+| Feature                                   | What you can do instead                                                                                             |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| [Live simulation](/docs/live-simulation)  | Share a link to the machine, or export the simulation session and send the file.                                    |
+| [Locking a machine](/docs/lock-machines)  | Give people the Viewer role, or save a version before a big change.                                                 |
+| [Synced Figma frames](/docs/figma)        | Add an image of the frame, or embed a preview URL.                                                                  |
+| [Generate React app](/docs/generate-react) | Export the machine with setup code for your framework, or hand it to a coding agent.                               |
+| Playwright test code                      | Generate tests from [feature docs](/docs/feature-docs#check-them-against-your-app), or use the paths in **Graph**. |
+| Favorite projects                         | Search and sort on the [projects page](https://editor.stately.ai/projects).                                         |
+
+Is something you rely on missing from this list? [Tell us](https://feedback.stately.ai).

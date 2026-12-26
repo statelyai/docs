@@ -1,0 +1,78 @@
+---
+title: Mermaid editor
+description: 'Edit Mermaid flowcharts, state diagrams, and sequence diagrams as code or on a canvas. Each one follows the other, and you don’t need an account.'
+---
+
+The [Mermaid editor](https://editor.stately.ai/mermaid) puts your Mermaid code next to a canvas you can edit. Change the code and the diagram follows. Move, add, or rename something on the canvas and the code follows. You don’t need an account.
+
+<a href="https://editor.stately.ai/mermaid">
+  <strong>Open the Mermaid editor</strong>
+</a>
+
+![The Mermaid editor with flowchart code on the left and the same flowchart on an editable canvas on the right.](./assets/editor/mermaid-editor.png)
+
+## What you can edit
+
+| Diagram           | Code header       | On the canvas                                                 |
+| ----------------- | ----------------- | ------------------------------------------------------------- |
+| Flowcharts        | `flowchart`       | Nodes, choices, arrows, labels, and groups                    |
+| State diagrams    | `stateDiagram-v2` | States, transitions, nested states, choices, forks, and joins |
+| Sequence diagrams | `sequenceDiagram` | Participants, messages, notes, and groups such as `alt`       |
+
+For other Mermaid diagram types, use the [Mermaid docs](https://mermaid.js.org) and a Mermaid renderer.
+
+## Open a diagram
+
+- Paste your Mermaid code into the code pane.
+- Choose **Open file**, or drop a file onto the page. You can open `.mmd`, `.mermaid`, Markdown, and text files. In a Markdown file, the editor opens the first Mermaid block.
+- Choose one of the examples from the menu above the code.
+
+Your diagram stays in this browser until you share a link to it or save it to Stately. Reload the page and it’s still there.
+
+## Edit the code or the canvas
+
+Both sides edit the same diagram, and they share one undo history. If you type something Mermaid can’t read, the canvas keeps the last working diagram and pauses editing until you fix the code.
+
+Choose **Mermaid preview** to see the diagram as Mermaid itself draws it. Choose **Edit** to go back to the canvas.
+
+On a phone, you see one pane at a time. Switch between **Diagram** and **Code** at the top.
+
+## Run it
+
+A state diagram describes behavior, so you can run it. Choose **Simulate** in the canvas toolbar, then select a highlighted transition to take it. This is a quick way to notice a state you can’t get out of.
+
+Try it with this diagram. Send `failure`, and there is no way to try again:
+
+```text
+stateDiagram-v2
+  [*] --> Idle
+  Idle --> Loading: fetch
+  Loading --> Success: done
+  Loading --> Failed: failure
+  Success --> [*]
+```
+
+Stop the simulation, then drag from `Failed` to `Loading` to add a `retry` transition, and the new line appears in your code.
+
+## Share and export
+
+**Copy share link** puts the whole diagram in the link. Anyone with the link can open and edit their own copy.
+
+**Export** can:
+
+- Copy the image, or download it as PNG, SVG, or PDF
+- Set the image size
+- Copy the diagram as a Markdown code block, for a README or a GitHub comment
+- Download the `.mmd` file
+
+## Save it to Stately
+
+Choose **Save to Stately** to keep a flowchart or state diagram in your account. You’ll be asked to sign in if you haven’t yet, and your diagram comes with you.
+
+Once it’s saved, you can use everything in the [Stately editor](/docs/studio): export it as [XState or other formats](/docs/export-as-code), and, on a paid plan, keep [versions](/docs/versions) or work on it with your [team](/docs/teams).
+
+Sequence diagrams can’t be saved to Stately yet. Use a share link or download the file.
+
+## Mermaid in the main editor
+
+You can also paste Mermaid into **New machine…** in the main editor, and [export any machine as Mermaid](/docs/export-as-code).

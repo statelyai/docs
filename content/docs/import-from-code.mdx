@@ -1,53 +1,54 @@
 ---
-title: Import from code
+title: Import
+description: 'Turn XState, Mermaid, workflow code, stores, and images into machines you can edit and run in the Stately editor.'
 ---
 
-import { Code, FilePlus2, Import } from 'lucide-react';
+If you already have a machine, a diagram, or a workflow, you don’t need to draw it again.
 
-Importing from code is helpful if you’ve already built machines while working with [XState](xstate), or have created a machine using our older [Stately Viz](https://stately.ai/viz) but haven’t yet tried Stately Studio’s editor.
+## Import a machine
 
-<Callout>
+1. In the [Stately editor](https://editor.stately.ai), choose **New machine…**.
+2. Paste your code, drop in a file, or choose **Browse files**.
+3. Check the preview, then import it.
 
-Watch our [“Import from code” video on YouTube](https://www.youtube.com/watch?v=DAoIFaugDLo) (2m24s).
+![The Create machine dialog, with a box to paste code into and a button to browse for files.](./assets/editor/create-machine.png)
 
-</Callout>
+The editor works out the format for you. If the code has several machines, each one opens as its own machine.
 
-## Import an example in the Stately editor
-
-The examples in [What are statecharts?](statecharts) include a JSON download. To keep an example in your own project:
-
-1. Download the example's XState JSON.
-2. Open the [Stately editor](https://editor.stately.ai/) and sign in.
-3. Open your project and start a new machine. Import the JSON file as XState, or paste its contents into the importer.
-4. Check the diagram before saving it in your project.
-
-The example's **Edit** link opens the same model in a standalone editor. That view does not save to your workspace. Use its **Code** panel to download your edited machine before leaving the page.
-
-## Import state machines
-
-Your state machine code should be formatted as a [`createMachine()` factory function](/docs/actors#createmachine) before import. The importer has basic validation in case your machine has basic errors, including reminding you if the `createMachine` definition is missing.
-
-[Check out an importable machine code example at the end of this page](#machine-code-example).
+To put the code into a machine you already have, open that machine’s menu and choose **Replace this machine…**.
 
 <Callout type="warning">
 
-**Caution**: importing code will overwrite your current or selected machine unless you create a new machine from the machines list inside a project.
+**Replace this machine…** overwrites the machine’s states and transitions. [Save a version](versions) first if you might want them back.
 
 </Callout>
 
-<Callout>
+## What you can import
 
-The Stately editor now supports importing multiple machines from code.
+| Kind                | Formats                                                                                                                                                    |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| State machines      | [XState](xstate) in TypeScript, JavaScript, JSON, or YAML, and SCXML                                                                                        |
+| Diagrams            | [Mermaid](mermaid-editor) flowcharts and state diagrams, D2, and Digraph                                                                                    |
+| Durable workflows   | Vercel Workflow, Temporal, Inngest, Trigger.dev, Restate, Cloudflare Workflows, DBOS, Hatchet, Mastra, AWS Lambda durable functions, Azure Durable Functions, OpenWorkflow, and AWS Step Functions |
+| Agents              | LangGraph, in TypeScript or Python                                                                                                                         |
+| Stores              | Redux and Redux Toolkit, Zustand, and [XState Store](xstate-store)                                                                                          |
+| Images              | A picture of a diagram, using AI                                                                                                                           |
 
-</Callout>
+Diagrams often have arrows with no label. When you import one, you can let the editor make up event names, or choose how those arrows should work.
 
-### Create a new machine inside a project using imported code
+AI features use your [AI credits](generate-flow). Always check what AI made of your code or image.
 
-Create a <FilePlus2 size={18} /> **New machine** from the machines list inside a project, then use the <Code size={18}/> **Import** button to import code into the new machine.
+## Import from GitHub
 
-### Import code to overwrite your machine
+Open the menu beside **New machine…** and choose **Import from GitHub…**. You can find the durable workflows in a public repository, or map a lifecycle such as an order’s status. [Read more about GitHub repos](import-from-github).
 
-Use **Import** button in the <Code size={18}/> **Code** panel, or **Machine** > <Import size={18}/> **Import** from the editor menu to overwrite your current machine.
+For private repositories, run [`statelyai open`](/docs/packages/cli#open) in your checkout.
+
+## Import an example from these docs [#import-an-example-in-the-stately-editor]
+
+The examples in [What are statecharts?](statecharts) include a JSON download. Download it, then import the file as above.
+
+The example’s **Edit** link opens the same model in a standalone editor, which doesn’t save to your projects. Download your edited machine from its **Code** panel before you leave the page.
 
 ## Machine code example
 

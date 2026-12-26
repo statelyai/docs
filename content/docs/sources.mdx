@@ -1,58 +1,34 @@
 ---
-title: 'Sources'
-description: 'You can add source code for actors, actions, and guards from the Sources panel. Your source code will be included in your synced projects and exported code.'
+title: 'Implementations'
+description: 'Write the code behind your actions, guards, actors, and delays, and include it when you export.'
 ---
 
-import { Code, PenSquare, TextQuote } from 'lucide-react';
-
-You can add source code for [actors](actors), [actions](actions), and [guards](guards) from the <Code size={18} /> **Sources** panel. Your source code will be included in your [exported code](export-as-code) found in the <Code size={18} /> **Code** panel.
+A machine says when something happens. An implementation says what it does. You can write the code for [actions](actions), [guards](guards), [actors](actors), and [delays](delayed-transitions) in the editor, and it’s included when you [export](export-as-code).
 
 <Callout>
 
-Sources for [delayed (after) transitions](delayed-transitions) are not yet supported. You can still use delayed transitions in your machines, but the delay implementation will need to be handled in your exported code rather than defined in the Sources panel.
+The previous editor called these **Sources**.
 
 </Callout>
 
-## Adding sources
+## Add an implementation
 
-You can add sources from the <Code size={18}/> **Sources** panel. Use the <PenSquare size={18} /> edit button alongside the action, actor, or guard on the canvas to open its source.
+1. Open the **Implementations** panel. It lists everything the machine uses, whether or not it has code yet.
+2. Choose the button to add source beside a name.
+3. Write the code.
 
-You can also open the **Sources** panel without selecting an action, actor, or guard. By default, the **Sources** panel shows all the sources in the machine, and you can also add new sources without referencing them with an action, actor, or guard. Sources currently referenced in the machine are highlighted in the **Sources** panel. Unused sources are dimmed.
+You can also open an implementation from the action, guard, or actor on the canvas.
 
-Each source requires a name (ID) and source code. The ID is used to reference the source code. The source code for the actor, action, or guard will be included in the generated code. Sources have distinct names, so multiple actors, actions, or guards can reference them.
+Several parts of the machine can use the same implementation. They refer to it by name, so you only write it once.
 
-### Unnamed actions, actors, and guards
+### Unnamed implementations [#unnamed-actions-actors-and-guards]
 
-When importing a machine from your codebase, unnamed actions, actors, and guards are assigned a default name based on its position in your machine config. For example, the following action:
+Code you import may have actions or guards written inline, without a name. Give them names so they’re easier to read on the canvas and in your exported code.
 
-```js
-createMachine({
-  states: {
-    a: {
-      states: {
-        b: { entry: [assign({ name: 'laura' })] },
-      },
-    },
-  },
-});
-```
+## Edit the whole source
 
-Would be given a default name of `inline:(machine).a.b#entry[0]`. These default names are not visible in the editor but will be used in the synced or exported code unless you give your action, actor, or guard a name. `inline:` is prepended to the name to make them more readable and easier to find in your code. After first importing your machine, we recommend you give all your actions, actors, and guards a name. Naming is a one-time step, and you can always rename them later.
+The **Code** panel shows the machine’s full source, including your implementations. Edit it there and choose **Apply to canvas**. If the code has a mistake, the canvas stays as it was until you fix it. **Discard changes** throws away your edits.
 
-## Deleting sources
+## Simulating with implementations
 
-You can only delete unused sources that any actors, actions, or guards do not reference. This prevents you from accidentally deleting a currently used source in your machine.
-
-<Callout>
-
-You can **delete all unused sources** from the **...** menu in the top right corner of the **Sources** panel.
-
-</Callout>
-
-## Source templates
-
-Each source type has optional logic templates. You can use the template buttons to quickly add the implementation code for XState’s [logic creators](/docs/actors#actor-logic-creators), [higher-level guards](/docs/guards#higher-level-guards), and [built-in actions](/docs/actions), and the correct XState imports will be added to your code for sync or export.
-
-## Formatting
-
-You can format your source code with [Prettier](https://prettier.io/) by using the <TextQuote size={18} /> format button.
+[Simulation](simulate-mode) doesn’t run your actions or actors, so it won’t send emails or charge cards. It evaluates guards and context updates where it can, and asks you to choose where it can’t.

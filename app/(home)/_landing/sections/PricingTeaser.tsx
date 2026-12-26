@@ -30,7 +30,7 @@ const tiers: [string, React.ReactNode, string[]][] = [
   [
     'Pro',
     price('$39 / mo', '$33 / mo billed yearly'),
-    ['Unlimited private and unlisted projects', 'Pull request reviews for private repositories', 'Locked machines', 'Version history and live simulation', '1,000 AI credits a month'],
+    ['Unlimited private and unlisted projects', 'Pull request reviews for private repositories', 'Version history', 'Asset uploads', '1,000 AI credits a month'],
   ],
   ['Team', price('$199 / mo', '$167 / mo billed yearly'), ['Everything in Pro for up to 10 people', 'Shared team projects', '4,000 shared AI credits a month', 'Admins, editors, and unlimited viewers']],
   [

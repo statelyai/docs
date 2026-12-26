@@ -1,49 +1,50 @@
 ---
 title: Assets in Stately’s editor
-description: 'Learn how to use assets on your states in Stately’s editor.'
+description: 'Add images and live previews to your states and transitions in Stately’s editor.'
 ---
 
 import machine_bf81f493 from '@/content/machines/bf81f493-6855-43e7-a6aa-4551f1acdc6e.json';
 
-import { Plus, Paperclip, Star, Info } from 'lucide-react';
-
 # Assets
 
-You can drag and drop assets on any state or upload them using the <Plus size={18} /> plus menu and <Paperclip size={18}/> **Asset** on any selected state.
-
-<Callout>
-
-Assets are a premium feature of Stately Studio. [Check out the features on our Pro plan](studio-pro-plan), [Team plan](studio-team-plan), [Enterprise plan](studio-enterprise-plan) or [upgrade your existing plan](https://stately.ai/registry/billing).
-
-</Callout>
-
-Assets are valuable when you want to include use cases, features, workflows, and more to your state machines. One of our most frequent requests is from teams who want to tie their logic to real-life user interfaces, and assets provide a way to connect user interface design to logic in a way your whole team can understand.
-
-<Callout>
-
-You can now [embed Figma frames](figma) that stay in sync with your Figma files.
-
-</Callout>
+Assets put a picture next to the logic. Add a screenshot or a mockup to each state, and everyone can see which screen a state stands for.
 
 <Embed machine={machine_bf81f493} title="State assets" />
 
+<Callout>
+
+Uploading assets is a premium feature. [Check out the features on our Pro plan](studio-pro-plan), [Team plan](studio-team-plan), [Enterprise plan](studio-enterprise-plan) or [upgrade your existing plan](https://stately.ai/registry/billing). On any plan, you can use images you host yourself by adding their URL.
+
+</Callout>
+
+## Add an asset
+
+1. Select a state or transition.
+2. Choose **+** in its toolbar, then **Asset**. You can also choose **Add asset** in the **Details** panel.
+3. Choose one of:
+   - **Upload** an image. This needs a paid plan.
+   - **Assets** to reuse one that’s already in this machine.
+   - **Image URL** to use an image that’s already online. It stays on its own site, so it changes or disappears if the original does. This isn’t available when you use the editor inside an AI app.
+   - **Embed URL** to show a live web page, such as a preview of your app. The page must allow embedding.
+
+When someone else opens your machine, an image added by URL shows **Load image** until they choose it. Uploaded images show straight away. When a machine is [embedded in another page](embed), all its images show straight away.
+
+If you move to the free plan, images you already uploaded stay in your machines. In a machine you can still edit, you can reuse them. [See what happens to private projects when you downgrade](studio-pro-plan#canceling-your-pro-plan).
+
+## Show the asset instead of the label
+
+Set **Appearance** to **Asset** in the **Details** panel to make the image the main part of the state.
+
 ## Order of assets
 
-The first asset, indicated by the <Star size={18}/> star icon, is the asset shown on the canvas.
-
-Further assets are accessible from the state <Info size={18}/> **Details** panel, where you can also drag to reorder the assets and choose their [displayed size](#asset-sizes).
+The first asset is the one shown on the canvas. To choose a different one, drag it to the top of the list in the **Details** panel.
 
 ## Asset sizes
 
-Once your asset is uploaded to your state, you can choose the display size from the **Size** menu that shows on hover over the asset, or from the dropdown menu in the state <Info size={18}/> **Details** panel:
-
-- small **sm**
-- medium **md**
-- large **lg**
-- extra large **xl**
+Choose **Small**, **Medium**, **Large**, or **Extra large** to change how big the asset is on the canvas.
 
 <Callout>
 
-You can also add images from any URL using markdown in [state and transition descriptions](descriptions).
+You can also add images from any URL using Markdown in [state and transition descriptions](descriptions).
 
 </Callout>

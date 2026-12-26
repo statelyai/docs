@@ -2,15 +2,7 @@
 title: Share machine images using their image URL
 ---
 
-import machine_1b050e43 from '@/content/machines/1b050e43-c8a5-4e28-b881-71eadcc5b8a1.json';
-
-import { LinkIcon, MoreHorizontal } from 'lucide-react';
-
 You can share an image of your machine anywhere that supports images. You can use the image URL for live-updating images where the machine is always updated with your latest changes. Machine images can be helpful in documentation, including GitHub pull requests.
-
-The machine below demonstrates the copy image URL flow.
-
-<Embed machine={machine_1b050e43} name="Copy image URL flow" />
 
 Your machine image will only be available if:
 
@@ -22,13 +14,23 @@ Read [how to change a project’s visibility settings](projects.mdx#change-a-pro
 
 <Callout>
 
-You can also [embed your machine](embed) for a focused non-editable view of your machine in Stately Studio’s editor.
+You can also [embed your machine](embed) for a focused non-editable view of your machine.
 
 </Callout>
 
-## Copy the image URL
+## Get the image URL
 
-Use the <LinkIcon size={16} /> **Copy image URL** option from the <MoreHorizontal size={18} /> triple dot icon alongside your machine name.
+The URL is your machine’s ID with `.png` at the end:
+
+```text
+https://stately.ai/registry/machines/<machine-id>.png
+```
+
+<Callout>
+
+The previous editor had a **Copy image URL** menu item. The new editor doesn’t have one, but you can [export a PNG or SVG](export-as-code#image) from it.
+
+</Callout>
 
 ## Color mode
 

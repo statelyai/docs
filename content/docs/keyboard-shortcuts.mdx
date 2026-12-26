@@ -1,61 +1,140 @@
 ---
 title: Keyboard shortcuts
+description: 'Keyboard shortcuts for the Stately editor on macOS, Windows, and Linux.'
 ---
 
-Stately Studio has a number of keyboard shortcuts.
+Press <kbd>?</kbd> in the editor to see these at any time.
 
 <Tabs groupId="operating-system" items={['macos', 'windows']} persist>
 <Tab value="macos" label="macOS">
 
-| Keyboard shortcut                                    | Description         |
-| ---------------------------------------------------- | ------------------- |
-| <kbd>Backspace</kbd>                                 | Delete              |
-| <kbd>Command</kbd> + <kbd>C</kbd>                    | Copy                |
-| <kbd>Command</kbd> + <kbd>V</kbd>                    | Paste               |
-| <kbd>Command</kbd> + <kbd>Z</kbd>                    | Undo                |
-| <kbd>Command</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd> | Redo                |
-| <kbd>Esc</kbd>                                       | Close panel or menu |
-| <kbd>+</kbd>                                         | Zoom in             |
-| <kbd>-</kbd>                                         | Zoom out            |
-| <kbd>Shift</kbd> + <kbd>0</kbd>                      | Zoom to 100%        |
-| <kbd>Shift</kbd> + <kbd>1</kbd>                      | Fit view to content |
-| <kbd>Arrow up</kbd>                                  | Pan up              |
-| <kbd>Shift</kbd> + <kbd>Arrow up</kbd>               | Big pan up          |
-| <kbd>Arrow down</kbd>                                | Pan down            |
-| <kbd>Shift</kbd> + <kbd>Arrow down</kbd>             | Big pan down        |
-| <kbd>Arrow left</kbd>                                | Pan left            |
-| <kbd>Shift</kbd> + <kbd>Arrow left</kbd>             | Big pan left        |
-| <kbd>Arrow right</kbd>                               | Pan right           |
-| <kbd>Shift</kbd> + <kbd>Arrow right</kbd>            | Big pan right       |
-| <kbd>Spacebar</kbd> + Mouse down                     | Drag to pan         |
-| <kbd>Command</kbd> + <kbd>.</kbd>                    | Show/hide UI        |
+**General**
+
+| Shortcut                                             | What it does                        |
+| ---------------------------------------------------- | ----------------------------------- |
+| <kbd>Command</kbd> + <kbd>K</kbd>                    | Search commands, states, and events |
+| <kbd>Command</kbd> + <kbd>S</kbd>                    | Save                                |
+| <kbd>Command</kbd> + <kbd>Z</kbd>                    | Undo                                |
+| <kbd>Command</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd> | Redo                                |
+| <kbd>Command</kbd> + <kbd>A</kbd>                    | Select all                          |
+| <kbd>Esc</kbd>                                       | Deselect                            |
+| <kbd>Command</kbd> + <kbd>,</kbd>                    | Open settings                       |
+| <kbd>?</kbd>                                         | Show help and all shortcuts         |
+
+**Create**
+
+| Shortcut                        | What it does                                             |
+| ------------------------------- | -------------------------------------------------------- |
+| <kbd>S</kbd>                    | Add a state, or a sibling of the selected state          |
+| <kbd>Shift</kbd> + <kbd>S</kbd> | Add a child state                                        |
+| <kbd>T</kbd>                    | Add a transition                                         |
+| <kbd>E</kbd>                    | Add a self-transition, or another branch to a transition |
+| <kbd>A</kbd>                    | Add an action                                            |
+| <kbd>G</kbd>                    | Add a guard                                              |
+| <kbd>I</kbd>                    | Add an invoked actor                                     |
+| <kbd>N</kbd>                    | Add a note                                               |
+
+**Edit**
+
+| Shortcut                                              | What it does                                         |
+| ----------------------------------------------------- | ---------------------------------------------------- |
+| <kbd>Command</kbd> + <kbd>C</kbd>                     | Copy                                                 |
+| <kbd>Command</kbd> + <kbd>X</kbd>                     | Cut                                                  |
+| <kbd>Command</kbd> + <kbd>V</kbd>                     | Paste                                                |
+| <kbd>Command</kbd> + <kbd>Option</kbd> + <kbd>V</kbd> | Paste inside the selected state                      |
+| <kbd>Command</kbd> + <kbd>D</kbd>                     | Duplicate                                            |
+| <kbd>Backspace</kbd>                                  | Delete                                               |
+| <kbd>Command</kbd> + <kbd>Enter</kbd>                 | Open details for the selection                       |
+| <kbd>F2</kbd>                                         | Rename the focused machine or project in the sidebar |
+| <kbd>Arrow keys</kbd>                                 | Move the selection                                   |
+| <kbd>Shift</kbd> + <kbd>Arrow keys</kbd>              | Move the selection further                           |
+| <kbd>L</kbd>                                          | Lay out what you’re looking at                       |
+| <kbd>Shift</kbd> + <kbd>L</kbd>                       | Lay out the whole machine                            |
+
+**Get around**
+
+| Shortcut                                   | What it does                              |
+| ------------------------------------------ | ----------------------------------------- |
+| <kbd>Tab</kbd>                             | Next state or transition                  |
+| <kbd>Shift</kbd> + <kbd>Tab</kbd>          | Previous state or transition              |
+| <kbd>Option</kbd> + <kbd>Arrow keys</kbd>  | Select the nearest item in that direction |
+| <kbd>Command</kbd> + <kbd>Arrow down</kbd> | Go into the selected state                |
+| <kbd>Command</kbd> + <kbd>Arrow up</kbd>   | Go to the parent                          |
+| <kbd>V</kbd>                               | Select mode                               |
+| <kbd>H</kbd>                               | Pan mode                                  |
+| <kbd>Space</kbd>                           | Hold to pan                               |
+| <kbd>+</kbd>                               | Zoom in                                   |
+| <kbd>-</kbd>                               | Zoom out                                  |
+| <kbd>Shift</kbd> + <kbd>0</kbd>            | Zoom to 100%                              |
+| <kbd>Shift</kbd> + <kbd>1</kbd>            | Fit to content                            |
+| <kbd>Shift</kbd> + <kbd>2</kbd>            | Zoom to selection                         |
+| <kbd>Shift</kbd> + <kbd>3</kbd>            | Center the selection at 100%              |
 
 </Tab>
 
 <Tab value="windows" label="Windows/Linux">
 
-| Keyboard shortcut                                 | Description         |
-| ------------------------------------------------- | ------------------- |
-| <kbd>Backspace</kbd>                              | Delete              |
-| <kbd>Ctrl</kbd> + <kbd>C</kbd>                    | Copy                |
-| <kbd>Ctrl</kbd> + <kbd>V</kbd>                    | Paste               |
-| <kbd>Ctrl</kbd> + <kbd>Z</kbd>                    | Undo                |
-| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd> | Redo                |
-| <kbd>Esc</kbd>                                    | Close panel or menu |
-| <kbd>+</kbd>                                      | Zoom in             |
-| <kbd>-</kbd>                                      | Zoom out            |
-| <kbd>Shift</kbd> + <kbd>0</kbd>                   | Zoom to 100%        |
-| <kbd>Shift</kbd> + <kbd>1</kbd>                   | Fit view to content |
-| <kbd>Arrow up</kbd>                               | Pan up              |
-| <kbd>Shift</kbd> + <kbd>Arrow up</kbd>            | Big pan up          |
-| <kbd>Arrow down</kbd>                             | Pan down            |
-| <kbd>Shift</kbd> + <kbd>Arrow down</kbd>          | Big pan down        |
-| <kbd>Arrow left</kbd>                             | Pan left            |
-| <kbd>Shift</kbd> + <kbd>Arrow left</kbd>          | Big pan left        |
-| <kbd>Arrow right</kbd>                            | Pan right           |
-| <kbd>Shift</kbd> + <kbd>Arrow right</kbd>         | Big pan right       |
-| <kbd>Spacebar</kbd> + Mouse down                  | Drag to pan         |
-| <kbd>Shift</kbd> + <kbd>.</kbd>                   | Show/hide UI        |
+**General**
+
+| Shortcut                                          | What it does                        |
+| ------------------------------------------------- | ----------------------------------- |
+| <kbd>Ctrl</kbd> + <kbd>K</kbd>                    | Search commands, states, and events |
+| <kbd>Ctrl</kbd> + <kbd>S</kbd>                    | Save                                |
+| <kbd>Ctrl</kbd> + <kbd>Z</kbd>                    | Undo                                |
+| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd> | Redo                                |
+| <kbd>Ctrl</kbd> + <kbd>A</kbd>                    | Select all                          |
+| <kbd>Esc</kbd>                                    | Deselect                            |
+| <kbd>Ctrl</kbd> + <kbd>,</kbd>                    | Open settings                       |
+| <kbd>?</kbd>                                      | Show help and all shortcuts         |
+
+**Create**
+
+| Shortcut                        | What it does                                             |
+| ------------------------------- | -------------------------------------------------------- |
+| <kbd>S</kbd>                    | Add a state, or a sibling of the selected state          |
+| <kbd>Shift</kbd> + <kbd>S</kbd> | Add a child state                                        |
+| <kbd>T</kbd>                    | Add a transition                                         |
+| <kbd>E</kbd>                    | Add a self-transition, or another branch to a transition |
+| <kbd>A</kbd>                    | Add an action                                            |
+| <kbd>G</kbd>                    | Add a guard                                              |
+| <kbd>I</kbd>                    | Add an invoked actor                                     |
+| <kbd>N</kbd>                    | Add a note                                               |
+
+**Edit**
+
+| Shortcut                                        | What it does                                         |
+| ----------------------------------------------- | ---------------------------------------------------- |
+| <kbd>Ctrl</kbd> + <kbd>C</kbd>                  | Copy                                                 |
+| <kbd>Ctrl</kbd> + <kbd>X</kbd>                  | Cut                                                  |
+| <kbd>Ctrl</kbd> + <kbd>V</kbd>                  | Paste                                                |
+| <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>V</kbd> | Paste inside the selected state                      |
+| <kbd>Ctrl</kbd> + <kbd>D</kbd>                  | Duplicate                                            |
+| <kbd>Backspace</kbd>                            | Delete                                               |
+| <kbd>Ctrl</kbd> + <kbd>Enter</kbd>              | Open details for the selection                       |
+| <kbd>F2</kbd>                                   | Rename the focused machine or project in the sidebar |
+| <kbd>Arrow keys</kbd>                           | Move the selection                                   |
+| <kbd>Shift</kbd> + <kbd>Arrow keys</kbd>        | Move the selection further                           |
+| <kbd>L</kbd>                                    | Lay out what you’re looking at                       |
+| <kbd>Shift</kbd> + <kbd>L</kbd>                 | Lay out the whole machine                            |
+
+**Get around**
+
+| Shortcut                                | What it does                              |
+| --------------------------------------- | ----------------------------------------- |
+| <kbd>Tab</kbd>                          | Next state or transition                  |
+| <kbd>Shift</kbd> + <kbd>Tab</kbd>       | Previous state or transition              |
+| <kbd>Alt</kbd> + <kbd>Arrow keys</kbd>  | Select the nearest item in that direction |
+| <kbd>Ctrl</kbd> + <kbd>Arrow down</kbd> | Go into the selected state                |
+| <kbd>Ctrl</kbd> + <kbd>Arrow up</kbd>   | Go to the parent                          |
+| <kbd>V</kbd>                            | Select mode                               |
+| <kbd>H</kbd>                            | Pan mode                                  |
+| <kbd>Space</kbd>                        | Hold to pan                               |
+| <kbd>+</kbd>                            | Zoom in                                   |
+| <kbd>-</kbd>                            | Zoom out                                  |
+| <kbd>Shift</kbd> + <kbd>0</kbd>         | Zoom to 100%                              |
+| <kbd>Shift</kbd> + <kbd>1</kbd>         | Fit to content                            |
+| <kbd>Shift</kbd> + <kbd>2</kbd>         | Zoom to selection                         |
+| <kbd>Shift</kbd> + <kbd>3</kbd>         | Center the selection at 100%              |
 
 </Tab>
 
