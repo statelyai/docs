@@ -1,12 +1,63 @@
 ---
-title: 'XState VS Code extension'
+title: 'VS Code extensions'
+description: 'Edit XState machines visually in VS Code with Stately Editor, or use the older XState VS Code extension with XState v4.'
 ---
+
+There are two Stately extensions for VS Code:
+
+- [**Stately Editor**](#stately-editor) opens the current Stately visual editor next to your source file. Use it with XState v5 and v6.
+- [**XState VS Code**](#xstate-vs-code-extension) is the older extension with autocomplete, linting, and typegen. Use it with XState v4.
+
+## Stately Editor
+
+[Install Stately Editor from the Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=statelyai.stately-editor), or search the Extensions view for `statelyai.stately-editor`. It requires VS Code 1.109 or later.
+
+### Open a machine
+
+1. Open a file that contains a state machine.
+2. Select **Open Visual Editor** above the machine, or run `Stately: Open Visual Editor` from the command palette.
+3. Sign in to Stately in your browser when asked. The editor opens beside your code.
+
+To open every machine in your workspace at once, run `Stately: Open Visual Editor (Worktree)`.
+
+<Callout>
+
+Editing requires a Pro, Team, or Enterprise plan. Free accounts open a read-only view of the top level of a machine.
+
+</Callout>
+
+### Edit and save
+
+- Visual changes stay in the editor until you save there with `cmd/ctrl` + `s`. Saving updates your source file and keeps your formatting and comments where possible.
+- Changes you make in the source file appear in the visual editor when you save the file.
+- Save visual changes before you close the editor tab. Unsaved visual changes are lost when the tab closes.
+- Positions and colors are stored in `.statelyai/local.json`, not in your source code. In a Git repository, the extension excludes this file from commits on your computer unless Git already tracks it.
+
+### Supported files
+
+- XState v5 and v6 machines in JavaScript and TypeScript
+- XState machines and Amazon States Language in JSON and YAML
+- Redux Toolkit slices and Zustand stores
+- Mermaid state diagrams and flowcharts, including `mermaid` code blocks in Markdown files
+
+### Commands
+
+| Command | What it does |
+| --- | --- |
+| `Stately: Open Visual Editor` | Opens the machines in the current file |
+| `Stately: Open Visual Editor (Worktree)` | Opens every machine in the workspace |
+| `Stately: Sign In` | Signs in through your browser |
+| `Stately: Use API Key` | Uses a Stately API key instead of browser sign-in |
+| `Stately: Sign Out` | Removes the stored sign-in or API key |
+| `Stately: Export Logs` | Saves the extension logs to a file. Logs can include your machine’s source code |
+
+## XState VS Code extension
 
 The [XState VS Code extension](https://marketplace.visualstudio.com/items?itemName=statelyai.stately-vscode) enhances the XState development experience by providing VS Code users with autocomplete, typegen, linting, and a visual editor inside VS Code.
 
 <Callout type="warning">
 
-XState VS Code extension is not fully supported in XState version 5.
+The XState VS Code extension is made for XState version 4 and is not fully supported in XState version 5. Use [Stately Editor](#stately-editor) for XState version 5 and later.
 
 </Callout>
 
@@ -16,7 +67,7 @@ If you don’t use VS Code but use an open source code editor that supports VS C
 
 </Callout>
 
-## Installation
+### Installation
 
 1. Open the command palette with `shift` + `cmd/ctrl` + `p`.
 2. Search for the Install Extensions command and hit enter to open the Extensions search.
@@ -29,26 +80,26 @@ If you have code lens enabled (this can be enabled using `editor.codeLens` setti
 
 You can also [download the VS Code extension from the VS Code marketplace](https://marketplace.visualstudio.com/items?itemName=statelyai.stately-vscode) or [download the VS Code extension from the Open VSX marketplace](https://open-vsx.org/extension/statelyai/stately-vscode).
 
-## Features
+### Features
 
 - **Visually edit machines**. Edit any XState machine with drag-and-drop using the integrated [Stately Visual editor](https://stately.ai/editor).
 - **Autocomplete**. Intelligent suggestions for transition targets and initial states.
 - **Linting**. Highlights errors and potential bugs in your XState machine definitions.
 - **Jump to definition**. Navigate machines with jump to definition on targets, actions, guards, actors and more.
 
-## TypeScript typegen
+### TypeScript typegen
 
 You can automatically generate intelligent typings for XState with our VS Code extension and [command line interface](developer-tools.mdx#xstate-cli-command-line-interface). [Read more about how to use typegen, and our recommended best practices, on the Typegen page](typegen).
 
-## `xsm` snippet
+### `xsm` snippet
 
 Use the `xsm` snippet to generate the code required for your state machine quickly. [Watch the ‘XState + VS Code: xsm snippet’ video (1m23s)](https://www.youtube.com/watch?v=Gk3mdlqadYM) for a demo.
 
-## Refactors
+### Refactors
 
 When hovering over a named action, guard or actor in a machine, press the lightbulb icon to view available refactors.
 
-## Ignoring machines
+### Ignoring machines
 
 If you’d like to ignore linting/autocomplete on a machine, add an `// xstate-ignore-next-line` comment on the line above the machine:
 
