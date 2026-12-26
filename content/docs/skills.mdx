@@ -19,7 +19,7 @@ To install one skill, name it:
 npx skills add statelyai/skills --skill stately
 ```
 
-In Claude Code, you can also install the skills as a plugin. The plugin includes the `stately`, `xstate-v5`, and `xstate-v6` skills and connects the [Stately MCP server](/docs/packages/mcp):
+In Claude Code, you can also install the skills as a plugin. The plugin includes the `stately`, `inspect-app`, `xstate-v5`, and `xstate-v6` skills and connects the [Stately MCP server](/docs/packages/mcp):
 
 ```text
 /plugin marketplace add statelyai/skills
@@ -42,12 +42,16 @@ Each skill’s documentation lives next to its source, so it stays current with 
 | Skill | Use it to | Docs |
 | --- | --- | --- |
 | `stately` | Find implicit state machines, review changes for state bugs, model-check flows, and make flags explicit. | [Stately skill](https://github.com/statelyai/skills/blob/main/skills/stately/README.md) |
+| `inspect-app` | Connect a running app to Stately and watch its actors, states, and events live. | [Inspect-app skill](https://github.com/statelyai/skills/blob/main/skills/inspect-app/README.md) |
 | `xstate-v5` | Write, review, and migrate XState v5 machines. | [SKILL.md](https://github.com/statelyai/skills/blob/main/skills/xstate-v5/SKILL.md) |
 | `xstate-v6` | Write, review, test, and migrate XState v6 machines using the installed package’s docs. | [SKILL.md](https://github.com/statelyai/skills/blob/main/skills/xstate-v6/SKILL.md) |
 | `state-management` | Model and refactor application state. | [SKILL.md](https://github.com/statelyai/skills/blob/main/skills/state-management/SKILL.md) |
+| `model-based-testing` | Generate tests from a state machine, or replace end-to-end tests with a model. | [SKILL.md](https://github.com/statelyai/skills/blob/main/skills/model-based-testing/SKILL.md) |
 | `readme` | Keep README files in sync with the code. | [SKILL.md](https://github.com/statelyai/skills/blob/main/skills/readme/SKILL.md) |
 
 To use the Stately skill, mention Stately in a request, such as `Use Stately to find all of the implicit state machines in my app.` You can also invoke it with `/stately:stately` in Claude Code or `$stately` in Codex. Finding, reviewing, and checking need no XState, no Stately account, and no MCP connection.
+
+To watch a running app in Stately, ask `Connect this app to Stately so I can watch it live.` or invoke `/stately:inspect-app` in Claude Code or `$inspect-app` in Codex.
 
 ## Self-hosting
 
