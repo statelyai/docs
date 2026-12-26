@@ -23,7 +23,7 @@ const groups: { title: string; body: string; level: Level; tools: [string, Level
   },
   {
     title: 'Simulate and visualize',
-    body: 'Explore paths, step a machine through events, and render statecharts or sequence diagrams.',
+    body: 'Explore paths, render statecharts or sequence diagrams, and step through annotated event replays in supported chats.',
     level: 'stable',
     tools: [['generate_graph_paths'], ['simulate_machine'], ['visualize_machine', 'beta'], ['visualize_sequence']],
   },
@@ -57,6 +57,8 @@ export function AgentSetup() {
         <p className="mb-2 text-sm text-[var(--sp-muted)]">
           Use the <TextLink href="/docs/packages/cli">Stately CLI</TextLink> to
           find XState machines in your repo, render them as SVG, or export them to formats such as Mermaid and SCXML.
+          Use <TextLink href="/docs/packages/cli#open"><code className="sp-mono">statelyai open</code></TextLink>{' '}
+          to edit supported source files in the visual editor.
         </p>
         <CopyLine text={SCAN_CMD} />
       </div>
