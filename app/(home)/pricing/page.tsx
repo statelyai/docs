@@ -103,25 +103,13 @@ export default function PricingPage() {
                     href: '/docs/generate-test-paths',
                   },
                   {
-                    text: 'Lock machines',
-                    href: '/docs/lock-machines',
-                  },
-                  {
                     text: 'Version history',
                     href: '/docs/versions',
-                  },
-                  {
-                    text: 'Live simulation mode',
-                    href: '/docs/live-simulation',
                   },
                   {
                     text: '1,000 AI credits / month ✨',
                     subtext: 'Generate and modify state machines using AI',
                     href: '/docs/generate-flow',
-                  },
-                  {
-                    text: 'Embed Figma designs',
-                    href: '/docs/figma',
                   },
                   {
                     text: 'Upload assets',
